@@ -1,0 +1,1302 @@
+import { Injectable } from '@angular/core';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { environment } from '../environments/environment';
+
+
+@Injectable({
+  providedIn: 'root'
+})
+export class SupabaseService {
+
+  private supabase: SupabaseClient;
+
+  constructor() {
+    this.supabase = createClient(
+      environment.supabaseUrl,
+      environment.supabaseKey
+    );
+  }
+
+  signIn(email: string, password: string) {
+    return this.supabase.auth.signInWithPassword({ email, password });
+  }
+
+  getUser() {
+    return this.supabase.auth.getUser();
+  }
+
+  async getUserId() {
+    const { data, error } = await this.getUser()
+
+    if (error) {
+      console.error('Error al obtener el usuario:', error.message);
+      return null;
+    }
+
+    return data.user.email; // Devuelve el objeto de usuario completo
+  }
+
+  async signOut() {
+    const { error } = await this.supabase.auth.signOut();
+    if (error) {
+      console.error('Error al cerrar sesión:', error.message);
+    }
+  }
+
+  async getModulesByUser(userEmail: string) {
+    const { data, error } = await this.supabase.rpc('get_general_modules_by_user'); // Nombre de la función almacenada en Supabase
+
+    if (error) {
+      console.error('Error al obtener módulos desde la función:', error.message);
+      throw error; // Lanza el error para manejarlo en el componente
+    }
+
+    return data || [];
+  }
+
+  async getFunctionModuleByUser() {
+    const { data, error } = await this.supabase.rpc('get_module_function_by_user'); // Nombre de la función almacenada en Supabase
+
+    if (error) {
+      console.error('Error al obtener los sub módulos desde la función:', error.message);
+      throw error; // Lanza el error para manejarlo en el componente
+    }
+
+    return data || [];
+  }
+
+  async getModulesAndFunctionsByUser() {
+    const { data, error } = await this.supabase.rpc('get_modules_and_functions_by_user');
+
+    if (error) {
+      console.error('Error al obtener módulos:', error.message);
+      throw error;
+    }
+
+    return data || [];
+  }
+
+  async getUserCompany (): Promise<number>{
+    const { data, error } = await this.supabase.rpc('get_company_by_user')
+    if (error) {
+      console.error('Error al obtener la compania:', error);
+      return 0;
+    }
+    return data;
+  }
+
+  async getUserParams(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_user_params_by_company',
+    {
+      companyid: companyId
+    });
+    if (error) {
+      console.error('Error al obtener la compania:', error);
+      return null;
+    }
+    return data;
+  }
+
+  async getItemTypeByCompany (companyId: number | null) {
+    const { data, error } = await this.supabase.rpc('get_itemtype_by_company', {companyid: companyId});
+    if (error) {
+      console.error('Error al obtener tipo de articulos:', error.message);
+      throw error;
+    }
+    ;
+
+    return data || [];
+  }
+
+  async getItemCategoryByCompany (companyId: number | null) {
+    const { data, error } = await this.supabase.rpc('get_item_category_by_company', 
+      {
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al obtener tipo de articulos:', error.message);
+      throw error;
+    }
+    ;
+
+    return data || [];
+  }
+
+  async createItemByCompany(data: any): Promise<any> {
+    const { data: response, error } = await this.supabase.rpc('create_item', data);
+    if (error) throw error;
+    return error;
+  }
+
+  async updateItemByCompany(itemobject: any) {
+    const { data, error } = await this.supabase.rpc('edit_item_by_company', 
+      {
+        itemid: itemobject.id, 
+        itemname: itemobject.nombre, 
+        itemdescription: itemobject.descripcion, 
+        itemimage: itemobject.imagen, 
+        itemtypeid: itemobject.tipoarticulo, 
+        active: itemobject.active, 
+        isitemmanufactured: itemobject.esfabricado, 
+        companyid: itemobject.companyid, 
+        newitemid: itemobject.newitemid, 
+        isitemforsale: itemobject.isitemforsale,
+        vendorid: itemobject.vendorid,
+        itemcategoryid: itemobject.itemcategoryid
+      });
+    if (error) {
+      console.error('Error al actualizar el articulo:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async uploadImage(filePath: string, file: File): Promise<string> {
+    const { data, error } = await this.supabase.storage
+      .from(environment.BUCKET_ITEM_IMAGES)
+      .upload(filePath, file, {
+        cacheControl: '3600',
+        upsert: false,
+      });
+
+    if (error) {
+      throw error;
+    }
+
+    return data?.path || '';
+  }
+
+  async deleteImage(filePath: string): Promise<string> {
+    const { data, error } = await this.supabase.storage
+      .from(environment.BUCKET_ITEM_IMAGES)
+      .remove([filePath]);
+    if (error) {
+      throw error;
+    }
+    return filePath;
+  }
+
+
+  async getPublicUrl(filePath: string): Promise<string> {
+    const { data } = this.supabase.storage.from(environment.BUCKET_ITEM_IMAGES).getPublicUrl(filePath);
+    return data.publicUrl || '';
+  }
+
+  async getItemsByCompany (companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_items_by_company', {companyid: companyId});
+
+    if (error) {
+      console.error('Error al obtener los articulos:', error.message);
+      throw error;
+    }
+    debugger;
+    return data;
+  }
+
+  async getItemsWithPriceByCompany (currencyId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_all_item_with_price_by_company', {currencyid: currencyId, companyid: companyId});
+
+    if (error) {
+      console.error('Error al obtener los articulos:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getWarehouseByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_warehouse_by_company', {companyid: companyId});
+
+    if (error) {
+      console.error('Error al obtener los almacenes:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async deleteWarehouseByCompany(warehouseId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('delete_warehouse_by_company', {warehouseid: warehouseId, companyid: companyId});
+
+    if (error) {
+      console.error('Error al elminar el almacen:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async deleteLocationByCompany(locationId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('delete_location_by_company', {locationdi: locationId, companyid: companyId});
+
+    if (error) {
+      console.error('Error al elminar la ubicacion:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async deleteShelfByCompany(shelfId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('delete_shelf_by_company', {shelfid: shelfId, companyid: companyId});
+
+    if (error) {
+      console.error('Error al elminar el estante:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getLocationByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_location_by_company', {companyid: companyId});
+
+    if (error) {
+      console.error('Error al obtener los almacenes:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getShelfByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_shelf_by_company', {companyid: companyId});
+
+    if (error) {
+      console.error('Error al obtener los almacenes:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getInventoryByCompany (companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_inventory_by_company', {companyid: companyId});
+
+    if (error) {
+      console.error('Error al obtener los almacenes:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getInventoryByItemAndDimensionByCompany (itemId: string, dimensionId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_inventory_by_item_and_dimension_by_company', 
+      {
+        itemid: itemId,
+        dimensionid: dimensionId,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al obtener las transacciones:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getConfigInventoryByCompany (companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_config_inventory_by_company', {companyid: companyId});
+
+    if (error) {
+      console.error('Error al obtener los almacenes:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getInventoryByLOMByCompany (itemId: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_inventory_by_lom_by_company', {itemidref: itemId, companyid: companyId});
+
+    if (error) {
+      console.error('Error al obtener los almacenes:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async createItemMovement (itemId: string, warehousename: string, locationname: string, shelfname: string, quantity: number, companyId: number, notes: string = '') {
+    const { data, error } = await this.supabase.rpc('move_item_without_origin', {
+                                                        itemid: itemId,
+                                                        warehousedestiny: warehousename,
+                                                        locationdestiny: locationname,
+                                                        shelfdestiny: shelfname,
+                                                        quantity: quantity,
+                                                        companyid: companyId,
+                                                        notes: notes
+                                                      });
+
+    if (error) {
+      console.error('Error al obtener los almacenes:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async createItemMovementWithoutDestiny (itemId: string, warehousename: string, locationname: string, shelfname: string, quantity: number, companyId: number, notes: string = '') {
+    const { data, error } = await this.supabase.rpc('move_item_without_destiny', {
+                                                        itemid: itemId, 
+                                                        warehousedestiny: warehousename, 
+                                                        locationdestiny: locationname, 
+                                                        shelfdestiny: shelfname, 
+                                                        quantity: quantity,
+                                                        companyid: companyId,
+                                                        notes: notes
+                                                      });
+  
+    if (error) {
+      console.error('Error al obtener los almacenes:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async createItemMovementWithOrigin (itemId: string, warehousenameorigin: string, locationnameorigin: string, shelfnameorigin: string, warehousename: string, locationname: string, shelfname: string, quantity: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('move_item_with_origin_and_destiny', {
+                                                        itemid: itemId,
+                                                        warehouseorigin: warehousenameorigin,
+                                                        locationorigin: locationnameorigin,
+                                                        shelforigin: shelfnameorigin,
+                                                        warehousedestiny: warehousename,
+                                                        locationdestiny: locationname,
+                                                        shelfdestiny: shelfname,
+                                                        quantity: quantity,
+                                                        companyid: companyId
+                                                      });
+
+    if (error) {
+      console.error('Error al obtener los almacenes:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  
+
+  async checkInventAvailable (itemId: string, warehousename: string, locationname: string, shelfname: string, quantity: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('check_inventory_available', {
+                                                        itemid: itemId,
+                                                        warehousedestiny: warehousename,
+                                                        locationdestiny: locationname,
+                                                        shelfdestiny: shelfname,
+                                                        quantity: quantity,
+                                                        companyid: companyId
+                                                      });
+
+    if (error) {
+      console.error('Error al obtener los almacenes:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async checkInventCombinationByCompany (warehousename: string, locationname: string, shelfname: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('check_dimension_combination_available', {
+                                                        warehouse: warehousename,
+                                                        location: locationname,
+                                                        shelf: shelfname,
+                                                        companyid: companyId
+                                                      });
+
+    if (error) {
+      console.error('Error al obtener los almacenes:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getItemsConfigByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_items_config_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener los articulos configurados:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getItemsStockByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_stock_item_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener los articulos configurados:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadCustomer(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_customers_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener los clientes:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async updateCustomer(customerId: number, customerName: string, customerType: number, taxId: number, currencyId: number, phoneNumber: string, Email: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('update_customer_by_company', 
+      {
+        customerid: customerId,
+        customername: customerName,
+        customertype: customerType,
+        taxid: taxId,
+        currencyid: currencyId,
+        phone: phoneNumber,
+        email: Email,
+        companyid: companyId
+      });
+      
+    if (error) {
+      console.error('Error al actualizar el cliente:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadVendor(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_vendor_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener los proveedores:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadVendorType(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_vendor_type_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener los tipos de proveedores:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async saveVendor (custName: string, custTypeId: number, currencyId: number, phone: string, email: string,companyId: number) {
+    const { data, error } = await this.supabase.rpc('save_vendor_by_company', {
+                                                      vendname: custName,
+                                                      vendortypeid: custTypeId,
+                                                      phone: phone,
+                                                      email: email,
+                                                      currencyid: currencyId,
+                                                      companyid: companyId
+                                                    });
+    if (error) {
+      console.error('Error al obtener guardar el proveedor:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadCustomerType(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_customer_type_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener los tipos de cliente:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadTax(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_tax_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener los impuestos:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadCurrency(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_currency_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener las monedas:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async saveCustomer (custName: string, custTypeId: number, taxId: number, currencyId: number, phone: string, email: string,companyId: number) {
+    const { data, error } = await this.supabase.rpc('save_customer_by_company', {
+                                                      custname: custName,
+                                                      customertypeid: custTypeId,
+                                                      taxid: taxId,
+                                                      phone: phone,
+                                                      email: email,
+                                                      currencyid: currencyId,
+                                                      companyid: companyId
+                                                    });
+    if (error) {
+      console.error('Error al guardar el cliente:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getLomList(companyId: number) {
+    const { data, error } =  await this.supabase.rpc('get_lom_by_company', { companyid: companyId});
+
+    if (error) {
+      console.error('Error al obtener los articulos configurados:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getArticuloDetalles(lomId: number, companyId: number) {
+    const { data, error } =  await this.supabase.rpc('get_lom_items_by_company', { lomid: lomId, companyid: companyId});
+
+    if (error) {
+      console.error('Error al obtener la lista de los articulos configurados:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async addArticulo(itemId: string, companyId: number) {
+    const { data, error } =  await this.supabase.rpc('create_lom_by_company', { itemid: itemId, companyid: companyId});
+
+    if (error) {
+      console.error('Error al guardar la LOM:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async saveLOMDetail (LOMId: number, LOMDetail: any, companyId: number) {
+    const { data, error } =  await this.supabase.rpc('create_lom_detail_by_company',
+                                                    {
+                                                      lomid: LOMId,
+                                                      itemid: LOMDetail.itemid,
+                                                      quantity: LOMDetail.quantity,
+                                                      companyid: companyId
+                                                    });
+
+    if (error) {
+      console.error('Error al guardar la LOM:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async saveItemPriceByCompany (itemId: string, itemPrice: number, currencyId: number, installatioPrice: number, companyId: number) {
+    const { data, error } =  await this.supabase.rpc('save_item_price_by_company',
+      {
+        itemid: itemId,
+        price: itemPrice,
+        currencyid: currencyId,
+        installationprice: installatioPrice,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al guardar el precio:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async editItemPriceByCompany (itemPriceId: number, itemPrice: number, installationPrice: number, currencyId: number, companyId: number) {
+    const { data, error } =  await this.supabase.rpc('edit_item_price_by_company',
+      {
+        itempriceid: itemPriceId,
+        price: itemPrice,
+        installationprice: installationPrice,
+        currencyid: currencyId,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al guardar el precio:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async updateLOMDetail (LOMDetail: any) {
+    const { data, error } =  await this.supabase.rpc('update_lom_detail_by_company',
+                                                    {
+                                                      lomdetailid: LOMDetail.lomdetailid,
+                                                      itemid: LOMDetail.itemid,
+                                                      quantity: LOMDetail.quantity
+                                                    });
+
+    if (error) {
+      console.error('Error al guardar la LOM:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async updateLOM (LOM: any) {
+    const { data, error } =  await this.supabase.rpc('update_lom_by_company',
+      {
+        lomid: LOM.lomid,
+        active: LOM.active,
+      });
+
+      if (error) {
+      console.error('Error al guardar la LOM:', error.message);
+      throw error;
+      }
+      return data;
+  }
+
+  async updateArticuloDetalle(detalle: any) {
+    return await this.supabase.from('LOMDetail').update(detalle).eq('codigo', detalle.codigo);
+  }
+
+  async deleteLOMDetail(LOMDetailId: number) {
+    const { data, error } =  await this.supabase.rpc('delete_lom_detail_by_company',
+      {
+        lomdetailid: LOMDetailId,
+      });
+
+    if (error) {
+      console.error('Error al eliminar la LOM Detail: ', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async saveWarehouse (warehouseName: string, companyId: number) {
+    const { data, error } =  await this.supabase.rpc('save_warehouse_by_company',
+      {
+        warehousename: warehouseName,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al guardar el almacen: ', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async saveLocation (warehouseId: number, locationName: string, companyId: number) {
+    const { data, error } =  await this.supabase.rpc('save_location_by_company',
+      {
+        warehouseid: warehouseId,
+        locationame: locationName,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al guardar el almacen: ', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async saveShelf (warehouseId: number, locationId: number, shelfName: string, companyId: number) {
+    const { data, error } =  await this.supabase.rpc('save_shelf_by_company',
+      {
+        warehouseid: warehouseId,
+        locationid: locationId,
+        shelfname: shelfName,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al guardar el almacen: ', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async saveQuotationHeader (quotationStatus: number, description: string, customerId: number, salesAmount: number, discountAmount: number, taxAmount: number, freightAmount: number, totalAmount: number, companyId: number) {
+    const { data, error } =  await this.supabase.rpc('save_quotation_header_by_company',
+      {
+        quotationstatus: quotationStatus,
+        description: description,
+        customerid: customerId,
+        salesamount: salesAmount,
+        discountamount: discountAmount,
+        taxamount: taxAmount,
+        freightamount: freightAmount,
+        totalamount: totalAmount,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al guardar el almacen: ', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async updateQuotationHeader (quotationId: number, description: string, customerId: number, salesAmount: number, discountAmount: number, taxAmount: number, freightAmount: number, totalAmount: number, companyId: number) {
+    const { data, error } =  await this.supabase.rpc('update_quotation_header_by_company',
+      {
+        quotationid: quotationId,
+        description: description,
+        customerid: customerId,
+        salesamount: salesAmount,
+        discountamount: discountAmount,
+        taxamount: taxAmount,
+        freightamount: freightAmount,
+        totalamount: totalAmount,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al guardar el almacen: ', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async saveQuotationLines (quotationId: number, companyId: number, quontationLines: any[]) {
+    const { data, error } =  await this.supabase.rpc('save_quotation_line_by_company',
+      {
+        quotationid: quotationId,
+        companyid: companyId,
+        quotline: quontationLines
+      });
+
+    if (error) {
+      console.error('Error al guardar las lineas de la cotizacion: ', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async updateQuotationStatus (quotationId: number, companyId: number, status: number) {
+    const { data, error } =  await this.supabase.rpc('update_quotation_status_by_company',
+      {
+        quotationid: quotationId,
+        companyid: companyId,
+        status: status
+      });
+
+    if (error) {
+      console.error('Error al actualizar el estado de la cotizacion: ', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async updatePurchaseStatus (purchaseId: number, companyId: number, status: number) {
+    const { data, error } =  await this.supabase.rpc('update_purchase_status',
+      {
+        purchaseid: purchaseId,
+        companyid: companyId,
+        importstatus: status
+      });
+
+    if (error) {
+      console.error('Error al actualizar el estado del pedido de compra: ', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async updatePurchaseDetailStatus (purchaseId: number, companyId: number, status: number) {
+    const { data, error } =  await this.supabase.rpc('update_purchase_detail_status',
+      {
+        purchasedetailid: purchaseId,
+        companyid: companyId,
+        importstatus: status
+      });
+
+    if (error) {
+      console.error('Error al actualizar el estado del pedido de compra: ', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadPriceListByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_price_list_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener la lista de precio:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadCostListByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_cost_list_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener la lista de precio:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async updateCostPriceByCompany(itemCostId: number, itemCostPrice: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('update_item_cost_by_company', 
+      {
+        itemcostid: itemCostId,
+        itemcostprice: itemCostPrice, 
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al actualizar el precio de costo:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async addCostPriceHistoryByCompany(itemId: number, itemCostPrice: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('insert_item_cost_history_by_company', 
+      {
+        itemid: itemId,
+        itemcostprice: itemCostPrice, 
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al actualizar el precio de costo:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadCostPriceHistoryByCompany(itemId: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_cost_by_item_by_company', 
+      {
+        itemid: itemId,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al actualizar el precio de costo:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadCostPriceByItemByCompany(itemId: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_cost_amount_by_item_by_company', 
+      {
+        itemid: itemId,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al actualizar el precio de costo:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadConfirmedQuotationsByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_confirmed_quotations_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener las cotizaciones confirmadas:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadQuotationsByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_quotations_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener las cotizaciones confirmadas:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadQuotationsByStatusByCompany(companyId: number, statusId: number) {
+    const { data, error } = await this.supabase.rpc('get_quotations_by_status_by_company', 
+      { 
+        companyid: companyId,
+        status: statusId
+      });
+    if (error) {
+      console.error('Error al obtener las cotizaciones confirmadas:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async deleteQuotationLinesByCompany(quotationId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('delete_quotation_lines_by_company', 
+      { 
+        quotationid: quotationId,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las cotizaciones confirmadas:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadPackingListByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_packing_list_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener las cotizaciones confirmadas:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadQuotationDetailByCompany(quotationid: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_quotation_lines_by_company',
+      {
+        quotationid: quotationid,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al obtener las lineas de cotizacion:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadQuotationDetailWithPendingByCompany(quotationid: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_quotation_lines_with_pending_by_company',
+      {
+        quotationid: quotationid,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al obtener las lineas de cotizacion:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadQuotationLinesWithLOM(packingId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_items_with_lom_and_details',
+      {
+        packingid: packingId,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al obtener las lineas de cotizacion:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async loadPurchaseLinesWithLOM(purchaseId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_items_with_lom_and_details_for_purchase',
+      {
+        purchid: purchaseId,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al obtener las lineas de cotizacion:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getAvailableLOM(lomId: number) {
+    const { data, error } = await this.supabase.rpc('get_available_lom_count',
+      {
+        lomid: lomId
+      });
+
+    if (error) {
+      console.error('Error al obtener el total:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getStockAvailable(itemId: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_stock_inventory',
+      {
+        itemid: itemId,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al obtener el total:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getStockAvailableByDimensionsByCompany(itemId: string, warehouseName: string, locationName: string, shelfName: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_avail_qty_for_item_and_dimensions_by_company',
+      {
+        itemid: itemId,
+        warehouse: warehouseName,
+        location: locationName,
+        shelf: shelfName,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al obtener el total:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getAllStockAvailableByDimensionsByCompany(itemId: string, warehouseName: string, locationName: string, shelfName: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_avail_data_for_item_and_dimensions_by_company',
+      {
+        itemid: itemId,
+        warehouse: warehouseName,
+        location: locationName,
+        shelf: shelfName,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al obtener el total:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getItemSalesPriceByCompany(itemId: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_item_sales_price_inventory',
+      {
+        itemid: itemId,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al obtener el total:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getItemCostPriceByCompany(itemId: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_item_cost_price_inventory',
+      {
+        itemid: itemId,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al obtener el total:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async saveItemCostPriceByCompany(itemId: string, costPrice: number, purchaseDetailIdNumber: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('save_item_cost_by_company',
+      {
+        itemid: itemId,
+        costprice: costPrice,
+        currencyid: 1,
+        purchasedetailid: purchaseDetailIdNumber,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al guardar el costo:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async createPackingList(quotationid: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('create_packing_by_company',
+      {
+        quotationid: quotationid,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al obtener las lineas de cotizacion:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async createPackingListDetail(packingid: number, quotationlineid: number, qtyToPack: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('create_packing_detail_by_company',
+      {
+        packingid: packingid,
+        quotationdetailid: quotationlineid,
+        qtytopack: qtyToPack,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al crear la linea de alisto:', error.message);
+      throw error;
+    }
+    return data;
+  }
+  async updatePackingAndPending(packingid: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('update_pending_quotation',
+      {
+        packingid: packingid,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al crear la linea de alisto:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async createPurchHeader(description: string, vendorid: number, purchAmount: number, foreignFreightAmount: number, fiscalWarehouseAmount: number, taxAmount: number, localFreightAmount: number, importStatusId: number, companyId: number, 
+    shippingExpenses: number,
+    emptyWithdrawal: number,
+    customsAgency: number,
+    others: number
+  ) {
+
+    const { data, error } = await this.supabase.rpc('save_purch_header_by_company',
+      {
+        description: description,
+        vendorid: vendorid,
+        purchamount: purchAmount,
+        foreignfreightamount: foreignFreightAmount,
+        fiscalwarehouseamount: fiscalWarehouseAmount,
+        taxamount: taxAmount,
+        localfreightamount: localFreightAmount,
+        importstatusid: importStatusId,
+        shippingexpenses: shippingExpenses,
+        emptywithdrawal: emptyWithdrawal,
+        customsagency: customsAgency,
+        others: others,
+        companyid: companyId,
+      });
+
+    if (error) {
+      console.error('Error al crear la cabecera de pedido de compra: ', error.message);
+      throw error;
+    }
+    return data;
+
+  }
+
+  async createPurchDetail(purchId: number, itemId: string, quantity: number, unitPrice: number, totalAmount: number, utility: number, setCostAmount: boolean, weightedpercentage: number, utilityPercentage:number, companyId: number) {
+    debugger;
+    const { data, error } = await this.supabase.rpc('save_purch_line_by_company',
+      {
+        purchid: purchId,
+        itemid: itemId,
+        quantity: quantity,
+        unitprice: unitPrice,
+        purchamount: totalAmount,
+        utility: utility,
+        setcostamount: setCostAmount,
+        weightedpercentage: weightedpercentage,
+        utilitypercentage: utilityPercentage,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al crear el detalle de pedido de compra: ', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getPackingPendingByLineByCompany(quotationDetailId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_packing_line_in_process',
+      {
+        quotationdetailid: quotationDetailId,
+        companyid: companyId
+      });
+
+    if (error) {
+      console.error('Error al obtener el total:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getPurchaseByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_purchases_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener las compras:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getPurchaseDetailByCompany(purchaseId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_purchase_detail_by_company', 
+      { 
+        purchaseid: purchaseId,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las compras:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async updatePurchaseExpenses(purchaseId: number, 
+    foreignFreightAmount: number, 
+    taxAmount: number, 
+    localFreightAmount: number, 
+    fiscalWarehouseAmount: number, 
+    shippingExpenses: number, 
+    emptyWithdrawal: number, 
+    customsAgency: number, 
+    others: number,
+    companyId: number
+  ) {
+    const { data, error } = await this.supabase.rpc('update_purchase_expenses', 
+      { 
+        purchaseid: purchaseId,
+        foreignfreightamount: foreignFreightAmount,
+        taxamount: taxAmount,
+        localfreightamount: localFreightAmount,
+        fiscalwarehouseamount: fiscalWarehouseAmount,
+        shippingexpenses: shippingExpenses,
+        emptywithdrawal: emptyWithdrawal,
+        customsagency: customsAgency,
+        others: others,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las compras:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getContactInfoRequetsByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_cust_info_request_list_by_company', 
+      { 
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las compras:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async updateContactInfoRequetByCompany(contactInforId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('update_contact_info_status_by_company', 
+      { 
+        contactinfoid: contactInforId,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las compras:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async updateQuotationDetailByCompany(detail: string, quotationId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('update_quotation_detail_by_company', 
+      { 
+        detail: detail,
+        quotationid: quotationId,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las compras:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async iventoryPriceAndCostByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_item_cost_and_price_by_category_by_company', 
+      { 
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las compras:', error.message);
+      throw error;
+    }
+    return data;
+  }
+}

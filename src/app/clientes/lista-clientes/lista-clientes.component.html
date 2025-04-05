@@ -1,0 +1,168 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-6">
+    <div class="max-w-7xl mx-auto">
+      <h1 class="text-3xl font-bold text-blue-400 mb-8 text-center">Lista de Clientes</h1>
+      
+      <!-- Search and Filter -->
+      <div class="bg-gray-900 rounded-xl p-6 mb-6 shadow-xl">
+        <div class="flex flex-col md:flex-row gap-4">
+          <div class="flex-1">
+            <input 
+              type="text" 
+              placeholder="Buscar cliente..." 
+              [(ngModel)]="searchTerm"
+              class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+          <div>
+            <select 
+              [(ngModel)]="filterType"
+              class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+              <option value="all">Todos los tipos</option>
+              <option value="regular">Regular</option>
+              <option value="frecuente">Frecuente</option>
+              <option value="vip">VIP</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Clients Table -->
+      <div class="bg-gray-900 rounded-xl shadow-xl overflow-hidden">
+        <!-- Desktop View -->
+        <div class="hidden md:block">
+          <table class="min-w-full divide-y divide-gray-700">
+            <thead class="bg-gray-800">
+              <tr>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Código</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Teléfono</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Email</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Tipo</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Límite Crédito</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Saldo Disponible</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Días Crédito</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="bg-gray-900 divide-y divide-gray-700">
+              <tr *ngFor="let cliente of filteredClientes">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-400">{{ cliente.codigo }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ cliente.nombre }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ cliente.telefono }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ cliente.email }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                  <span [ngClass]="{
+                    'bg-blue-900 text-blue-200': cliente.tipoCliente === 'Contado',
+                    'bg-purple-900 text-purple-200': cliente.tipoCliente === 'frecuente',
+                    'bg-yellow-900 text-yellow-200': cliente.tipoCliente === 'Credito'
+                  }" class="px-2 py-1 rounded-full text-xs">
+                    {{ cliente.tipoCliente | titlecase }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ cliente.limiteCredito | number:'1.2-2' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ cliente.saldoDisponible | number:'1.2-2' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ cliente.diasCredito }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                  <div class="flex space-x-2">
+                    <button class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                      Editar
+                    </button>
+                    <button class="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
+                      Transacciones
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              
+              <!-- Empty state -->
+              <tr *ngIf="filteredClientes.length === 0">
+                <td colspan="9" class="px-6 py-10 text-center text-gray-400">
+                  No se encontraron clientes con los criterios de búsqueda.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Mobile View - Cards -->
+        <div class="md:hidden">
+          <div *ngFor="let cliente of filteredClientes" class="border-b border-gray-700 p-4">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h3 class="text-blue-400 font-medium">{{ cliente.nombre }}</h3>
+                <p class="text-xs text-gray-400">Código: {{ cliente.codigo }}</p>
+              </div>
+              <span [ngClass]="{
+                'bg-blue-900 text-blue-200': cliente.tipoCliente === 'Contado',
+                'bg-purple-900 text-purple-200': cliente.tipoCliente === 'frecuente',
+                'bg-yellow-900 text-yellow-200': cliente.tipoCliente === 'Credito'
+              }" class="px-2 py-1 rounded-full text-xs">
+                {{ cliente.tipoCliente | titlecase }}
+              </span>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-2 text-sm mb-3">
+              <div>
+                <p class="text-gray-400">Teléfono:</p>
+                <p class="text-gray-300">{{ cliente.telefono }}</p>
+              </div>
+              <div>
+                <p class="text-gray-400">Email:</p>
+                <p class="text-gray-300">{{ cliente.email }}</p>
+              </div>
+              <div>
+                <p class="text-gray-400">Límite Crédito:</p>
+                <p class="text-gray-300">₡{{ cliente.limiteCredito | number:'1.2-2' }}</p>
+              </div>
+              <div>
+                <p class="text-gray-400">Saldo Disponible:</p>
+                <p class="text-gray-300">₡{{ cliente.saldoDisponible | number:'1.2-2' }}</p>
+              </div>
+              <div>
+                <p class="text-gray-400">Días Crédito:</p>
+                <p class="text-gray-300">{{ cliente.diasCredito }}</p>
+              </div>
+            </div>
+            
+            <div class="flex space-x-2">
+              <button class="flex-1 px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm">
+                Editar
+              </button>
+              <button class="flex-1 px-3 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors text-sm">
+                Transacciones
+              </button>
+            </div>
+          </div>
+          
+          <!-- Empty state for mobile -->
+          <div *ngIf="filteredClientes.length === 0" class="p-10 text-center text-gray-400">
+            No se encontraron clientes con los criterios de búsqueda.
+          </div>
+        </div>
+      </div>
+      
+      <!-- Pagination -->
+      <div class="mt-6 flex justify-between items-center bg-gray-900 rounded-xl p-4 shadow-xl">
+        <div class="text-gray-400 text-sm">
+          Mostrando {{ filteredClientes.length }} de {{ clientes.length }} clientes
+        </div>
+        <div class="flex space-x-2">
+          <button class="px-3 py-1 bg-gray-800 text-gray-300 rounded hover:bg-gray-700 transition-colors disabled:opacity-50">
+            Anterior
+          </button>
+          <button class="px-3 py-1 bg-gray-800 text-gray-300 rounded hover:bg-gray-700 transition-colors disabled:opacity-50">
+            Siguiente
+          </button>
+        </div>
+      </div>
+      
+      <!-- Back Button -->
+      <div class="mt-8 flex justify-start">
+        <button [routerLink]="['/clientes-opciones']" class="flex items-center px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Volver
+        </button>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,110 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-4">
+    <div class="max-w-8xl mx-auto">
+      <!-- Header -->
+      <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-blue-400">Nueva Factura</h1>
+        <div class="text-gray-400">
+          <span class="mr-4">Fecha: {{currentDate | date:'dd/MM/yyyy'}}</span>
+          <span>Factura #: {{invoiceNumber}}</span>
+        </div>
+      </div>
+  
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Cliente y Productos Section -->
+        <div class="lg:col-span-2">
+          <!-- Cliente Selection -->
+          <div class="bg-gray-900 rounded-xl p-4 mb-6 shadow-lg">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-blue-400 font-semibold">Datos del Cliente</h2>
+              <button (click)="openClientModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">
+                Seleccionar Cliente
+              </button>
+            </div>
+            <div *ngIf="selectedClient" class="text-gray-400">
+              <p>{{selectedClient.name}}</p>
+              <p class="text-sm">RUC/CI: {{selectedClient.document}}</p>
+            </div>
+          </div>
+  
+          <!-- Productos Table -->
+          <div class="bg-gray-900 rounded-xl p-4 shadow-lg">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-blue-400 font-semibold">Productos</h2>
+              <button (click)="openProductModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">
+                Agregar Producto
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-gray-400">
+                <thead class="text-xs uppercase bg-gray-800">
+                  <tr>
+                    <th class="px-4 py-2">Producto</th>
+                    <th class="px-4 py-2">Cantidad</th>
+                    <th class="px-4 py-2">Precio</th>
+                    <th class="px-4 py-2">Subtotal</th>
+                    <th class="px-4 py-2">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of items" class="border-b border-gray-800">
+                    <td class="px-4 py-2">{{item.name}}</td>
+                    <td class="px-4 py-2">
+                      <div class="flex items-center space-x-2">
+                        <button (click)="decreaseQuantity(item)" class="text-blue-400 hover:text-blue-300">-</button>
+                        <input type="number" [(ngModel)]="item.quantity" class="w-16 bg-gray-800 text-center rounded px-2 py-1">
+                        <button (click)="increaseQuantity(item)" class="text-blue-400 hover:text-blue-300">+</button>
+                      </div>
+                    </td>
+                    <td class="px-4 py-2">{{item.price | currency}}</td>
+                    <td class="px-4 py-2">{{item.price * item.quantity | currency}}</td>
+                    <td class="px-4 py-2">
+                      <button (click)="removeItem(item)" class="text-red-400 hover:text-red-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Totals Section -->
+        <div class="lg:col-span-1">
+          <div class="bg-gray-900 rounded-xl p-4 shadow-lg sticky top-4">
+            <h2 class="text-blue-400 font-semibold mb-4">Resumen</h2>
+            <div class="space-y-4">
+              <div class="flex justify-between text-gray-400">
+                <span>Subtotal:</span>
+                <span>{{subtotal | currency}}</span>
+              </div>
+              <div class="flex justify-between items-center text-gray-400">
+                <span>Descuento (%):</span>
+                <input type="number" [(ngModel)]="discount" class="w-20 bg-gray-800 text-center rounded px-2 py-1">
+              </div>
+              <div class="flex justify-between text-gray-400">
+                <span>IVA (12%):</span>
+                <span>{{tax | currency}}</span>
+              </div>
+              <div class="border-t border-gray-700 pt-4">
+                <div class="flex justify-between text-xl font-bold text-blue-400">
+                  <span>Total:</span>
+                  <span>{{total | currency}}</span>
+                </div>
+              </div>
+              <div class="space-y-3 pt-6">
+                <button (click)="processPayment()" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold">
+                  Procesar Pago
+                </button>
+                <button (click)="cancelInvoice()" class="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-lg font-semibold">
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

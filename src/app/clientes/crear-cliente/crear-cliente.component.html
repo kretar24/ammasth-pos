@@ -1,0 +1,121 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-6">
+    <div class="max-w-4xl mx-auto">
+      <h1 class="text-3xl font-bold text-blue-400 mb-8 text-center">Crear Nuevo Cliente</h1>
+      
+      <div class="bg-gray-900 rounded-xl p-6 shadow-xl">
+        <form (ngSubmit)="onSubmit()" #clienteForm="ngForm">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Código -->
+            <div class="space-y-2">
+              <label for="codigo" class="block text-sm font-medium text-gray-400">Código</label>
+              <input 
+                type="text" 
+                id="codigo" 
+                name="codigo" 
+                [(ngModel)]="cliente.codigo" 
+                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500"
+                required>
+            </div>
+            
+            <!-- Nombre -->
+            <div class="space-y-2">
+              <label for="nombre" class="block text-sm font-medium text-gray-400">Nombre</label>
+              <input 
+                type="text" 
+                id="nombre" 
+                name="nombre" 
+                [(ngModel)]="cliente.nombre" 
+                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500"
+                required>
+            </div>
+            
+            <!-- Dirección -->
+            <div class="space-y-2 md:col-span-2">
+              <label for="direccion" class="block text-sm font-medium text-gray-400">Dirección</label>
+              <textarea 
+                id="direccion" 
+                name="direccion" 
+                [(ngModel)]="cliente.direccion" 
+                rows="3" 
+                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+              </textarea>
+            </div>
+            
+            <!-- Teléfono -->
+            <div class="space-y-2">
+              <label for="telefono" class="block text-sm font-medium text-gray-400">Teléfono</label>
+              <input 
+                type="tel" 
+                id="telefono" 
+                name="telefono" 
+                [(ngModel)]="cliente.telefono" 
+                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            
+            <!-- Correo Electrónico -->
+            <div class="space-y-2">
+              <label for="email" class="block text-sm font-medium text-gray-400">Correo Electrónico</label>
+              <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                [(ngModel)]="cliente.email" 
+                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            
+            <!-- Tipo de Cliente -->
+            <div class="space-y-2">
+              <label for="tipoCliente" class="block text-sm font-medium text-gray-400">Tipo de Cliente</label>
+              <select 
+                id="tipoCliente" 
+                name="tipoCliente" 
+                [(ngModel)]="cliente.tipoCliente" 
+                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                <option value="regular">Regular</option>
+                <option value="frecuente">Frecuente</option>
+                <option value="vip">VIP</option>
+              </select>
+            </div>
+            
+            <!-- Límite de Crédito -->
+            <div class="space-y-2">
+              <label for="limiteCredito" class="block text-sm font-medium text-gray-400">Límite de Crédito (₡)</label>
+              <input 
+                type="number" 
+                id="limiteCredito" 
+                name="limiteCredito" 
+                [(ngModel)]="cliente.limiteCredito" 
+                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            
+            <!-- Días de Crédito -->
+            <div class="space-y-2">
+              <label for="diasCredito" class="block text-sm font-medium text-gray-400">Días de Crédito</label>
+              <input 
+                type="number" 
+                id="diasCredito" 
+                name="diasCredito" 
+                [(ngModel)]="cliente.diasCredito" 
+                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+          </div>
+          
+          <!-- Action Buttons -->
+          <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-end">
+            <button 
+              type="button" 
+              [routerLink]="['/clientes-opciones']" 
+              class="px-6 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors">
+              Cancelar
+            </button>
+            <button 
+              type="submit" 
+              [disabled]="!clienteForm.form.valid" 
+              class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+              Guardar Cliente
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>

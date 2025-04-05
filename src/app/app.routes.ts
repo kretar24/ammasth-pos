@@ -1,0 +1,57 @@
+import { Routes } from '@angular/router';
+import { AppComponent } from './app.component';
+import { DashboardComponent } from './dashboard/dashboard/dashboard.component';
+import { LoginComponent } from './login/login.component';
+import { FacturaOpcionesComponent } from './facturacion/factura-opciones/factura-opciones.component';
+import { NuevaFacturaComponent } from './facturacion/nueva-factura/nueva-factura.component';
+import { CierreCajaComponent } from './facturacion/cierre-caja/cierre-caja.component';
+import { AuthGuard } from './guard/auth.guard.service';
+import { ClientesOpcionesComponent } from './clientes/clientes-opciones/clientes-opciones.component';
+import { CrearClienteComponent } from './clientes/crear-cliente/crear-cliente.component';
+import { ListaClientesComponent } from './clientes/lista-clientes/lista-clientes.component';
+
+
+export const routes: Routes = [
+    { 
+        path: '', component: LoginComponent
+    },
+    {
+      path: 'dashboard',
+      component: DashboardComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'facturacion-opciones',
+      component: FacturaOpcionesComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'facturacion-opciones/nueva-factura',
+      component: NuevaFacturaComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'facturacion-opciones/cierre-cajas',
+      component: CierreCajaComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'clientes-opciones',
+      component: ClientesOpcionesComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'clientes-opciones/crear-cliente',
+      component: CrearClienteComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'clientes-opciones/lista-clientes',
+      component: ListaClientesComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: '**',
+      redirectTo: ''
+    }
+  ];
