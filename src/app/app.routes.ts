@@ -13,6 +13,9 @@ import { InventarioOpcionesComponent } from './inventario/inventario-opciones/in
 import { CreacionArticuloComponent } from './inventario/creacion-articulo/creacion-articulo.component';
 import { InventarioDisponibleComponent } from './inventario/inventario-disponible/inventario-disponible.component';
 import { ListaArticulosComponent } from './inventario/lista-articulos/lista-articulos.component';
+import { CuentasCobrarOpcionesComponent } from './cuentas-cobrar/cuentas-cobrar-opciones/cuentas-cobrar-opciones.component';
+import { ApartadosPendientesComponent } from './cuentas-cobrar/apartados-pendientes/apartados-pendientes.component';
+import { CreditosPendientesComponent } from './cuentas-cobrar/creditos-pendientes/creditos-pendientes.component';
 
 
 export const routes: Routes = [
@@ -72,6 +75,21 @@ export const routes: Routes = [
     {
       path: 'inventario-opciones/lista-articulos',
       component: ListaArticulosComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'cuentas-cobrar-opciones',
+      component: CuentasCobrarOpcionesComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'cuentas-cobrar-opciones/apartados-pendientes',
+      component: ApartadosPendientesComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'cuentas-cobrar-opciones/creditos-pendientes',
+      component: CreditosPendientesComponent,
       canActivate: [AuthGuard]
     },
     {

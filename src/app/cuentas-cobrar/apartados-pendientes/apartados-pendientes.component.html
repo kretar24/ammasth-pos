@@ -1,0 +1,162 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-6">
+    <div class="max-w-7xl mx-auto">
+      <h1 class="text-3xl font-bold text-blue-400 mb-8 text-center">Apartados Pendientes</h1>
+      
+      <!-- Search and Filter -->
+      <div class="bg-gray-900 rounded-xl p-6 mb-6 shadow-xl">
+        <div class="flex flex-col md:flex-row gap-4">
+          <div class="flex-1">
+            <input 
+              type="text" 
+              placeholder="Buscar por cliente o código..." 
+              [(ngModel)]="searchTerm"
+              class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+          <div>
+            <select 
+              [(ngModel)]="filterStatus"
+              class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+              <option value="all">Todos los estados</option>
+              <option value="vigente">Vigente</option>
+              <option value="vencido">Vencido</option>
+              <option value="proximo">Próximo a vencer</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Apartados Table -->
+      <div class="bg-gray-900 rounded-xl shadow-xl overflow-hidden">
+        <!-- Desktop View -->
+        <div class="hidden md:block">
+          <table class="min-w-full divide-y divide-gray-700">
+            <thead class="bg-gray-800">
+              <tr>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Código Cliente</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Cantidad Productos</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Saldo Original</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Saldo Pendiente</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Fecha Vencimiento</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Estado</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="bg-gray-900 divide-y divide-gray-700">
+              <tr *ngFor="let apartado of filteredApartados">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-400">{{ apartado.codigoCliente }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ apartado.nombreCliente }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ apartado.cantidadProductos }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ apartado.saldoOriginal | number:'1.2-2' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ apartado.saldoPendiente | number:'1.2-2' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ apartado.fechaVencimiento | date:'dd/MM/yyyy' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                  <span [ngClass]="{
+                    'bg-green-900 text-green-200': apartado.estado === 'vigente',
+                    'bg-red-900 text-red-200': apartado.estado === 'vencido',
+                    'bg-yellow-900 text-yellow-200': apartado.estado === 'proximo'
+                  }" class="px-2 py-1 rounded-full text-xs">
+                    {{ apartado.estado | titlecase }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                  <div class="flex space-x-2">
+                    <button 
+                      (click)="crearAdelanto(apartado)"
+                      class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                      <span class="hidden sm:inline">Crear Adelanto</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                      </svg>
+                    </button>
+                    <button 
+                      (click)="verDetalle(apartado)"
+                      class="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
+                      <span class="hidden sm:inline">Ver Detalle</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              
+              <!-- Empty state -->
+              <tr *ngIf="filteredApartados.length === 0">
+                <td colspan="8" class="px-6 py-10 text-center text-gray-400">
+                  No se encontraron apartados pendientes con los criterios de búsqueda.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Mobile View - Cards -->
+        <div class="md:hidden">
+          <div *ngFor="let apartado of filteredApartados" class="border-b border-gray-700 p-4">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h3 class="text-blue-400 font-medium">{{ apartado.nombreCliente }}</h3>
+                <p class="text-xs text-gray-400">Código: {{ apartado.codigoCliente }}</p>
+              </div>
+              <span [ngClass]="{
+                'bg-green-900 text-green-200': apartado.estado === 'vigente',
+                'bg-red-900 text-red-200': apartado.estado === 'vencido',
+                'bg-yellow-900 text-yellow-200': apartado.estado === 'proximo'
+              }" class="px-2 py-1 rounded-full text-xs">
+                {{ apartado.estado | titlecase }}
+              </span>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-2 mt-3">
+              <div>
+                <p class="text-xs text-gray-400">Cantidad Productos:</p>
+                <p class="text-sm text-gray-300">{{ apartado.cantidadProductos }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400">Fecha Vencimiento:</p>
+                <p class="text-sm text-gray-300">{{ apartado.fechaVencimiento | date:'dd/MM/yyyy' }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400">Saldo Original:</p>
+                <p class="text-sm text-gray-300">₡{{ apartado.saldoOriginal | number:'1.2-2' }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400">Saldo Pendiente:</p>
+                <p class="text-sm text-gray-300">₡{{ apartado.saldoPendiente | number:'1.2-2' }}</p>
+              </div>
+            </div>
+            
+            <div class="flex space-x-2 mt-4">
+              <button 
+                (click)="crearAdelanto(apartado)"
+                class="flex-1 px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-xs">
+                Crear Adelanto
+              </button>
+              <button 
+                (click)="verDetalle(apartado)"
+                class="flex-1 px-3 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors text-xs">
+                Ver Detalle
+              </button>
+            </div>
+          </div>
+          
+          <!-- Empty state for mobile -->
+          <div *ngIf="filteredApartados.length === 0" class="p-8 text-center text-gray-400">
+            No se encontraron apartados pendientes con los criterios de búsqueda.
+          </div>
+        </div>
+      </div>
+      
+      <!-- Back Button -->
+      <div class="mt-8 flex justify-start">
+        <button [routerLink]="['/cuentas-cobrar-opciones']" class="flex items-center px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Volver
+        </button>
+      </div>
+    </div>
+  </div>
