@@ -1,1 +1,165 @@
-<p>lista-articulos works!</p>
+<div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-6">
+    <div class="max-w-7xl mx-auto">
+      <h1 class="text-3xl font-bold text-blue-400 mb-8 text-center">Lista de Artículos</h1>
+      
+      <!-- Search and Filter -->
+      <div class="bg-gray-900 rounded-xl p-6 mb-6 shadow-xl">
+        <div class="flex flex-col md:flex-row gap-4">
+          <div class="flex-1">
+            <input 
+              type="text" 
+              placeholder="Buscar artículo..." 
+              [(ngModel)]="searchTerm"
+              class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+          <div>
+            <select 
+              [(ngModel)]="filterType"
+              class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+              <option value="all">Todos los tipos</option>
+              <option value="producto">Producto</option>
+              <option value="servicio">Servicio</option>
+              <option value="kit">Kit</option>
+              <option value="otro">Otro</option>
+            </select>
+          </div>
+          <div>
+            <select 
+              [(ngModel)]="filterVenta"
+              class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+              <option value="all">Todos</option>
+              <option value="true">De venta</option>
+              <option value="false">No de venta</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Articles Table -->
+      <div class="bg-gray-900 rounded-xl shadow-xl overflow-hidden">
+        <!-- Desktop View -->
+        <div class="hidden md:block">
+          <table class="min-w-full divide-y divide-gray-700">
+            <thead class="bg-gray-800">
+              <tr>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Código</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Tipo</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">De Venta</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="bg-gray-900 divide-y divide-gray-700">
+              <tr *ngFor="let articulo of filteredArticulos">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-400">{{ articulo.codigo }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ articulo.nombre }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                  <span [ngClass]="{
+                    'bg-blue-900 text-blue-200': articulo.tipo === 'producto',
+                    'bg-purple-900 text-purple-200': articulo.tipo === 'servicio',
+                    'bg-yellow-900 text-yellow-200': articulo.tipo === 'kit',
+                    'bg-green-900 text-green-200': articulo.tipo === 'otro'
+                  }" class="px-2 py-1 rounded-full text-xs">
+                    {{ articulo.tipo | titlecase }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                  <span [ngClass]="{
+                    'bg-green-900 text-green-200': articulo.esDeVenta,
+                    'bg-red-900 text-red-200': !articulo.esDeVenta
+                  }" class="px-2 py-1 rounded-full text-xs">
+                    {{ articulo.esDeVenta ? 'Sí' : 'No' }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                  <div class="flex space-x-2">
+                    <button 
+                      (click)="verDetalles(articulo)"
+                      class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                      <span class="hidden sm:inline">Ver detalles</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                      </svg>
+                    </button>
+                    <button 
+                      (click)="editarArticulo(articulo)"
+                      class="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
+                      <span class="hidden sm:inline">Editar</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              
+              <!-- Empty state -->
+              <tr *ngIf="filteredArticulos.length === 0">
+                <td colspan="5" class="px-6 py-10 text-center text-gray-400">
+                  No se encontraron artículos con los criterios de búsqueda.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Mobile View - Cards -->
+        <div class="md:hidden">
+          <div *ngFor="let articulo of filteredArticulos" class="border-b border-gray-700 p-4">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h3 class="text-blue-400 font-medium">{{ articulo.nombre }}</h3>
+                <p class="text-xs text-gray-400">Código: {{ articulo.codigo }}</p>
+              </div>
+              <span [ngClass]="{
+                'bg-blue-900 text-blue-200': articulo.tipo === 'producto',
+                'bg-purple-900 text-purple-200': articulo.tipo === 'servicio',
+                'bg-yellow-900 text-yellow-200': articulo.tipo === 'kit',
+                'bg-green-900 text-green-200': articulo.tipo === 'otro'
+              }" class="px-2 py-1 rounded-full text-xs">
+                {{ articulo.tipo | titlecase }}
+              </span>
+            </div>
+            
+            <div class="flex justify-between items-center mt-3">
+              <span [ngClass]="{
+                'bg-green-900 text-green-200': articulo.esDeVenta,
+                'bg-red-900 text-red-200': !articulo.esDeVenta
+              }" class="px-2 py-1 rounded-full text-xs">
+                {{ articulo.esDeVenta ? 'De venta' : 'No de venta' }}
+              </span>
+              
+              <div class="flex space-x-2">
+                <button 
+                  (click)="verDetalles(articulo)"
+                  class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-xs">
+                  Ver detalles
+                </button>
+                <button 
+                  (click)="editarArticulo(articulo)"
+                  class="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors text-xs">
+                  Editar
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Empty state for mobile -->
+          <div *ngIf="filteredArticulos.length === 0" class="p-8 text-center text-gray-400">
+            No se encontraron artículos con los criterios de búsqueda.
+          </div>
+        </div>
+      </div>
+      
+      <!-- Back Button -->
+      <div class="mt-8 flex justify-start">
+        <button [routerLink]="['/inventario-opciones']" class="flex items-center px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Volver
+        </button>
+      </div>
+    </div>
+  </div>

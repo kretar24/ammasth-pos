@@ -9,6 +9,10 @@ import { AuthGuard } from './guard/auth.guard.service';
 import { ClientesOpcionesComponent } from './clientes/clientes-opciones/clientes-opciones.component';
 import { CrearClienteComponent } from './clientes/crear-cliente/crear-cliente.component';
 import { ListaClientesComponent } from './clientes/lista-clientes/lista-clientes.component';
+import { InventarioOpcionesComponent } from './inventario/inventario-opciones/inventario-opciones/inventario-opciones.component';
+import { CreacionArticuloComponent } from './inventario/creacion-articulo/creacion-articulo.component';
+import { InventarioDisponibleComponent } from './inventario/inventario-disponible/inventario-disponible.component';
+import { ListaArticulosComponent } from './inventario/lista-articulos/lista-articulos.component';
 
 
 export const routes: Routes = [
@@ -48,6 +52,26 @@ export const routes: Routes = [
     {
       path: 'clientes-opciones/lista-clientes',
       component: ListaClientesComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'inventario-opciones',
+      component: InventarioOpcionesComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'inventario-opciones/creacion-articulo',
+      component: CreacionArticuloComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'inventario-opciones/inventario-disponible',
+      component: InventarioDisponibleComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'inventario-opciones/lista-articulos',
+      component: ListaArticulosComponent,
       canActivate: [AuthGuard]
     },
     {
