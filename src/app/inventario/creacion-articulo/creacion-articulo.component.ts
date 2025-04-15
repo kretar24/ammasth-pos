@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { SupabaseService } from '../../supabase.service';
+import { StorageService } from '../../storage.service';
 
 @Component({
   selector: 'app-creacion-articulo',
@@ -12,8 +14,14 @@ import { Router, RouterModule } from '@angular/router';
 export class CreacionArticuloComponent implements OnInit {
     articuloForm: FormGroup;
     imagenPreview: string | ArrayBuffer | null = null;
+    itemCategories: any[] = [];
+    companyId: number = 0;
+    selectedFile: File | null = null;
+    image: string = '';
   
     constructor(
+      private supabase: SupabaseService,
+      private storage: StorageService,
       private fb: FormBuilder,
       private router: Router
     ) {
@@ -27,29 +35,56 @@ export class CreacionArticuloComponent implements OnInit {
       });
     }
   
-    ngOnInit(): void {
+    async ngOnInit() {
+      this.companyId = this.storage.getItem('companyId');
+      await this.loadItemCategories();
+    }
+
+    async loadItemCategories() {
+      this.itemCategories = await this.supabase.getItemCategoryByCompany(this.companyId);
+
     }
   
-    onFileSelected(event: Event): void {
-      const file = (event.target as HTMLInputElement).files?.[0];
-      if (file) {
-        // Preview the image
+    onFileSelected(event: any): void {
+      if (event.target.files && event.target.files[0]) {
         const reader = new FileReader();
         reader.onload = () => {
           this.imagenPreview = reader.result;
         };
-        reader.readAsDataURL(file);
+        this.selectedFile = event.target.files[0];
       }
     }
   
-    onSubmit(): void {
+    async onSubmit() {
       if (this.articuloForm.valid) {
-        console.log('Formulario enviado:', this.articuloForm.value);
-        // Aquí iría la lógica para guardar el artículo
-        // this.articuloService.crearArticulo(this.articuloForm.value).subscribe(...)
-        
-        // Redirigir a la lista de artículos o mostrar mensaje de éxito
-        // this.router.navigate(['/inventario-opciones/lista-articulos']);
+        let imagePath = '';
+        if (this.selectedFile) {
+          const filePath = `articulos/${this.articuloForm.get('codigo')?.value}-${this.selectedFile.name}`;
+          imagePath = await this.supabase.uploadImage(
+            filePath,
+            this.selectedFile
+          );
+          const publicUrl = await this.supabase.getPublicUrl(imagePath);
+          this.image = publicUrl;
+        } else {
+          this.image = '';
+        }
+  
+      const response = await this.supabase.createItemByCompany({
+        id: this.articuloForm.get('codigo')?.value,
+        nombre: this.articuloForm.get('nombre')?.value,
+        descripcion: this.articuloForm.get('descripcion')?.value,
+        tipoarticulo: 0,
+        esfabricado: false,
+        imagen: this.image,
+        companyid: this.companyId,
+        vendorid: 0,
+        isitemforsale: this.articuloForm.get('esDeVenta')?.value,
+        itemcategoryid: this.articuloForm.get('tipo')?.value
+      });
+
+      alert('Se ha creado el artículo correctamente.');
+
       } else {
         // Marcar todos los campos como tocados para mostrar errores
         Object.keys(this.articuloForm.controls).forEach(key => {
