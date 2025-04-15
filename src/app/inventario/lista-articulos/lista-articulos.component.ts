@@ -2,16 +2,9 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { SupabaseService } from '../../supabase.service';
+import { StorageService } from '../../storage.service';
 
-interface Articulo {
-  id: number;
-  codigo: string;
-  nombre: string;
-  descripcion: string;
-  tipo: string;
-  esDeVenta: boolean;
-  imagen?: string;
-}
 
 @Component({
   selector: 'app-lista-articulos',
@@ -20,64 +13,34 @@ interface Articulo {
   styleUrl: './lista-articulos.component.scss'
 })
 export class ListaArticulosComponent implements OnInit {
-  articulos: Articulo[] = [];
-  filteredArticulos: Articulo[] = [];
+  articulos: any[] = [];
+  filteredArticulos: any[] = [];
   searchTerm: string = '';
   filterType: string = 'all';
   filterVenta: string = 'all';
+  companyId: number = 0;
 
-  constructor(private router: Router) { }
+  constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
-  ngOnInit(): void {
-    // Aquí cargarías los artículos desde tu servicio
-    // Por ahora, usamos datos de ejemplo
-    this.articulos = [
-      {
-        id: 1,
-        codigo: 'ART001',
-        nombre: 'Laptop HP Pavilion',
-        descripcion: 'Laptop HP Pavilion con procesador i5, 8GB RAM, 512GB SSD',
-        tipo: 'producto',
-        esDeVenta: true
-      },
-      {
-        id: 2,
-        codigo: 'ART002',
-        nombre: 'Servicio de Mantenimiento',
-        descripcion: 'Servicio de mantenimiento preventivo para equipos de cómputo',
-        tipo: 'servicio',
-        esDeVenta: true
-      },
-      {
-        id: 3,
-        codigo: 'ART003',
-        nombre: 'Kit de Oficina',
-        descripcion: 'Kit de oficina que incluye mouse, teclado y audífonos',
-        tipo: 'kit',
-        esDeVenta: true
-      },
-      {
-        id: 4,
-        codigo: 'ART004',
-        nombre: 'Material de Embalaje',
-        descripcion: 'Material de embalaje para uso interno',
-        tipo: 'otro',
-        esDeVenta: false
-      }
-    ];
-    
+  async ngOnInit() {
+    this.companyId = this.storage.getItem('companyId');
+    await this.loadArticulos();
     this.applyFilters();
     
     // Observar cambios en los filtros
     this.watchFilters();
   }
   
-  watchFilters(): void {
+  watchFilters() {
     // En un componente real, usarías observables para esto
     // Por simplicidad, solo llamamos a applyFilters cuando cambian los valores
   }
+
+  async loadArticulos() {
+    this.articulos = await this.supabase.getItemsByCompany(this.companyId);
+  }
   
-  applyFilters(): void {
+  applyFilters() {
     this.filteredArticulos = this.articulos.filter(articulo => {
       // Filtro por término de búsqueda
       const matchesSearch = !this.searchTerm || 
@@ -96,13 +59,13 @@ export class ListaArticulosComponent implements OnInit {
     });
   }
   
-  verDetalles(articulo: Articulo): void {
+  verDetalles(articulo: any): void {
     // Navegar a la página de detalles
     console.log('Ver detalles de:', articulo);
     // this.router.navigate(['/inventario/detalle', articulo.id]);
   }
   
-  editarArticulo(articulo: Articulo): void {
+  editarArticulo(articulo: any): void {
     // Navegar a la página de edición
     console.log('Editar artículo:', articulo);
     // this.router.navigate(['/inventario/editar', articulo.id]);

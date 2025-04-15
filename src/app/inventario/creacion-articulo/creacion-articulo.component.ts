@@ -4,6 +4,7 @@ import { FormGroup, FormBuilder, Validators, FormsModule, ReactiveFormsModule } 
 import { Router, RouterModule } from '@angular/router';
 import { SupabaseService } from '../../supabase.service';
 import { StorageService } from '../../storage.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-creacion-articulo',
@@ -25,14 +26,16 @@ export class CreacionArticuloComponent implements OnInit {
       private fb: FormBuilder,
       private router: Router
     ) {
-      this.articuloForm = this.fb.group({
-        codigo: ['', Validators.required],
-        nombre: ['', Validators.required],
-        descripcion: [''],
-        imagen: [''],
-        tipo: ['', Validators.required],
-        esDeVenta: [true]
-      });
+// In your component class, update the form initialization:
+
+    this.articuloForm = this.fb.group({
+      codigo: ['', Validators.required],
+      nombre: ['', Validators.required],
+      descripcion: [''],
+      precioUnitario: [0, [Validators.required, Validators.min(0)]],
+      cantidadDisponible: [0, [Validators.required, Validators.min(0)]],
+      tipo: ['', Validators.required],
+    });
     }
   
     async ngOnInit() {
@@ -74,12 +77,12 @@ export class CreacionArticuloComponent implements OnInit {
         id: this.articuloForm.get('codigo')?.value,
         nombre: this.articuloForm.get('nombre')?.value,
         descripcion: this.articuloForm.get('descripcion')?.value,
-        tipoarticulo: 0,
+        tipoarticulo: 2,
         esfabricado: false,
         imagen: this.image,
         companyid: this.companyId,
-        vendorid: 0,
-        isitemforsale: this.articuloForm.get('esDeVenta')?.value,
+        vendorid: environment.VENDOR_ID,
+        isitemforsale: true,
         itemcategoryid: this.articuloForm.get('tipo')?.value
       });
 

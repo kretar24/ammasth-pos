@@ -123,7 +123,8 @@ export class SupabaseService {
     return data || [];
   }
 
-  async createItemByCompany(data: any): Promise<any> {
+  async createItemByCompany(data: any) {
+    debugger;
     const { data: response, error } = await this.supabase.rpc('create_item', data);
     if (error) throw error;
     return error;

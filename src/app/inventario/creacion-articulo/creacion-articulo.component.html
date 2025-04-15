@@ -1,125 +1,137 @@
 <div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-6">
-    <div class="max-w-4xl mx-auto">
-      <div class="bg-gray-900 rounded-xl shadow-xl p-6 md:p-8">
-        <!-- Header -->
-        <div class="mb-8">
-          <h1 class="text-3xl font-bold text-blue-400 mb-2">Crear Artículo</h1>
-          <p class="text-gray-400">Completa el formulario para registrar un nuevo artículo en el inventario</p>
-        </div>
-  
-        <!-- Form -->
-        <form (ngSubmit)="onSubmit()" [formGroup]="articuloForm" class="space-y-6">
-          <!-- Código y Nombre (2 columns on larger screens) -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Código de Artículo -->
-            <div>
-              <label for="codigo" class="block text-sm font-medium text-blue-400 mb-1">Código de Artículo</label>
-              <input 
-                type="text" 
-                id="codigo" 
-                formControlName="codigo"
-                class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Ej: ART-001">
-              <div *ngIf="articuloForm.get('codigo')?.invalid && articuloForm.get('codigo')?.touched" class="text-red-500 text-xs mt-1">
-                Código de artículo es requerido
-              </div>
-            </div>
-  
-            <!-- Nombre -->
-            <div>
-              <label for="nombre" class="block text-sm font-medium text-blue-400 mb-1">Nombre</label>
-              <input 
-                type="text" 
-                id="nombre" 
-                formControlName="nombre"
-                class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Nombre del artículo">
-              <div *ngIf="articuloForm.get('nombre')?.invalid && articuloForm.get('nombre')?.touched" class="text-red-500 text-xs mt-1">
-                Nombre es requerido
-              </div>
-            </div>
-          </div>
-  
-          <!-- Descripción -->
-          <div>
-            <label for="descripcion" class="block text-sm font-medium text-blue-400 mb-1">Descripción</label>
-            <textarea 
-              id="descripcion" 
-              formControlName="descripcion"
-              rows="3"
-              class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Descripción detallada del artículo"></textarea>
-          </div>
-  
-          <!-- Imagen -->
-          <div>
-            <label class="block text-sm font-medium text-blue-400 mb-1">Imagen</label>
-            <div class="flex items-center justify-center w-full">
-              <label for="imagen" class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-700 border-dashed rounded-lg cursor-pointer bg-gray-800 hover:bg-gray-700 transition-all">
-                <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                  <svg class="w-8 h-8 mb-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-                  </svg>
-                  <p class="mb-1 text-sm text-gray-400"><span class="font-semibold">Click para subir</span> o arrastra y suelta</p>
-                  <p class="text-xs text-gray-500">SVG, PNG, JPG o GIF (MAX. 2MB)</p>
-                </div>
-                <input id="imagen" type="file" formControlName="imagen" class="hidden" accept="image/*" (change)="onFileSelected($event)">
-              </label>
-            </div>
-            <div *ngIf="imagenPreview" class="mt-3">
-              <img [src]="imagenPreview" alt="Vista previa" class="h-32 rounded-lg object-cover">
-            </div>
-          </div>
-  
-          <!-- Tipo de Artículo y Es de Venta (2 columns on larger screens) -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Tipo de Artículo -->
-            <div>
-              <label for="tipo" class="block text-sm font-medium text-blue-400 mb-1">Tipo de Artículo</label>
-              <select 
-                id="tipo" 
-                formControlName="tipo"
-                class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                <option value="" disabled selected>Selecciona un tipo</option>
-                <option *ngFor="let category of itemCategories" [value]="category.itemcategoryid">{{ category.itemcategoryname }}</option>
-              </select>
-              <div *ngIf="articuloForm.get('tipo')?.invalid && articuloForm.get('tipo')?.touched" class="text-red-500 text-xs mt-1">
-                Tipo de artículo es requerido
-              </div>
-            </div>
-  
-            <!-- Es de Venta -->
-            <div class="flex items-center h-full pt-6">
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" formControlName="esDeVenta" class="sr-only peer">
-                <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                <span class="ml-3 text-sm font-medium text-gray-300">Disponible para venta</span>
-              </label>
-            </div>
-          </div>
-  
-          <!-- Buttons -->
-          <div class="flex flex-col sm:flex-row justify-between gap-4 pt-4">
-            <button 
-              type="button" 
-              [routerLink]="['/inventario-opciones']"
-              class="px-6 py-2.5 bg-gray-700 text-white font-medium rounded-lg text-sm hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 transition-all flex items-center justify-center">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              Cancelar
-            </button>
-            <button 
-              type="submit" 
-              [disabled]="articuloForm.invalid"
-              class="px-6 py-2.5 bg-blue-600 text-white font-medium rounded-lg text-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600 flex items-center justify-center">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-              </svg>
-              Guardar Artículo
-            </button>
-          </div>
-        </form>
+  <div class="max-w-4xl mx-auto">
+    <div class="bg-gray-900 rounded-xl shadow-xl p-6 md:p-8">
+      <!-- Header -->
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold text-blue-400 mb-2">Crear Artículo</h1>
+        <p class="text-gray-400">Completa el formulario para registrar un nuevo artículo en el inventario</p>
       </div>
+
+      <!-- Form -->
+      <form (ngSubmit)="onSubmit()" [formGroup]="articuloForm" class="space-y-6">
+        <!-- Código y Nombre (2 columns on larger screens) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Código de Artículo -->
+          <div>
+            <label for="codigo" class="block text-sm font-medium text-blue-400 mb-1">Código de Artículo</label>
+            <input 
+              type="text" 
+              id="codigo" 
+              formControlName="codigo"
+              class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="Ej: ART-001">
+            <div *ngIf="articuloForm.get('codigo')?.invalid && articuloForm.get('codigo')?.touched" class="text-red-500 text-xs mt-1">
+              Código de artículo es requerido
+            </div>
+          </div>
+
+          <!-- Nombre -->
+          <div>
+            <label for="nombre" class="block text-sm font-medium text-blue-400 mb-1">Nombre</label>
+            <input 
+              type="text" 
+              id="nombre" 
+              formControlName="nombre"
+              class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="Nombre del artículo">
+            <div *ngIf="articuloForm.get('nombre')?.invalid && articuloForm.get('nombre')?.touched" class="text-red-500 text-xs mt-1">
+              Nombre es requerido
+            </div>
+          </div>
+        </div>
+
+        <!-- Descripción -->
+        <div>
+          <label for="descripcion" class="block text-sm font-medium text-blue-400 mb-1">Descripción</label>
+          <textarea 
+            id="descripcion" 
+            formControlName="descripcion"
+            rows="3"
+            class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="Descripción detallada del artículo"></textarea>
+        </div>
+
+        <!-- Precio y Cantidad (2 columns on larger screens) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Precio Unitario -->
+          <div>
+            <label for="precioUnitario" class="block text-sm font-medium text-blue-400 mb-1">Precio Unitario</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <span class="text-gray-400">₡</span>
+              </div>
+              <input 
+                type="number" 
+                id="precioUnitario" 
+                formControlName="precioUnitario"
+                class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 pl-8 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="0.00"
+                min="0"
+                step="0.01">
+            </div>
+            <div *ngIf="articuloForm.get('precioUnitario')?.invalid && articuloForm.get('precioUnitario')?.touched" class="text-red-500 text-xs mt-1">
+              Precio unitario es requerido
+            </div>
+          </div>
+
+          <!-- Cantidad Disponible -->
+          <div>
+            <label for="cantidadDisponible" class="block text-sm font-medium text-blue-400 mb-1">Cantidad Disponible</label>
+            <input 
+              type="number" 
+              id="cantidadDisponible" 
+              formControlName="cantidadDisponible"
+              class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="0"
+              min="0"
+              step="1">
+            <div *ngIf="articuloForm.get('cantidadDisponible')?.invalid && articuloForm.get('cantidadDisponible')?.touched" class="text-red-500 text-xs mt-1">
+              Cantidad disponible es requerida
+            </div>
+          </div>
+        </div>
+
+        <!-- Tipo de Artículo y Es de Venta (2 columns on larger screens) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Tipo de Artículo -->
+          <div>
+            <label for="tipo" class="block text-sm font-medium text-blue-400 mb-1">Tipo de Artículo</label>
+            <select 
+              id="tipo" 
+              formControlName="tipo"
+              class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+              <option value="" disabled selected>Selecciona un tipo</option>
+              <option *ngFor="let category of itemCategories" [value]="category.itemcategoryid">{{ category.itemcategoryname }}</option>
+            </select>
+            <div *ngIf="articuloForm.get('tipo')?.invalid && articuloForm.get('tipo')?.touched" class="text-red-500 text-xs mt-1">
+              Tipo de artículo es requerido
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex flex-col sm:flex-row justify-between gap-4 pt-4">
+          <button 
+            type="button" 
+            [routerLink]="['/inventario-opciones']"
+            class="px-6 py-2.5 bg-gray-700 text-white font-medium rounded-lg text-sm hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 transition-all flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Cancelar
+          </button>
+          <button 
+            type="submit" 
+            [disabled]="articuloForm.invalid"
+            class="px-6 py-2.5 bg-blue-600 text-white font-medium rounded-lg text-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            Guardar Artículo
+          </button>
+        </div>
+      </form>
     </div>
   </div>
+</div>
