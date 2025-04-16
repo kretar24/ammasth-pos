@@ -427,6 +427,15 @@ export class SupabaseService {
     return data;
   }
 
+  async loadCustomerWithCredit(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_customers_with_credit_by_company', { companyid: companyId});
+    if (error) {
+      console.error('Error al obtener los clientes:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
   async updateCustomer(customerId: number, customerName: string, customerType: number, taxId: number, currencyId: number, phoneNumber: string, Email: string, companyId: number) {
     const { data, error } = await this.supabase.rpc('update_customer_by_company', 
       {
@@ -516,6 +525,37 @@ export class SupabaseService {
                                                       phone: phone,
                                                       email: email,
                                                       currencyid: currencyId,
+                                                      companyid: companyId
+                                                    });
+    if (error) {
+      console.error('Error al guardar el cliente:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async saveCustomerWithCredit (custName: string, 
+                                custTypeId: number, 
+                                taxId: number, 
+                                currencyId: number, 
+                                phone: string, 
+                                email: string, 
+                                address: string,
+                                creditLimit: number, 
+                                creditLimitDays: number, 
+                                cedula: number, 
+                                companyId: number) {
+    const { data, error } = await this.supabase.rpc('save_customer_with_credit_by_company', {
+                                                      custname: custName,
+                                                      customertypeid: custTypeId,
+                                                      taxid: taxId,
+                                                      phone: phone,
+                                                      email: email,
+                                                      address: address,
+                                                      currencyid: currencyId,
+                                                      creditlimitid: creditLimit,
+                                                      creditlimitdays: creditLimitDays,
+                                                      cedula: cedula,
                                                       companyid: companyId
                                                     });
     if (error) {

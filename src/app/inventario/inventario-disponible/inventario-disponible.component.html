@@ -52,17 +52,17 @@
             </thead>
             <tbody class="bg-gray-900 divide-y divide-gray-700">
               <tr *ngFor="let item of filteredInventario">
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-400">{{ item.codigo }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.nombre }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.ubicacion }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.cantidad }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-400">{{ item.itemid }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.itemname }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.warehousename }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.quantity }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                   <span [ngClass]="{
-                    'bg-green-900 text-green-200': item.estado === 'disponible',
-                    'bg-red-900 text-red-200': item.estado === 'agotado',
-                    'bg-yellow-900 text-yellow-200': item.estado === 'bajo'
+                    'bg-green-900 text-green-200': item.quantity > 12,
+                    'bg-red-900 text-red-200': item.quantity === 0,
+                    'bg-yellow-900 text-yellow-200': item.quantity < 12 
                   }" class="px-2 py-1 rounded-full text-xs">
-                    {{ item.estado | titlecase }}
+                    {{ item.quantity < 9 ? 'Bajo' : 'Disponible' | titlecase }}
                   </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">

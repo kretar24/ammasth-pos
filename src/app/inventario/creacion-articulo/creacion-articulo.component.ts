@@ -88,6 +88,10 @@ export class CreacionArticuloComponent implements OnInit {
 
       alert('Se ha creado el artículo correctamente.');
 
+      debugger;
+      const inventory = await this.supabase.createItemMovement(this.articuloForm.get('codigo')?.value, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, this.articuloForm.get('cantidadDisponible')?.value, this.companyId, 'Ingreso inicial');
+      const price = await this.supabase.saveItemPriceByCompany(this.articuloForm.get('codigo')?.value, this.articuloForm.get('precioUnitario')?.value, 3, 0, this.companyId);
+
       } else {
         // Marcar todos los campos como tocados para mostrar errores
         Object.keys(this.articuloForm.controls).forEach(key => {
