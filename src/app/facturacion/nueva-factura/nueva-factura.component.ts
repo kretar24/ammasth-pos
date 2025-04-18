@@ -27,6 +27,7 @@ export class NuevaFacturaComponent {
   filteredClients: any[] = [];
 
   // Products
+  itemList: any[] = [];
   items: any[] = [];
   barcodeInput: string = '';
   newProduct: any = {
@@ -53,18 +54,22 @@ export class NuevaFacturaComponent {
 
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
-  ngOnInit() {
+  async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
     this.loadClients();
+    this.loadArticulos();
     this.calculateTotals();
   }
 
   // Client Methods
   async loadClients() {
-    // This would normally come from a service
-    debugger;
     this.clients = await this.supabase.loadCustomerWithCredit(this.companyId);
     this.filteredClients = [...this.clients];
+  }
+
+  async loadArticulos() {
+    debugger;
+    this.itemList = await this.supabase.getItemsWithPriceByCompany(3, this.companyId);
   }
 
   openClientModal(): void {
@@ -118,16 +123,15 @@ export class NuevaFacturaComponent {
   addProductByBarcode(): void {
     if (!this.barcodeInput) return;
     
-    // In a real app, you would search for the product by barcode
-    // For now, we'll simulate finding a product
-    const foundProduct = {
-      id: Math.floor(Math.random() * 1000),
-      code: this.barcodeInput,
-      name: 'Producto ' + this.barcodeInput,
-      price: Math.floor(Math.random() * 100) + 10,
-      stock: Math.floor(Math.random() * 50) + 1,
-      quantity: 1
-    };
+    const foundProduct = this.itemList.find(item => item.itemid === this.barcodeInput);
+    // const foundProduct = {
+    //   id: Math.floor(Math.random() * 1000),
+    //   code: this.barcodeInput,
+    //   name: 'Producto ' + this.barcodeInput,
+    //   price: Math.floor(Math.random() * 100) + 10,
+    //   stock: Math.floor(Math.random() * 50) + 1,
+    //   quantity: 1
+    // };
     
     this.items.push(foundProduct);
     this.barcodeInput = '';
