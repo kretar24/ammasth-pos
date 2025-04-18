@@ -1,6 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { SupabaseService } from '../../supabase.service';
+import { StorageService } from '../../storage.service';
 
 @Component({
   selector: 'app-nueva-factura',
@@ -9,49 +12,296 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './nueva-factura.component.html'
 })
 export class NuevaFacturaComponent {
-  currentDate = new Date();
-  invoiceNumber = 'F001-000001';
+  @ViewChild('barcodeField')
+  barcodeField!: ElementRef;
+
+  // Date and Invoice Number
+  currentDate: Date = new Date();
+  invoiceNumber: string = 'FAC-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+
+  // Client
   selectedClient: any = null;
+  showClientModal: boolean = false;
+  clientSearchTerm: string = '';
+  clients: any[] = [];
+  filteredClients: any[] = [];
+
+  // Products
   items: any[] = [];
+  barcodeInput: string = '';
+  newProduct: any = {
+    code: '',
+    name: '',
+    price: null,
+    stock: null,
+    quantity: null
+  };
+
+  // Totals
+  subtotal: number = 0;
   discount: number = 0;
-  
-  get subtotal() {
-    return this.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  tax: number = 0;
+  total: number = 0;
+
+  // Payment
+  showPaymentModal: boolean = false;
+  paymentMethod: string = '';
+  cashAmount: number = 0;
+  cashChange: number = 0;
+  referenceNumber: string = '';
+  companyId: number = 0;
+
+  constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
+
+  ngOnInit() {
+    this.companyId = this.storage.getItem('companyId');
+    this.loadClients();
+    this.calculateTotals();
   }
 
-  get tax() {
-    return (this.subtotal * (1 - this.discount / 100)) * 0.12;
+  // Client Methods
+  async loadClients() {
+    // This would normally come from a service
+    debugger;
+    this.clients = await this.supabase.loadCustomerWithCredit(this.companyId);
+    this.filteredClients = [...this.clients];
   }
 
-  get total() {
-    return (this.subtotal * (1 - this.discount / 100)) + this.tax;
+  openClientModal(): void {
+    this.showClientModal = true;
+    this.clientSearchTerm = '';
+    this.filteredClients = [...this.clients];
   }
 
-  openClientModal() {
-    // Implement client selection modal
+  closeClientModal(): void {
+    this.showClientModal = false;
   }
 
-  openProductModal() {
-    // Implement product selection modal
+  searchClients(): void {
+    if (!this.clientSearchTerm) {
+      this.filteredClients = [...this.clients];
+      return;
+    }
+
+    const term = this.clientSearchTerm.toLowerCase();
+    this.filteredClients = this.clients.filter(client => 
+      client.name.toLowerCase().includes(term) || 
+      client.document.includes(term)
+    );
   }
 
-  increaseQuantity(item: any) {
-    item.quantity++;
+  selectClient(client: any): void {
+    this.selectedClient = client;
+    this.closeClientModal();
   }
 
-  decreaseQuantity(item: any) {
-    if (item.quantity > 1) item.quantity--;
+  // Product Methods
+  openProductModal(): void {
+    // This would open a product search modal
+    // For now, we'll just add a dummy product
+    this.addDummyProduct();
   }
 
-  removeItem(item: any) {
-    this.items = this.items.filter(i => i !== item);
+  addDummyProduct(): void {
+    const dummyProduct = {
+      id: Math.floor(Math.random() * 1000),
+      code: 'PROD-' + Math.floor(Math.random() * 1000),
+      name: 'Producto de Ejemplo',
+      price: Math.floor(Math.random() * 100) + 10,
+      stock: Math.floor(Math.random() * 50) + 1,
+      quantity: 1
+    };
+    this.items.push(dummyProduct);
+    this.calculateTotals();
   }
 
-  processPayment() {
-    // Implement payment processing
+  addProductByBarcode(): void {
+    if (!this.barcodeInput) return;
+    
+    // In a real app, you would search for the product by barcode
+    // For now, we'll simulate finding a product
+    const foundProduct = {
+      id: Math.floor(Math.random() * 1000),
+      code: this.barcodeInput,
+      name: 'Producto ' + this.barcodeInput,
+      price: Math.floor(Math.random() * 100) + 10,
+      stock: Math.floor(Math.random() * 50) + 1,
+      quantity: 1
+    };
+    
+    this.items.push(foundProduct);
+    this.barcodeInput = '';
+    this.calculateTotals();
+    
+    // Focus back on the barcode field
+    setTimeout(() => {
+      this.barcodeField.nativeElement.focus();
+    }, 0);
   }
 
-  cancelInvoice() {
-    // Implement invoice cancellation
+  searchProductByCode(): void {
+    if (!this.newProduct.code) return;
+    
+    // In a real app, you would search for the product by code
+    // For now, we'll simulate finding a product
+    this.newProduct = {
+      ...this.newProduct,
+      name: 'Producto ' + this.newProduct.code,
+      price: Math.floor(Math.random() * 100) + 10,
+      stock: Math.floor(Math.random() * 50) + 1,
+      quantity: 1
+    };
+  }
+
+  addNewProduct(): void {
+    if (!this.newProduct.code || !this.newProduct.name || !this.newProduct.quantity) return;
+    
+    const productToAdd = {
+      id: Math.floor(Math.random() * 1000),
+      code: this.newProduct.code,
+      name: this.newProduct.name,
+      price: this.newProduct.price,
+      stock: this.newProduct.stock,
+      quantity: this.newProduct.quantity
+    };
+    
+    this.items.push(productToAdd);
+    this.newProduct = {
+      code: '',
+      name: '',
+      price: null,
+      stock: null,
+      quantity: null
+    };
+    this.calculateTotals();
+  }
+
+  focusNextRow(index: number): void {
+    if (index === this.items.length - 1) {
+      // If it's the last item, add a new empty row
+      this.addNewProduct();
+    }
+  }
+
+  increaseQuantity(item: any): void {
+    if (item.quantity < item.stock) {
+      item.quantity++;
+      this.calculateTotals();
+    }
+  }
+
+  decreaseQuantity(item: any): void {
+    if (item.quantity > 1) {
+      item.quantity--;
+      this.calculateTotals();
+    }
+  }
+
+  removeItem(item: any): void {
+    this.items = this.items.filter(i => i.id !== item.id);
+    this.calculateTotals();
+  }
+
+  // Calculation Methods
+  calculateTotals(): void {
+    this.subtotal = this.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const discountAmount = this.subtotal * (this.discount / 100);
+    const afterDiscount = this.subtotal - discountAmount;
+    this.tax = afterDiscount * 0.12; // 12% tax
+    this.total = afterDiscount + this.tax;
+  }
+
+  // Payment Methods
+  openPaymentModal(): void {
+    if (!this.selectedClient || this.items.length === 0) return;
+    
+    this.showPaymentModal = true;
+    this.paymentMethod = '';
+    this.cashAmount = 0;
+    this.cashChange = 0;
+    this.referenceNumber = '';
+  }
+
+  closePaymentModal(): void {
+    this.showPaymentModal = false;
+  }
+
+  onPaymentMethodChange(): void {
+    // Reset fields when payment method changes
+    this.cashAmount = 0;
+    this.cashChange = 0;
+    this.referenceNumber = '';
+  }
+
+  calculateChange(): void {
+    if (this.cashAmount >= this.total) {
+      this.cashChange = this.cashAmount - this.total;
+    } else {
+      this.cashChange = 0;
+    }
+  }
+
+  isPaymentValid(): boolean {
+    if (!this.paymentMethod) return false;
+    
+    if (this.paymentMethod === 'efectivo') {
+      return this.cashAmount >= this.total;
+    } else if (this.paymentMethod === 'sinpe' || this.paymentMethod === 'tarjeta') {
+      return !!this.referenceNumber;
+    }
+    
+    return false;
+  }
+
+  completePayment(): void {
+    if (!this.isPaymentValid()) return;
+    
+    // Create payment object
+    const payment = {
+      invoiceNumber: this.invoiceNumber,
+      client: this.selectedClient,
+      items: this.items,
+      subtotal: this.subtotal,
+      discount: this.discount,
+      tax: this.tax,
+      total: this.total,
+      paymentMethod: this.paymentMethod,
+      cashAmount: this.cashAmount,
+      cashChange: this.cashChange,
+      referenceNumber: this.referenceNumber,
+      date: new Date()
+    };
+    
+    console.log('Payment completed:', payment);
+    
+    // In a real app, you would send this to a service
+    // Then navigate to a success page or back to the invoice list
+    
+    // Reset the form
+    this.resetForm();
+    this.closePaymentModal();
+    
+    // Navigate back to invoice list (or wherever you want)
+    // this.router.navigate(['/facturas']);
+  }
+
+  // Other Methods
+  cancelInvoice(): void {
+    // Ask for confirmation
+    if (this.items.length > 0) {
+      if (confirm('¿Está seguro que desea cancelar esta factura? Se perderán todos los datos.')) {
+        this.resetForm();
+      }
+    } else {
+      this.resetForm();
+    }
+  }
+
+  resetForm(): void {
+    this.selectedClient = null;
+    this.items = [];
+    this.discount = 0;
+    this.calculateTotals();
+    this.invoiceNumber = 'FAC-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
   }
 }
