@@ -51,6 +51,7 @@ export class NuevaFacturaComponent {
   cashChange: number = 0;
   referenceNumber: string = '';
   companyId: number = 0;
+  isApartado: boolean = false;
 
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
@@ -68,7 +69,6 @@ export class NuevaFacturaComponent {
   }
 
   async loadArticulos() {
-    debugger;
     this.itemList = await this.supabase.getItemsWithPriceByCompany(3, this.companyId);
   }
 
@@ -107,7 +107,7 @@ export class NuevaFacturaComponent {
     this.addDummyProduct();
   }
 
-  addDummyProduct(): void {
+  addDummyProduct() {
     const dummyProduct = {
       id: Math.floor(Math.random() * 1000),
       code: 'PROD-' + Math.floor(Math.random() * 1000),
@@ -120,6 +120,11 @@ export class NuevaFacturaComponent {
     this.calculateTotals();
   }
 
+  getPayableAmount(): number {
+    return this.isApartado ? this.total * 0.33 : this.total;
+  }
+
+// Update the onPaymentMethodChange method
   addProductByBarcode(): void {
     if (!this.barcodeInput) return;
     
@@ -245,49 +250,63 @@ export class NuevaFacturaComponent {
     }
   }
 
-  isPaymentValid(): boolean {
-    if (!this.paymentMethod) return false;
-    
-    if (this.paymentMethod === 'efectivo') {
-      return this.cashAmount >= this.total;
-    } else if (this.paymentMethod === 'sinpe' || this.paymentMethod === 'tarjeta') {
-      return !!this.referenceNumber;
-    }
-    
-    return false;
+// Update the isPaymentValid method
+isPaymentValid(): boolean {
+  if (!this.paymentMethod) return false;
+  
+  if (this.paymentMethod === 'efectivo') {
+    return this.cashAmount >= this.getPayableAmount();
+  } else if (['sinpe', 'tarjeta', 'transferencia'].includes(this.paymentMethod)) {
+    return !!this.referenceNumber;
   }
+  
+  return false;
+}
 
-  completePayment(): void {
-    if (!this.isPaymentValid()) return;
-    
-    // Create payment object
-    const payment = {
-      invoiceNumber: this.invoiceNumber,
-      client: this.selectedClient,
-      items: this.items,
-      subtotal: this.subtotal,
-      discount: this.discount,
-      tax: this.tax,
-      total: this.total,
-      paymentMethod: this.paymentMethod,
-      cashAmount: this.cashAmount,
-      cashChange: this.cashChange,
-      referenceNumber: this.referenceNumber,
-      date: new Date()
-    };
-    
-    console.log('Payment completed:', payment);
-    
-    // In a real app, you would send this to a service
-    // Then navigate to a success page or back to the invoice list
-    
-    // Reset the form
-    this.resetForm();
-    this.closePaymentModal();
-    
-    // Navigate back to invoice list (or wherever you want)
-    // this.router.navigate(['/facturas']);
-  }
+completePayment(): void {
+  if (!this.isPaymentValid()) return;
+  
+  // Create payment object
+  const payment = {
+    invoiceNumber: this.invoiceNumber,
+    client: this.selectedClient,
+    items: this.items,
+    subtotal: this.subtotal,
+    discount: this.discount,
+    tax: this.tax,
+    total: this.total,
+    isApartado: this.isApartado,
+    apartadoAmount: this.isApartado ? this.total * 0.33 : 0,
+    pendingAmount: this.isApartado ? this.total * 0.67 : 0,
+    paymentMethod: this.paymentMethod,
+    cashAmount: this.cashAmount,
+    cashChange: this.cashChange,
+    referenceNumber: this.referenceNumber,
+    date: new Date()
+  };
+  
+  console.log('Payment completed:', payment);
+  
+  // In a real app, you would send this to a service
+  // Then navigate to a success page or back to the invoice list
+  
+  // Reset the form
+  this.resetForm();
+  this.closePaymentModal();
+  
+  // Navigate back to invoice list (or wherever you want)
+  // this.router.navigate(['/facturas']);
+}
+
+// Update the resetForm method to reset apartado
+resetForm(): void {
+  this.selectedClient = null;
+  this.items = [];
+  this.discount = 0;
+  this.isApartado = false;
+  this.calculateTotals();
+  this.invoiceNumber = 'FAC-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+}
 
   // Other Methods
   cancelInvoice(): void {
@@ -301,11 +320,29 @@ export class NuevaFacturaComponent {
     }
   }
 
-  resetForm(): void {
-    this.selectedClient = null;
-    this.items = [];
-    this.discount = 0;
-    this.calculateTotals();
-    this.invoiceNumber = 'FAC-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+  getReferenceLabel(): string {
+    switch (this.paymentMethod) {
+      case 'sinpe':
+        return 'Número de Comprobante SINPE';
+      case 'tarjeta':
+        return 'Número de Autorización';
+      case 'transferencia':
+        return 'Número de Transferencia';
+      default:
+        return 'Referencia';
+    }
+  }
+
+  getReferencePlaceholder(): string {
+    switch (this.paymentMethod) {
+      case 'sinpe':
+        return 'Ej: 123456789';
+      case 'tarjeta':
+        return 'Ej: AUTH-12345';
+      case 'transferencia':
+        return 'Ej: TR-123456';
+      default:
+        return '';
+    }
   }
 }
