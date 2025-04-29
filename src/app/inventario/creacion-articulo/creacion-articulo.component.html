@@ -134,4 +134,68 @@
       </form>
     </div>
   </div>
+  <div *ngIf="showEtiquetaModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <!-- Background overlay -->
+      <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" (click)="closeEtiquetaModal()"></div>
+
+      <!-- Modal panel -->
+      <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+              Artículo creado exitosamente
+            </h3>
+            <div class="flex space-x-2">
+              <button 
+                (click)="imprimirEtiqueta()" 
+                class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                Imprimir etiqueta
+              </button>
+              <button 
+                type="button" 
+                class="rounded-full p-1 hover:bg-gray-200 focus:outline-none transition-colors"
+                (click)="closeEtiquetaModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 hover:text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Etiqueta Preview -->
+          <div id="etiquetaParaImprimir" class="border border-gray-300 p-4 bg-white">
+            <div class="text-center mb-2">
+              <h2 class="text-lg font-bold">{{ nuevoArticulo?.itemname }}</h2>
+            </div>
+            
+            <!-- Barcode -->
+            <div class="flex justify-center my-4">
+              <svg #barcodeElement></svg>
+            </div>
+            
+            <div class="text-center mt-2">
+              <p class="text-sm text-gray-600">Código: {{ nuevoArticulo?.itemid }}</p>
+            </div>
+          </div>
+          
+          <div class="mt-4 flex justify-between">
+            <button 
+              (click)="closeEtiquetaModal()" 
+              class="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
+              Cerrar
+            </button>
+            <button 
+              [routerLink]="['/inventario/lista-articulos']" 
+              class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+              Ver lista de artículos
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Hidden iframe for printing -->
+  <iframe #printFrame style="display: none;"></iframe>
 </div>

@@ -53,6 +53,11 @@ export class NuevaFacturaComponent {
   companyId: number = 0;
   isApartado: boolean = false;
 
+  showProductModal: boolean = false;
+  productSearchTerm: string = '';
+  products: any[] = [];
+  filteredProducts: any[] = [];
+
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
   async ngOnInit() {
@@ -69,7 +74,7 @@ export class NuevaFacturaComponent {
   }
 
   async loadArticulos() {
-    this.itemList = await this.supabase.getItemsWithPriceByCompany(3, this.companyId);
+    this.itemList = await this.supabase.getItemsWithPriceAndInventoryByCompany(3, this.companyId);
   }
 
   openClientModal(): void {
@@ -101,10 +106,14 @@ export class NuevaFacturaComponent {
   }
 
   // Product Methods
-  openProductModal(): void {
-    // This would open a product search modal
-    // For now, we'll just add a dummy product
-    this.addDummyProduct();
+  openProductModal() {
+    this.showProductModal = true;
+    this.productSearchTerm = '';
+    this.filteredProducts = [...this.itemList];
+  }
+
+  closeProductModal() {
+    this.showProductModal = false;
   }
 
   addDummyProduct() {
@@ -125,7 +134,7 @@ export class NuevaFacturaComponent {
   }
 
 // Update the onPaymentMethodChange method
-  addProductByBarcode(): void {
+  addProductByBarcode() {
     if (!this.barcodeInput) return;
     
     const foundProduct = this.itemList.find(item => item.itemid === this.barcodeInput);
@@ -190,6 +199,15 @@ export class NuevaFacturaComponent {
       // If it's the last item, add a new empty row
       this.addNewProduct();
     }
+  }
+
+  quantityChanged(item: any): void {
+    if (item.quantity < 1) {
+      item.quantity = 1;
+    } else if (item.quantity > item.stock) {
+      item.quantity = item.stock;
+    }
+    this.calculateTotals();
   }
 
   increaseQuantity(item: any): void {
@@ -344,5 +362,47 @@ resetForm(): void {
       default:
         return '';
     }
+  }
+
+  searchProducts(): void {
+    if (!this.productSearchTerm) {
+      this.filteredProducts = [...this.products];
+      return;
+    }
+  
+    const term = this.productSearchTerm.toLowerCase();
+    this.filteredProducts = this.products.filter(product => 
+      product.name.toLowerCase().includes(term) || 
+      product.code.toLowerCase().includes(term)
+    );
+  }
+  
+  selectProduct(product: any) {
+    debugger;
+    if (product.stock <= 0) return;
+    
+    // Check if product already exists in items
+    const existingItem = this.items.find(item => item.itemid === product.itemid);
+    
+    if (existingItem) {
+      // If the product already exists, increase quantity if possible
+      if (existingItem.quantity < existingItem.stock) {
+        existingItem.quantity++;
+        this.calculateTotals();
+      }
+    } else {
+      // Add new product to items
+      this.items.push({
+        itemid: product.itemid,
+        itemname: product.itemname,
+        price: product.price,
+        stock: product.stock,
+        quantity: 1
+      });
+      this.calculateTotals();
+    }
+    
+    // Close the modal after selecting a product
+    this.closeProductModal();
   }
 }

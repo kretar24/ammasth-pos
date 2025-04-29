@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { SupabaseService } from '../../supabase.service';
 import { StorageService } from '../../storage.service';
 import { environment } from '../../../environments/environment';
+import JsBarcode from 'jsbarcode';
 
 @Component({
   selector: 'app-creacion-articulo',
@@ -12,13 +13,19 @@ import { environment } from '../../../environments/environment';
   templateUrl: './creacion-articulo.component.html',
   styleUrl: './creacion-articulo.component.scss'
 })
-export class CreacionArticuloComponent implements OnInit {
+export class CreacionArticuloComponent  implements OnInit, AfterViewInit {
     articuloForm: FormGroup;
     imagenPreview: string | ArrayBuffer | null = null;
     itemCategories: any[] = [];
     companyId: number = 0;
     selectedFile: File | null = null;
     image: string = '';
+    showEtiquetaModal: boolean = false;
+    nuevoArticulo: any = null;
+    @ViewChild('printFrame')
+  printFrame!: ElementRef;
+    @ViewChild('barcodeElement')
+  barcodeElement!: ElementRef;
   
     constructor(
       private supabase: SupabaseService,
@@ -37,6 +44,9 @@ export class CreacionArticuloComponent implements OnInit {
       tipo: ['', Validators.required],
     });
     }
+  ngAfterViewInit(): void {
+
+  }
   
     async ngOnInit() {
       this.companyId = this.storage.getItem('companyId');
@@ -88,10 +98,10 @@ export class CreacionArticuloComponent implements OnInit {
 
       alert('Se ha creado el artículo correctamente.');
 
-      debugger;
       const inventory = await this.supabase.createItemMovement(this.articuloForm.get('codigo')?.value, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, this.articuloForm.get('cantidadDisponible')?.value, this.companyId, 'Ingreso inicial');
       const price = await this.supabase.saveItemPriceByCompany(this.articuloForm.get('codigo')?.value, this.articuloForm.get('precioUnitario')?.value, 3, 0, this.companyId);
-
+      this.showEtiquetaModal = true
+      this.generateBarcode(this.articuloForm.get('codigo')?.value);
       } else {
         // Marcar todos los campos como tocados para mostrar errores
         Object.keys(this.articuloForm.controls).forEach(key => {
@@ -99,5 +109,93 @@ export class CreacionArticuloComponent implements OnInit {
           control?.markAsTouched();
         });
       }
+    }
+
+    closeEtiquetaModal(): void {
+      this.showEtiquetaModal = false;
+    }
+  
+    generateBarcode(codigo: string) {
+      if (this.nuevoArticulo && this.barcodeElement) {
+        JsBarcode(this.barcodeElement.nativeElement, 
+          codigo, {
+          width: 2,
+          height: 50,
+          fontSize: 14,
+          displayValue: true,
+          margin: 10
+        });
+      }
+    }
+  
+    imprimirEtiqueta(): void {
+      const printContent = document.getElementById('etiquetaParaImprimir');
+      const iframe = this.printFrame.nativeElement;
+      const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+      
+      // Add print styles
+      const printStyles = `
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+          }
+          .etiqueta {
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            padding: 10px;
+            box-sizing: border-box;
+          }
+          .nombre {
+            text-align: center;
+            font-weight: bold;
+            font-size: 14pt;
+            margin-bottom: 10px;
+          }
+          .barcode {
+            text-align: center;
+            margin: 15px 0;
+          }
+          .codigo {
+            text-align: center;
+            font-size: 10pt;
+            color: #333;
+          }
+          @media print {
+            @page {
+              size: 50mm 30mm;
+              margin: 0;
+            }
+            body {
+              margin: 0;
+            }
+          }
+        </style>
+      `;
+      
+      // Set up the iframe document
+      iframeDocument.open();
+      iframeDocument.write(`
+        <html>
+          <head>
+            <title>Etiqueta - ${this.nuevoArticulo?.nombre}</title>
+            ${printStyles}
+          </head>
+          <body>
+            <div class="etiqueta">
+              ${printContent?.innerHTML || ''}
+            </div>
+          </body>
+        </html>
+      `);
+      iframeDocument.close();
+      
+      // Wait for images to load before printing
+      setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      }, 250);
     }
 }

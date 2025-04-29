@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { SupabaseService } from '../../supabase.service';
 import { StorageService } from '../../storage.service';
+import JsBarcode from 'jsbarcode';
 
 
 @Component({
@@ -12,7 +13,15 @@ import { StorageService } from '../../storage.service';
   templateUrl: './lista-articulos.component.html',
   styleUrl: './lista-articulos.component.scss'
 })
-export class ListaArticulosComponent implements OnInit {
+export class ListaArticulosComponent implements OnInit, AfterViewInit {
+    // Add these properties
+    showEtiquetaModal: boolean = false;
+    selectedArticulo: any = null;
+    @ViewChild('printFrame')
+  printFrame!: ElementRef;
+    @ViewChild('barcodeElement')
+  barcodeElement!: ElementRef;
+
   articulos: any[] = [];
   filteredArticulos: any[] = [];
   searchTerm: string = '';
@@ -21,6 +30,9 @@ export class ListaArticulosComponent implements OnInit {
   companyId: number = 0;
 
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
+  ngAfterViewInit(): void {
+    throw new Error('Method not implemented.');
+  }
 
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
@@ -69,6 +81,102 @@ export class ListaArticulosComponent implements OnInit {
     // Navegar a la página de edición
     console.log('Editar artículo:', articulo);
     // this.router.navigate(['/inventario/editar', articulo.id]);
+  }
+
+  // Add these methods
+  generarEtiqueta(articulo: any): void {
+    this.selectedArticulo = articulo;
+    this.showEtiquetaModal = true;
+    // Need to wait for view to be ready
+    setTimeout(() => this.generateBarcode(), 100);
+  }
+
+  closeEtiquetaModal(): void {
+    this.showEtiquetaModal = false;
+  }
+
+  generateBarcode(): void {
+    if (this.selectedArticulo && this.barcodeElement) {
+      JsBarcode(this.barcodeElement.nativeElement, 
+        this.selectedArticulo.itemid, {
+        width: 2,
+        height: 50,
+        fontSize: 14,
+        displayValue: true,
+        margin: 10
+      });
+    }
+  }
+
+  imprimirEtiqueta(): void {
+    const printContent = document.getElementById('etiquetaParaImprimir');
+    const iframe = this.printFrame.nativeElement;
+    const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+    
+    // Add print styles
+    const printStyles = `
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          margin: 0;
+          padding: 0;
+        }
+        .etiqueta {
+          width: 100%;
+          max-width: 300px;
+          margin: 0 auto;
+          padding: 10px;
+          box-sizing: border-box;
+        }
+        .nombre {
+          text-align: center;
+          font-weight: bold;
+          font-size: 14pt;
+          margin-bottom: 10px;
+        }
+        .barcode {
+          text-align: center;
+          margin: 15px 0;
+        }
+        .codigo {
+          text-align: center;
+          font-size: 10pt;
+          color: #333;
+        }
+        @media print {
+          @page {
+            size: 50mm 30mm;
+            margin: 0;
+          }
+          body {
+            margin: 0;
+          }
+        }
+      </style>
+    `;
+    
+    // Set up the iframe document
+    iframeDocument.open();
+    iframeDocument.write(`
+      <html>
+        <head>
+          <title>Etiqueta - ${this.selectedArticulo?.itemname}</title>
+          ${printStyles}
+        </head>
+        <body>
+          <div class="etiqueta">
+            ${printContent?.innerHTML || ''}
+          </div>
+        </body>
+      </html>
+    `);
+    iframeDocument.close();
+    
+    // Wait for images to load before printing
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    }, 250);
   }
 
 }

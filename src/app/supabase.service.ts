@@ -205,6 +205,16 @@ export class SupabaseService {
     return data;
   }
 
+  async getItemsWithPriceAndInventoryByCompany (currencyId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_all_item_with_price_and_inventory_by_company', {currencyid: currencyId, companyid: companyId});
+
+    if (error) {
+      console.error('Error al obtener los articulos:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
   async getWarehouseByCompany(companyId: number) {
     const { data, error } = await this.supabase.rpc('get_warehouse_by_company', {companyid: companyId});
 
