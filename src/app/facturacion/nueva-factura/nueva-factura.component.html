@@ -535,4 +535,128 @@
       </div>
     </div>
   </div>
+
+  <!-- After the existing modals, add this new Invoice Receipt Modal -->
+<!-- Invoice Receipt Modal for printing -->
+<div *ngIf="showInvoiceReceiptModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+  <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+    <!-- Background overlay -->
+    <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" (click)="closeInvoiceReceiptModal()"></div>
+
+    <!-- Modal panel -->
+    <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full">
+      <div class="bg-white px-4 pt-5 pb-4 sm:p-6">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+            Vista previa de factura
+          </h3>
+          <div class="flex space-x-2">
+            <button 
+              (click)="printInvoiceReceipt()" 
+              class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+              Imprimir
+            </button>
+            <button 
+              type="button" 
+              class="rounded-full p-1 hover:bg-gray-200 focus:outline-none transition-colors"
+              (click)="closeInvoiceReceiptModal()">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 hover:text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        
+        <!-- Receipt Preview -->
+        <div id="invoiceReceiptForPrinting" class="border border-gray-300 p-4 bg-white text-black" style="width: 80mm; margin: 0 auto; font-family: 'Courier New', monospace; font-size: 12px;">
+          <!-- Store Header -->
+          <div class="text-center mb-4">
+            <h2 class="text-lg font-bold">AMMASTH</h2>
+            <p>Cédula Jurídica: 123456789</p>
+            <p>Tel: (506) 8888-8888</p>
+            <p>San José, Costa Rica</p>
+            <div class="border-t border-b border-gray-300 my-2 py-1">
+              <p>FACTURA #: {{invoiceNumber}}</p>
+              <p>FECHA: {{currentDate | date:'dd/MM/yyyy HH:mm'}}</p>
+              <p *ngIf="selectedClient">CLIENTE: {{selectedClient.customername}}</p>
+              <p *ngIf="selectedClient">CÉDULA: {{selectedClient.cedula}}</p>
+            </div>
+          </div>
+          
+          <!-- Items List -->
+          <div class="mb-4">
+            <div class="border-b border-gray-300 pb-1 mb-1 font-bold flex">
+              <div style="width: 40%">DESCRIPCIÓN</div>
+              <div style="width: 20%" class="text-right">CANT</div>
+              <div style="width: 20%" class="text-right">PRECIO</div>
+              <div style="width: 20%" class="text-right">TOTAL</div>
+            </div>
+            
+            <div *ngFor="let item of items" class="flex text-sm mb-1">
+              <div style="width: 40%" class="truncate">{{item.itemname}}</div>
+              <div style="width: 20%" class="text-right">{{item.quantity}}</div>
+              <div style="width: 20%" class="text-right">₡{{item.price | number:'1.0-0'}}</div>
+              <div style="width: 20%" class="text-right">₡{{item.price * item.quantity | number:'1.0-0'}}</div>
+            </div>
+          </div>
+          
+          <!-- Totals Section -->
+          <div class="border-t border-gray-300 pt-2 mb-4">
+            <div class="flex justify-between">
+              <span>SUBTOTAL:</span>
+              <span>₡{{subtotal | number:'1.0-0'}}</span>
+            </div>
+            <div *ngIf="discount > 0" class="flex justify-between">
+              <span>DESCUENTO ({{discount}}%):</span>
+              <span>-₡{{(subtotal * discount / 100) | number:'1.0-0'}}</span>
+            </div>
+            <div class="flex justify-between">
+              <span>IVA (13%):</span>
+              <span>₡{{tax | number:'1.0-0'}}</span>
+            </div>
+            <div class="flex justify-between font-bold border-t border-gray-300 mt-1 pt-1">
+              <span>TOTAL:</span>
+              <span>₡{{total | number:'1.0-0'}}</span>
+            </div>
+            
+            <!-- Payment Method -->
+            <div class="mt-2">
+              <div class="flex justify-between">
+                <span>MÉTODO DE PAGO:</span>
+                <span>{{paymentMethod === 'efectivo' ? 'EFECTIVO' : 
+                        paymentMethod === 'sinpe' ? 'SINPE' : 
+                        paymentMethod === 'tarjeta' ? 'TARJETA' : ''}}</span>
+              </div>
+              <div *ngIf="paymentMethod === 'efectivo'" class="flex justify-between">
+                <span>RECIBIDO:</span>
+                <span>₡{{cashAmount | number:'1.0-0'}}</span>
+              </div>
+              <div *ngIf="paymentMethod === 'efectivo'" class="flex justify-between">
+                <span>CAMBIO:</span>
+                <span>₡{{cashChange | number:'1.0-0'}}</span>
+              </div>
+              <div *ngIf="paymentMethod === 'sinpe' || paymentMethod === 'tarjeta'" class="flex justify-between">
+                <span>REFERENCIA:</span>
+                <span>{{referenceNumber}}</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Notes Section -->
+          <div class="border-t border-gray-300 pt-2 text-center">
+            <p>¡GRACIAS POR SU COMPRA!</p>
+            <p *ngIf="isApartado" class="font-bold">*** APARTADO ***</p>
+            <p *ngIf="selectedClient" class="text-xs mt-2">Cliente: {{selectedClient.customername}}</p>
+            <p *ngIf="selectedClient?.phone" class="text-xs">Tel: {{selectedClient.phone}}</p>
+            <p class="text-xs mt-2">Para consultas o reclamos, favor presentar esta factura.</p>
+            <p class="text-xs">Autorizado mediante resolución DGT-R-033-2019</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden iframe for printing -->
+<iframe #printFrame style="display: none;"></iframe>
 </div>
