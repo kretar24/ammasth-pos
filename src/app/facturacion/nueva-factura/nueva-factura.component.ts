@@ -42,6 +42,9 @@ export class NuevaFacturaComponent {
     quantity: null
   };
 
+  showProductNotFoundModal: boolean = false;
+  notFoundBarcode: string = '';
+
   // Totals
   subtotal: number = 0;
   discount: number = 0;
@@ -142,15 +145,13 @@ export class NuevaFacturaComponent {
     if (!this.barcodeInput) return;
     
     const foundProduct = this.itemList.find(item => item.itemid === this.barcodeInput);
-    // const foundProduct = {
-    //   id: Math.floor(Math.random() * 1000),
-    //   code: this.barcodeInput,
-    //   name: 'Producto ' + this.barcodeInput,
-    //   price: Math.floor(Math.random() * 100) + 10,
-    //   stock: Math.floor(Math.random() * 50) + 1,
-    //   quantity: 1
-    // };
-    
+
+    if (!foundProduct) {
+      this.showProductNotFoundModal = true;
+      this.notFoundBarcode = this.barcodeInput;
+      this.barcodeInput = '';
+      return;
+    }
     this.items.push(foundProduct);
     this.barcodeInput = '';
     this.calculateTotals();
@@ -530,5 +531,16 @@ printInvoiceReceipt(): void {
     iframe.contentWindow.focus();
     iframe.contentWindow.print();
   }, 250);
+}
+
+closeProductNotFoundModal(): void {
+  this.showProductNotFoundModal = false;
+  this.notFoundBarcode = '';
+  // Focus back on the barcode input field
+  setTimeout(() => {
+    if (this.barcodeField) {
+      this.barcodeField.nativeElement.focus();
+    }
+  }, 100);
 }
 }
