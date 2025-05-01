@@ -58,7 +58,7 @@
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ cliente.creditlimitdays }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                   <div class="flex space-x-2">
-                    <button class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                    <button (click)="openEditModal(cliente)" class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
                       Editar
                     </button>
                     <button class="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
@@ -110,7 +110,7 @@
             </div>
             
             <div class="flex space-x-2">
-              <button class="flex-1 px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm">
+              <button (click)="openEditModal(cliente)" class="flex-1 px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm">
                 Editar
               </button>
               <button class="flex-1 px-3 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors text-sm">
@@ -149,6 +149,146 @@
           </svg>
           Volver
         </button>
+      </div>
+    </div>
+
+    <div *ngIf="showEditModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <!-- Background overlay -->
+        <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" (click)="closeEditModal()"></div>
+    
+        <!-- Modal panel -->
+        <div class="inline-block align-bottom bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-700">
+          <div class="bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-xl leading-6 font-medium text-blue-400" id="modal-title">
+                Editar Cliente
+              </h3>
+              <button 
+                type="button" 
+                class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
+                (click)="closeEditModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            
+            <!-- Edit Form -->
+            <form (ngSubmit)="saveClientChanges()">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <!-- Cedula -->
+                <div>
+                  <label for="cedula" class="block text-sm font-medium text-gray-400 mb-1">Cédula</label>
+                  <input 
+                    type="text" 
+                    id="cedula" 
+                    name="cedula"
+                    [(ngModel)]="editingClient.cedula" 
+                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
+                    required>
+                </div>
+                
+                <!-- Customer Name -->
+                <div>
+                  <label for="customername" class="block text-sm font-medium text-gray-400 mb-1">Nombre</label>
+                  <input 
+                    type="text" 
+                    id="customername" 
+                    name="customername"
+                    [(ngModel)]="editingClient.customername" 
+                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
+                    required>
+                </div>
+                
+                <!-- Phone -->
+                <div>
+                  <label for="phone" class="block text-sm font-medium text-gray-400 mb-1">Teléfono</label>
+                  <input 
+                    type="text" 
+                    id="phone" 
+                    name="phone"
+                    [(ngModel)]="editingClient.phone" 
+                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <!-- Customer Type -->
+                <div>
+                  <label for="customertype" class="block text-sm font-medium text-gray-400 mb-1">Tipo</label>
+                  <select 
+                    id="customertype" 
+                    name="customertype"
+                    [(ngModel)]="editingClient.customertype" 
+                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500">
+                    <option value="Contado">Contado</option>
+                    <option value="Crédito">Crédito</option>
+                  </select>
+                </div>
+                
+                <!-- Credit Limit -->
+                <div>
+                  <label for="creditlimit" class="block text-sm font-medium text-gray-400 mb-1">Límite de Crédito</label>
+                  <input 
+                    type="number" 
+                    id="creditlimit" 
+                    name="creditlimit"
+                    [(ngModel)]="editingClient.creditlimit" 
+                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
+                    [disabled]="editingClient.customertype !== 'Crédito'">
+                </div>
+                
+                <!-- Credit Limit Days -->
+                <div>
+                  <label for="creditlimitdays" class="block text-sm font-medium text-gray-400 mb-1">Días de Crédito</label>
+                  <input 
+                    type="number" 
+                    id="creditlimitdays" 
+                    name="creditlimitdays"
+                    [(ngModel)]="editingClient.creditlimitdays" 
+                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
+                    [disabled]="editingClient.customertype !== 'Crédito'">
+                </div>
+                
+                <!-- Email -->
+                <div>
+                  <label for="email" class="block text-sm font-medium text-gray-400 mb-1">Email</label>
+                  <input 
+                    type="email" 
+                    id="email" 
+                    name="email"
+                    [(ngModel)]="editingClient.email" 
+                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <!-- Address -->
+                <div class="md:col-span-2">
+                  <label for="address" class="block text-sm font-medium text-gray-400 mb-1">Dirección</label>
+                  <textarea 
+                    id="address" 
+                    name="address"
+                    [(ngModel)]="editingClient.address" 
+                    rows="2"
+                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"></textarea>
+                </div>
+              </div>
+              
+              <!-- Action Buttons -->
+              <div class="flex justify-end space-x-3 mt-6">
+                <button 
+                  type="button"
+                  (click)="closeEditModal()" 
+                  class="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
+                  Cancelar
+                </button>
+                <button 
+                  type="submit" 
+                  class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                  Guardar Cambios
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       </div>
     </div>
   </div>

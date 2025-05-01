@@ -28,6 +28,9 @@ export class ListaArticulosComponent implements OnInit, AfterViewInit {
   filterType: string = 'all';
   filterVenta: string = 'all';
   companyId: number = 0;
+  showEditModal: boolean = false;
+  editingArticle: any = null;
+  categories: any[] = []; // You'll need to populate this with your categories
 
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
   ngAfterViewInit(): void {
@@ -37,10 +40,15 @@ export class ListaArticulosComponent implements OnInit, AfterViewInit {
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
     await this.loadArticulos();
+    await this.loadCategories();
     this.applyFilters();
     
     // Observar cambios en los filtros
     this.watchFilters();
+  }
+
+  async loadCategories() {
+    this.categories = await this.supabase.getItemCategoryByCompany(this.companyId);
   }
   
   watchFilters() {
@@ -49,7 +57,7 @@ export class ListaArticulosComponent implements OnInit, AfterViewInit {
   }
 
   async loadArticulos() {
-    this.articulos = await this.supabase.getItemsByCompany(this.companyId);
+    this.articulos = await this.supabase.getItemsPOSByCompany(this.companyId);
   }
   
   applyFilters() {
@@ -71,17 +79,18 @@ export class ListaArticulosComponent implements OnInit, AfterViewInit {
     });
   }
   
-  verDetalles(articulo: any): void {
-    // Navegar a la página de detalles
-    console.log('Ver detalles de:', articulo);
-    // this.router.navigate(['/inventario/detalle', articulo.id]);
+  verDetalles(articulo: any) {
+  // Create a deep copy of the article to avoid modifying the original directly
+  this.editingArticle = articulo;
+  this.showEditModal = true;
+  }
+
+  // Closes the edit modal
+  closeEditModal() {
+    this.showEditModal = false;
+    this.editingArticle = null;
   }
   
-  editarArticulo(articulo: any): void {
-    // Navegar a la página de edición
-    console.log('Editar artículo:', articulo);
-    // this.router.navigate(['/inventario/editar', articulo.id]);
-  }
 
   // Add these methods
   generarEtiqueta(articulo: any): void {
@@ -178,5 +187,16 @@ export class ListaArticulosComponent implements OnInit, AfterViewInit {
       iframe.contentWindow.print();
     }, 250);
   }
+// Saves the changes made to the article
+  async saveArticleChanges() {
+    await this.updateArticle(this.editingArticle);
+    this.closeEditModal();
+  }
 
+  // This should connect to your existing update function
+  // Replace this with your actual implementation
+  async updateArticle(article: any) {
+    const result = await this.supabase.updateItemPOSByCompany(article.itemid, article.itemname, article.itemdescription, article.price, article.itemcategoryid, this.companyId);
+    alert(result);
+  }
 }

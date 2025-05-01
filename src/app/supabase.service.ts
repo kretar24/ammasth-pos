@@ -153,6 +153,23 @@ export class SupabaseService {
     return data;
   }
 
+  async updateItemPOSByCompany(itemId: string, itemName: string, itemDescription: string, price: number, itemCategoryId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('edit_item_pos_by_company', 
+      {
+        itemid: itemId,
+        itemname: itemName, 
+        itemdescription: itemDescription, 
+        companyid: companyId, 
+        price: price,
+        itemcategoryid: itemCategoryId
+      });
+    if (error) {
+      console.error('Error al actualizar el articulo:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
   async uploadImage(filePath: string, file: File): Promise<string> {
     const { data, error } = await this.supabase.storage
       .from(environment.BUCKET_ITEM_IMAGES)
@@ -186,6 +203,17 @@ export class SupabaseService {
 
   async getItemsByCompany (companyId: number) {
     const { data, error } = await this.supabase.rpc('get_items_by_company', {companyid: companyId});
+
+    if (error) {
+      console.error('Error al obtener los articulos:', error.message);
+      throw error;
+    }
+    debugger;
+    return data;
+  }
+
+  async getItemsPOSByCompany (companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_items_pos_by_company', {companyid: companyId});
 
     if (error) {
       console.error('Error al obtener los articulos:', error.message);
@@ -454,6 +482,29 @@ export class SupabaseService {
         customertype: customerType,
         taxid: taxId,
         currencyid: currencyId,
+        phone: phoneNumber,
+        email: Email,
+        companyid: companyId
+      });
+      
+    if (error) {
+      console.error('Error al actualizar el cliente:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async updateCustomerPOS(customerId: number, customerName: string, customerType: number, phoneNumber: string, Email: string, creditLimit: number, creditDays: number, direccion: string, cedula: string, companyId: number) {
+    debugger;
+    const { data, error } = await this.supabase.rpc('update_customer_pos_by_company', 
+      {
+        customerid: customerId,
+        customername: customerName,
+        customertype: customerType,
+        cedula: cedula,
+        direccion: direccion,
+        creditlimit: creditLimit,
+        creditdays: creditDays,
         phone: phoneNumber,
         email: Email,
         companyid: companyId

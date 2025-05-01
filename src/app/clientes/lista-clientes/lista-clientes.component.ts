@@ -18,6 +18,9 @@ export class ListaClientesComponent {
   filterType: string = 'all';
   companyId: number = 0;
 
+  showEditModal: boolean = false;
+  editingClient: any = null;
+
   constructor(private supabase: SupabaseService, private storage: StorageService) { }
 
   async ngOnInit() {
@@ -49,5 +52,29 @@ export class ListaClientesComponent {
   }
   async loadClientes() {
     this.clientes = await this.supabase.loadCustomerWithCredit(this.companyId);
+  }
+
+  openEditModal(cliente: any): void {
+    // Create a deep copy of the client to avoid modifying the original directly
+    this.editingClient = cliente;
+    this.showEditModal = true;
+  }
+
+  // Closes the edit modal
+  async closeEditModal() {
+    await this.loadClientes();
+    this.showEditModal = false;
+    this.editingClient = null;
+  }
+
+  // Saves the changes made to the client
+  saveClientChanges() {
+    debugger;
+    this.updateClient(this.editingClient);
+    this.closeEditModal();
+  }
+  async updateClient(client: any) {
+    const result = await this.supabase.updateCustomerPOS(this.editingClient.customerid, this.editingClient.customername, this.editingClient.customertypeid, this.editingClient.phone, this.editingClient.email, this.editingClient.creditlimit, this.editingClient.creditlimitdays, this.editingClient.address, this.editingClient.cedula, this.companyId);
+    alert(result);
   }
 }

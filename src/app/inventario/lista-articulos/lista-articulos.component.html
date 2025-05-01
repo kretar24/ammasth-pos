@@ -46,6 +46,7 @@
               <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre</th>
               <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Descripción</th>
               <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Tipo</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Precio</th>
               <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Acciones</th>
             </tr>
           </thead>
@@ -59,6 +60,7 @@
                   {{ articulo.itemcategoryname | titlecase }}
                 </span>
               </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ articulo.price }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                 <div class="flex space-x-2">
                   <button 
@@ -68,14 +70,6 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
-                  </button>
-                  <button 
-                    (click)="editarArticulo(articulo)"
-                    class="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
-                    <span class="hidden sm:inline">Editar</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                     </svg>
                   </button>
                   <button 
@@ -105,16 +99,11 @@
         <div *ngFor="let articulo of filteredArticulos" class="border-b border-gray-700 p-4">
           <div class="flex justify-between items-start mb-2">
             <div>
-              <h3 class="text-blue-400 font-medium">{{ articulo.nombre }}</h3>
-              <p class="text-xs text-gray-400">Código: {{ articulo.codigo }}</p>
+              <h3 class="text-blue-400 font-medium">{{ articulo.itemname }}</h3>
+              <p class="text-xs text-gray-400">Código: {{ articulo.itemid }}</p>
             </div>
-            <span [ngClass]="{
-              'bg-blue-900 text-blue-200': articulo.tipo === 'producto',
-              'bg-purple-900 text-purple-200': articulo.tipo === 'servicio',
-              'bg-yellow-900 text-yellow-200': articulo.tipo === 'kit',
-              'bg-green-900 text-green-200': articulo.tipo === 'otro'
-            }" class="px-2 py-1 rounded-full text-xs">
-              {{ articulo.tipo | titlecase }}
+            <span [ngClass]="'bg-blue-900 text-blue-200'" class="px-2 py-1 rounded-full text-xs">
+              {{ articulo.itemcategoryname | titlecase }}
             </span>
           </div>
           
@@ -131,11 +120,6 @@
                 (click)="verDetalles(articulo)"
                 class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-xs">
                 Ver detalles
-              </button>
-              <button 
-                (click)="editarArticulo(articulo)"
-                class="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors text-xs">
-                Editar
               </button>
               <button 
                 (click)="generarEtiqueta(articulo)"
@@ -214,4 +198,115 @@
   
   <!-- Hidden iframe for printing -->
   <iframe #printFrame style="display: none;"></iframe>
+
+  <div *ngIf="showEditModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <!-- Background overlay -->
+      <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" (click)="closeEditModal()"></div>
+  
+      <!-- Modal panel -->
+      <div class="inline-block align-bottom bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-700">
+        <div class="bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl leading-6 font-medium text-blue-400" id="modal-title">
+              Editar Artículo
+            </h3>
+            <button 
+              type="button" 
+              class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
+              (click)="closeEditModal()">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          
+          <!-- Edit Form -->
+          <form (ngSubmit)="saveArticleChanges()">
+            <div class="space-y-4">
+              <!-- Item Code (Read-only) -->
+              <div>
+                <label for="itemid" class="block text-sm font-medium text-gray-400 mb-1">Código</label>
+                <input 
+                  type="text" 
+                  id="itemid" 
+                  name="itemid"
+                  [(ngModel)]="editingArticle.itemid" 
+                  class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
+                  readonly>
+              </div>
+              
+              <!-- Item Name -->
+              <div>
+                <label for="itemname" class="block text-sm font-medium text-gray-400 mb-1">Nombre</label>
+                <input 
+                  type="text" 
+                  id="itemname" 
+                  name="itemname"
+                  [(ngModel)]="editingArticle.itemname" 
+                  class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
+                  required>
+              </div>
+              
+              <!-- Item Description -->
+              <div>
+                <label for="itemdescription" class="block text-sm font-medium text-gray-400 mb-1">Descripción</label>
+                <textarea 
+                  id="itemdescription" 
+                  name="itemdescription"
+                  [(ngModel)]="editingArticle.itemdescription" 
+                  rows="3"
+                  class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"></textarea>
+              </div>
+              
+              <!-- Item Category -->
+              <div>
+                <label for="itemcategory" class="block text-sm font-medium text-gray-400 mb-1">Tipo</label>
+                <select 
+                  id="itemcategory" 
+                  name="itemcategory"
+                  [(ngModel)]="editingArticle.itemcategoryid" 
+                  class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500">
+                  <option *ngFor="let category of categories" [value]="category.itemcategoryid">{{category.itemcategoryname}}</option>
+                </select>
+              </div>
+              
+              <!-- Item Price -->
+              <div>
+                <label for="price" class="block text-sm font-medium text-gray-400 mb-1">Precio</label>
+                <div class="relative">
+                  <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <span class="text-gray-400">₡</span>
+                  </div>
+                  <input 
+                    type="number" 
+                    id="price" 
+                    name="price"
+                    [(ngModel)]="editingArticle.price" 
+                    class="w-full pl-8 p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
+                    min="0"
+                    step="1">
+                </div>
+              </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="flex justify-end space-x-3 mt-6">
+              <button 
+                type="button"
+                (click)="closeEditModal()" 
+                class="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
+                Cancelar
+              </button>
+              <button 
+                type="submit" 
+                class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                Guardar Cambios
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
