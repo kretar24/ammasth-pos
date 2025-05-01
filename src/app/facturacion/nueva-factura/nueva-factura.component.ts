@@ -39,11 +39,14 @@ export class NuevaFacturaComponent {
     name: '',
     price: null,
     stock: null,
-    quantity: null
+    quantity: null,
+    discount: 0
   };
 
   showProductNotFoundModal: boolean = false;
   notFoundBarcode: string = '';
+  subtotalWithoutTax: number = 0;
+  totalTax: number = 0;
 
   // Totals
   subtotal: number = 0;
@@ -130,7 +133,8 @@ export class NuevaFacturaComponent {
       name: 'Producto de Ejemplo',
       price: Math.floor(Math.random() * 100) + 10,
       stock: Math.floor(Math.random() * 50) + 1,
-      quantity: 1
+      quantity: 1,
+      discount: 0
     };
     this.items.push(dummyProduct);
     this.calculateTotals();
@@ -152,7 +156,14 @@ export class NuevaFacturaComponent {
       this.barcodeInput = '';
       return;
     }
-    this.items.push(foundProduct);
+    this.items.push({
+      itemid: foundProduct.itemid,
+      itemname: foundProduct.itemname,
+      price: foundProduct.price,
+      stock: foundProduct.stock,
+      quantity: 1,
+      discount: 0
+    });
     this.barcodeInput = '';
     this.calculateTotals();
     
@@ -185,7 +196,8 @@ export class NuevaFacturaComponent {
       name: this.newProduct.name,
       price: this.newProduct.price,
       stock: this.newProduct.stock,
-      quantity: this.newProduct.quantity
+      quantity: this.newProduct.quantity,
+      discount: 0, // Add default discount
     };
     
     this.items.push(productToAdd);
@@ -194,7 +206,8 @@ export class NuevaFacturaComponent {
       name: '',
       price: null,
       stock: null,
-      quantity: null
+      quantity: null,
+      discount: 0 // Add default discount
     };
     this.calculateTotals();
   }
@@ -236,11 +249,33 @@ export class NuevaFacturaComponent {
 
   // Calculation Methods
   calculateTotals(): void {
-    this.subtotal = this.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    const discountAmount = this.subtotal * (this.discount / 100);
-    const afterDiscount = this.subtotal - discountAmount;
-    this.tax = afterDiscount * 0.12; // 12% tax
-    this.total = afterDiscount + this.tax;
+  // Calculate subtotal without tax
+  this.subtotalWithoutTax = this.items.reduce((sum, item) => {
+    const priceWithoutTax = this.getItemPriceWithoutTax(item);
+    const discount = item.discount || 0;
+    const discountedPrice = priceWithoutTax * (1 - discount/100);
+    return sum + (item.quantity * discountedPrice);
+  }, 0);
+  
+  // Apply global discount if any
+  const afterGlobalDiscount = this.subtotalWithoutTax * (1 - this.discount / 100);
+  this.subtotal = afterGlobalDiscount; // Update subtotal with global discount applied
+  
+  // Calculate tax
+  this.totalTax = afterGlobalDiscount * 0.13;
+  
+  // Calculate final total
+  this.total = afterGlobalDiscount + this.totalTax;
+  
+  // If this is an apartado, adjust the total
+  if (this.isApartado) {
+    this.total = this.total * 0.33;
+  }
+  
+  // Calculate change if paying with cash
+  if (this.paymentMethod === 'efectivo' && this.cashAmount) {
+    this.calculateChange();
+  }
   }
 
   // Payment Methods
@@ -254,7 +289,7 @@ export class NuevaFacturaComponent {
     this.referenceNumber = '';
   }
 
-  closePaymentModal(): void {
+  closePaymentModal() {
     this.showPaymentModal = false;
   }
 
@@ -286,7 +321,7 @@ isPaymentValid(): boolean {
   return false;
 }
 
-completePayment(): void {
+async completePayment() {
   if (!this.isPaymentValid()) return;
   
   // Create payment object
@@ -308,17 +343,9 @@ completePayment(): void {
     date: new Date()
   };
   
-  console.log('Payment completed:', payment);
-  
-  // In a real app, you would send this to a service
-  // Then navigate to a success page or back to the invoice list
-  
   // Reset the form
-  this.resetForm();
   this.closePaymentModal();
-  this.showInvoiceReceipt();
-  // Navigate back to invoice list (or wherever you want)
-  // this.router.navigate(['/facturas']);
+  await this.showInvoiceReceipt();
 }
 
 // Update the resetForm method to reset apartado
@@ -402,7 +429,8 @@ resetForm(): void {
         itemname: product.itemname,
         price: product.price,
         stock: product.stock,
-        quantity: 1
+        quantity: 1,
+        discount: 0
       });
       this.calculateTotals();
     }
@@ -412,17 +440,20 @@ resetForm(): void {
   }
 
   // Show the invoice receipt modal
-showInvoiceReceipt(): void {
+async showInvoiceReceipt() {
   this.showInvoiceReceiptModal = true;
 }
 
 // Close the invoice receipt modal
 closeInvoiceReceiptModal(): void {
   this.showInvoiceReceiptModal = false;
+  this.resetForm();
 }
 
 // Print the invoice receipt
 printInvoiceReceipt(): void {
+
+  
   const printContent = document.getElementById('invoiceReceiptForPrinting');
   const iframe = this.printFrame.nativeElement;
   const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
@@ -533,14 +564,35 @@ printInvoiceReceipt(): void {
   }, 250);
 }
 
-closeProductNotFoundModal(): void {
-  this.showProductNotFoundModal = false;
-  this.notFoundBarcode = '';
-  // Focus back on the barcode input field
-  setTimeout(() => {
-    if (this.barcodeField) {
-      this.barcodeField.nativeElement.focus();
-    }
-  }, 100);
+getItemPriceWithoutTax(item: any): number {
+  // The current price includes 13% tax, so we need to remove it
+  return item.price / 1.13;
 }
+
+  closeProductNotFoundModal(): void {
+    this.showProductNotFoundModal = false;
+    this.notFoundBarcode = '';
+    // Focus back on the barcode input field
+    setTimeout(() => {
+      if (this.barcodeField) {
+        this.barcodeField.nativeElement.focus();
+      }
+    }, 100);
+  }
+
+  getItemTotal(item: any): number {
+  // Calculate price without tax
+  const priceWithoutTax = this.getItemPriceWithoutTax(item);
+  
+  // Apply discount
+  const discount = item.discount || 0;
+  const discountedPrice = priceWithoutTax * (1 - discount/100);
+  
+  // Calculate total for the line (quantity * discounted price)
+  const lineTotal = item.quantity * discountedPrice;
+  
+  // Add tax (13%)
+  return lineTotal * 1.13;
+  }
+  
 }
