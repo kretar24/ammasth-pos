@@ -15,6 +15,9 @@ export class NuevaFacturaComponent {
   @ViewChild('barcodeField')
   barcodeField!: ElementRef;
 
+  @ViewChild('invoiceBarcodeElement')
+  invoiceBarcodeElement!: ElementRef;
+
   showInvoiceReceiptModal: boolean = false;
   @ViewChild('printFrame')
   printFrame!: ElementRef;
@@ -301,30 +304,34 @@ export class NuevaFacturaComponent {
   }
 
   calculateChange(): void {
-    if (this.cashAmount >= this.total) {
-      this.cashChange = this.cashAmount - this.total;
-    } else {
+    if (this.isApartado) {
+      // For apartado, we don't calculate change as it's a partial payment
       this.cashChange = 0;
+    } else {
+      // For regular payment, calculate change normally
+      this.cashChange = this.cashAmount - this.total;
     }
   }
 
 // Update the isPaymentValid method
 isPaymentValid(): boolean {
-  if (!this.paymentMethod) return false;
-  
   if (this.paymentMethod === 'efectivo') {
-    return this.cashAmount >= this.getPayableAmount();
-  } else if (['sinpe', 'tarjeta', 'transferencia'].includes(this.paymentMethod)) {
+    if (this.isApartado) {
+      // For apartado, payment must be at least 33% of total
+      return this.cashAmount >= (this.total * 0.33);
+    } else {
+      // For regular cash payment, must cover the full amount
+      return this.cashAmount >= this.total;
+    }
+  } else if (this.paymentMethod === 'sinpe' || this.paymentMethod === 'tarjeta') {
     return !!this.referenceNumber;
   }
-  
   return false;
 }
 
 async completePayment() {
   if (!this.isPaymentValid()) return;
-  
-  // Create payment object
+
   const payment = {
     invoiceNumber: this.invoiceNumber,
     client: this.selectedClient,
@@ -442,6 +449,10 @@ resetForm(): void {
   // Show the invoice receipt modal
 async showInvoiceReceipt() {
   this.showInvoiceReceiptModal = true;
+  // Wait for the DOM to update
+  setTimeout(() => {
+    this.generateInvoiceBarcode();
+  }, 100);
 }
 
 // Close the invoice receipt modal
@@ -593,6 +604,23 @@ getItemPriceWithoutTax(item: any): number {
   
   // Add tax (13%)
   return lineTotal * 1.13;
+  }
+
+  generateInvoiceBarcode(): void {
+    if (this.invoiceBarcodeElement && this.invoiceNumber) {
+      // Use the same barcode library you're using elsewhere in your app
+      // This example assumes you're using JsBarcode
+      import('jsbarcode').then(JsBarcode => {
+        JsBarcode.default(this.invoiceBarcodeElement.nativeElement, this.invoiceNumber, {
+          format: "CODE128",
+          width: 1.5,
+          height: 40,
+          displayValue: true,
+          fontSize: 10,
+          margin: 5
+        });
+      });
+    }
   }
   
 }

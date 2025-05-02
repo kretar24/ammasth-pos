@@ -5,7 +5,6 @@
       <h1 class="text-2xl font-bold text-blue-400">Nueva Factura</h1>
       <div class="text-gray-400">
         <span class="mr-4">Fecha: {{currentDate | date:'dd/MM/yyyy'}}</span>
-        <span>Factura #: {{invoiceNumber}}</span>
       </div>
     </div>
 
@@ -347,12 +346,12 @@
                   <span>₡{{ total | number : '1.0-0' }}</span>
                 </div>
                 <div class="flex justify-between">
-                  <span>Monto apartado (33%):</span>
+                  <span>Monto mínimo (33%):</span>
                   <span>₡{{ (total * 0.33) | number : '1.0-0' }}</span>
                 </div>
                 <div class="flex justify-between">
                   <span>Saldo pendiente:</span>
-                  <span>₡{{ (total * 0.67) | number : '1.0-0' }}</span>
+                  <span>₡{{ (total - cashAmount) | number : '1.0-0' }}</span>
                 </div>
               </div>
             </div>
@@ -408,8 +407,7 @@
               </label>
             </div>
           </div>
-          
-          <!-- Cash Amount (Only for cash payment) -->
+
           <div *ngIf="paymentMethod === 'efectivo'" class="mb-4">
             <label for="cashAmount" class="block text-sm font-medium text-blue-400 mb-1">Monto Recibido</label>
             <div class="relative">
@@ -428,13 +426,21 @@
             </div>
             
             <!-- Change -->
-            <div *ngIf="cashAmount && cashAmount >= total" class="mt-3 flex justify-between items-center">
+            <div *ngIf="cashAmount && !isApartado && cashAmount >= total" class="mt-3 flex justify-between items-center">
               <span class="text-gray-400">Cambio:</span>
               <span class="text-lg font-medium text-green-400">₡{{ cashChange | number }}</span>
             </div>
             
-            <div *ngIf="cashAmount && cashAmount < total" class="mt-3 text-red-400 text-sm">
+            <div *ngIf="cashAmount && !isApartado && cashAmount < total" class="mt-3 text-red-400 text-sm">
               El monto recibido es menor que el total a pagar
+            </div>
+            
+            <div *ngIf="cashAmount && isApartado && cashAmount < (total * 0.33)" class="mt-3 text-red-400 text-sm">
+              El monto recibido debe ser al menos el 33% del total (₡{{ (total * 0.33) | number : '1.0-0' }})
+            </div>
+            
+            <div *ngIf="cashAmount && isApartado && cashAmount >= (total * 0.33) && cashAmount < total" class="mt-3 text-green-400 text-sm">
+              Apartado válido - Saldo pendiente: ₡{{ (total - cashAmount) | number : '1.0-0' }}
             </div>
           </div>
           
@@ -604,7 +610,10 @@
               <p *ngIf="selectedClient">CÉDULA: {{selectedClient.cedula}}</p>
             </div>
           </div>
-          
+            <!-- Add barcode for invoice -->
+          <div class="flex justify-center my-2">
+            <svg #invoiceBarcodeElement></svg>
+          </div>
           <!-- Items List - Improved layout -->
           <div class="mb-4">
             <!-- Header row with clear borders -->
