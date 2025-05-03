@@ -336,7 +336,7 @@
                   type="checkbox" 
                   [(ngModel)]="isApartado" 
                   class="sr-only peer"
-                  (change)="calculateTotals()">
+                  (change)="updateApartadoInfo()">
                 <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                 <span class="ml-3 text-sm font-medium text-gray-300">Apartado (33% del total)</span>
               </label>
@@ -408,7 +408,7 @@
             </div>
           </div>
 
-          <div *ngIf="paymentMethod === 'efectivo'" class="mb-4">
+          <div *ngIf="paymentMethod === 'efectivo' && (!selectedClient || selectedClient.customertype.toLowerCase() !== 'crédito')" class="mb-4">
             <label for="cashAmount" class="block text-sm font-medium text-blue-400 mb-1">Monto Recibido</label>
             <div class="relative">
               <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -425,7 +425,7 @@
                 step="100">
             </div>
             
-            <!-- Change -->
+            <!-- Change validation messages -->
             <div *ngIf="cashAmount && !isApartado && cashAmount >= total" class="mt-3 flex justify-between items-center">
               <span class="text-gray-400">Cambio:</span>
               <span class="text-lg font-medium text-green-400">₡{{ cashChange | number }}</span>
@@ -439,8 +439,16 @@
               El monto recibido debe ser al menos el 33% del total (₡{{ (total * 0.33) | number : '1.0-0' }})
             </div>
             
-            <div *ngIf="cashAmount && isApartado && cashAmount >= (total * 0.33) && cashAmount < total" class="mt-3 text-green-400 text-sm">
+            <div *ngIf="cashAmount && isApartado && cashAmount >= (total * 0.33)" class="mt-3 text-green-400 text-sm">
               Apartado válido - Saldo pendiente: ₡{{ (total - cashAmount) | number : '1.0-0' }}
+            </div>
+          </div>
+
+          <div *ngIf="paymentMethod === 'efectivo' && selectedClient && selectedClient.customertype.toLowerCase() === 'crédito'" class="mb-4">
+            <div class="p-3 bg-blue-900 text-blue-200 rounded-lg">
+              <p>Cliente a crédito - No se requiere pago inmediato</p>
+              <p class="text-sm mt-1">Límite de crédito: ₡{{ selectedClient.creditlimit | number }}</p>
+              <p class="text-sm">Días de crédito: {{ selectedClient.creditlimitdays }}</p>
             </div>
           </div>
           

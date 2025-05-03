@@ -315,6 +315,11 @@ export class NuevaFacturaComponent {
 
 // Update the isPaymentValid method
 isPaymentValid(): boolean {
+  // For credit customers, payment is always valid
+  if (this.selectedClient && this.selectedClient.customertype.toLowerCase() === 'crédito') {
+    return true;
+  }
+  
   if (this.paymentMethod === 'efectivo') {
     if (this.isApartado) {
       // For apartado, payment must be at least 33% of total
@@ -324,7 +329,16 @@ isPaymentValid(): boolean {
       return this.cashAmount >= this.total;
     }
   } else if (this.paymentMethod === 'sinpe' || this.paymentMethod === 'tarjeta') {
-    return !!this.referenceNumber;
+
+    if ( !!this.referenceNumber) return false;
+    if (this.isApartado) {
+      // For apartado, payment must be at least 33% of total
+      return this.cashAmount >= (this.total * 0.33);
+    } else {
+      // For regular cash payment, must cover the full amount
+      return this.cashAmount >= this.total;
+    }
+
   }
   return false;
 }
@@ -417,7 +431,6 @@ resetForm(): void {
   }
   
   selectProduct(product: any) {
-    debugger;
     if (product.stock <= 0) return;
     
     // Check if product already exists in items
@@ -620,6 +633,16 @@ getItemPriceWithoutTax(item: any): number {
           margin: 5
         });
       });
+    }
+  }
+
+  updateApartadoInfo(): void {
+    // This method only updates the apartado section without modifying the total
+    if (this.isApartado) {
+      // Reset cash amount if it was previously set
+      if (!this.cashAmount) {
+        this.cashAmount = Math.ceil(this.total * 0.33);
+      }
     }
   }
   
