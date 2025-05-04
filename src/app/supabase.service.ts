@@ -1467,4 +1467,16 @@ export class SupabaseService {
     }
     return data;
   }
+
+  async getCompanyInfo(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_company_info', 
+      {
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener informacion de empresa:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }

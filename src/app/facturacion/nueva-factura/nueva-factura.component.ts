@@ -72,10 +72,21 @@ export class NuevaFacturaComponent {
   filteredProducts: any[] = [];
   payAsContado: boolean = false;
 
+  companyName: string = '';
+  cedula: string = '';
+  telefono: string = '';
+  leyenda: string = '';
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
+
+    const result = await this.supabase.getCompanyInfo(this.companyId);
+    debugger;
+    this.companyName = result?.companyname || '';
+    this.cedula = result?.cedula || '';
+    this.telefono = result?.telefono || '';
+    this.leyenda = result?.leyendafactura || '';
     this.loadClients();
     this.loadArticulos();
     this.calculateTotals();

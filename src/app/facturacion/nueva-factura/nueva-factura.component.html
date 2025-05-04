@@ -358,7 +358,7 @@
           </div>
           
           <!-- Payment Method -->
-          <div class="mb-4" *ngIf="selectedClient && (selectedClient.customertype.toLowerCase() === 'contado' || payAsContado)">
+          <div class="mb-4">
             <label class="block text-sm font-medium text-blue-400 mb-2">Método de Pago</label>
             <div class="grid grid-cols-3 gap-3">
               <label class="relative flex items-center justify-center cursor-pointer">
@@ -607,10 +607,10 @@
         <div id="invoiceReceiptForPrinting" class="border border-gray-300 p-4 bg-white text-black" style="width: 80mm; margin: 0 auto; font-family: 'Courier New', monospace; font-size: 12px;">
           <!-- Store Header -->
           <div class="text-center mb-4">
-            <h2 class="text-lg font-bold">AMMASTH</h2>
-            <p>Cédula Jurídica: 123456789</p>
-            <p>Tel: (506) 8888-8888</p>
-            <p>San José, Costa Rica</p>
+            <h2 class="text-lg font-bold">{{companyName}}</h2>
+            <p>Cédula: {{cedula}}</p>
+            <p>Tel: (506){{telefono}}</p>
+            <p>Grecia, Alajuela</p>
             <div class="border-t border-b border-gray-300 my-2 py-1">
               <p>FACTURA #: {{invoiceNumber}}</p>
               <p>FECHA: {{currentDate | date:'dd/MM/yyyy HH:mm'}}</p>
@@ -706,7 +706,7 @@
             <p *ngIf="selectedClient" class="text-xs mt-2">Cliente: {{selectedClient.customername}}</p>
             <p *ngIf="selectedClient?.phone" class="text-xs">Tel: {{selectedClient.phone}}</p>
             <p class="text-xs mt-2">Para consultas o reclamos, favor presentar esta factura.</p>
-            <p class="text-xs">Autorizado mediante resolución DGT-R-033-2019</p>
+            <p class="text-xs">{{leyenda}}</p>
           </div>
         </div>
       </div>
