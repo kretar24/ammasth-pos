@@ -1401,4 +1401,70 @@ export class SupabaseService {
     }
     return data;
   }
+
+  async createInvoiceByCompany(customerId: number, subtotal: number, discount: number, tax: number, total: number, invoiceType: string, pendingAmount: number, invoiceConsecutive: string, paymenType: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('create_invoice_by_company', 
+      {
+        customerid: customerId, 
+        subtotal: subtotal, 
+        discount: discount, 
+        tax: tax, 
+        total: total, 
+        invoicetype: invoiceType, 
+        pendingamount: pendingAmount, 
+        invoiceconsecutive: invoiceConsecutive, 
+        paymenttype: paymenType,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al guardar la factura:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async createInvoiceDetailByCompany(invoiceId: number, salesPrice: number, taxAmount: number, discount: number, lineAmount: number, quantity: number, itemId: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('create_invoice_detail_by_company', 
+      {
+        invoiceid: invoiceId, 
+        salesprice: salesPrice, 
+        taxamount: taxAmount, 
+        discount: discount, 
+        lineamount: lineAmount, 
+        quantity: quantity, 
+        itemid: itemId, 
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al guardar las lineas de la factura:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getSequenceByCompany(sequenceName: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_sequence_num_by_company', 
+      {
+        sequencename: sequenceName,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener la secuencia:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async updateSequenceByCompany(sequenceName: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('update_sequence_num_by_company', 
+      {
+        sequencename: sequenceName,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener la secuencia:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }

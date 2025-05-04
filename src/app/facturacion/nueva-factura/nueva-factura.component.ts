@@ -70,6 +70,7 @@ export class NuevaFacturaComponent {
   productSearchTerm: string = '';
   products: any[] = [];
   filteredProducts: any[] = [];
+  payAsContado: boolean = false;
 
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
@@ -145,6 +146,23 @@ export class NuevaFacturaComponent {
 
   getPayableAmount(): number {
     return this.isApartado ? this.total * 0.33 : this.total;
+  }
+
+  updatePaymentMethod(): void {
+    if (this.payAsContado) {
+      // Si se marca pagar de contado, resetear el método de pago a efectivo
+      this.paymentMethod = 'efectivo';
+      // Inicializar el monto en efectivo si no existe
+      if (!this.cashAmount) {
+        this.cashAmount = this.total;
+      }
+    } else {
+      // Si se desmarca, limpiar los valores relacionados con el pago
+      this.paymentMethod = '';
+      this.cashAmount = 0;
+      this.cashChange = 0;
+      this.isApartado = false;
+    }
   }
 
 // Update the onPaymentMethodChange method
@@ -316,7 +334,7 @@ export class NuevaFacturaComponent {
 // Update the isPaymentValid method
 isPaymentValid(): boolean {
   // For credit customers, payment is always valid
-  if (this.selectedClient && this.selectedClient.customertype.toLowerCase() === 'crédito') {
+  if (this.selectedClient && this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado) {
     return true;
   }
   
@@ -344,10 +362,10 @@ isPaymentValid(): boolean {
 }
 
 async completePayment() {
+  debugger;
   if (!this.isPaymentValid()) return;
 
   const payment = {
-    invoiceNumber: this.invoiceNumber,
     client: this.selectedClient,
     items: this.items,
     subtotal: this.subtotal,
@@ -355,8 +373,6 @@ async completePayment() {
     tax: this.tax,
     total: this.total,
     isApartado: this.isApartado,
-    apartadoAmount: this.isApartado ? this.total * 0.33 : 0,
-    pendingAmount: this.isApartado ? this.total * 0.67 : 0,
     paymentMethod: this.paymentMethod,
     cashAmount: this.cashAmount,
     cashChange: this.cashChange,
@@ -364,7 +380,21 @@ async completePayment() {
     date: new Date()
   };
   
-  // Reset the form
+  const invoice = await this.supabase.getSequenceByCompany("Factura", this.companyId);
+  const formattedId = String(invoice).padStart(10, '0');
+
+  const invoiceType = this.isApartado ? 'Apartado' : 'Factura';
+  const pendingAmountForThis = this.cashAmount > this.total ? 0 : this.total - this.cashAmount;
+
+  const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, this.total, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId);
+
+  if (result !== null) {
+    for (const item of this.items) {
+      const lineAmount = item.price * (item.quantity  * (1 - (item.discount/100)));
+      await this.supabase.createInvoiceDetailByCompany(result, item.price, ((item.price * item.quantity) * 0.13), item.discount, lineAmount,  item.quantity, item.itemid, this.companyId);
+    }
+  }
+  const result2 = await this.supabase.updateSequenceByCompany("Factura", this.companyId);
   this.closePaymentModal();
   await this.showInvoiceReceipt();
 }
