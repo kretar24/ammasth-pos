@@ -2753,7 +2753,7 @@ var RealtimeClient = class {
         this.conn = null;
       }
     });
-    import("./browser-LV3Q5H36.js").then(({
+    import("./browser-3X2KMNFV.js").then(({
       default: WS
     }) => {
       this.conn = new WS(this.endpointURL(), void 0, {

@@ -1479,4 +1479,49 @@ export class SupabaseService {
     }
     return data;
   }
+
+  async getTransactionsByCompany(customerid: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_transactions_to_pay_by_company', 
+      {
+        customerid: customerid,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener informacion de empresa:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async createTransactionByCompany(docuRef: string, amount: number, pendingAmount: number, origDoc: number, customerid: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('create_transaction_by_company', 
+      {
+        docuref: docuRef,
+        amount: amount,
+        pendingamount: pendingAmount,
+        origdocument: origDoc,
+        customerid: customerid,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener informacion de empresa:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async createPaymentByCompany(amount: number, paymentConsecutive: string, customerid: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('create_payment_by_company', 
+      {
+        amount: amount,
+        paymentconsecutive: paymentConsecutive,
+        customerid: customerid,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener informacion de empresa:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }

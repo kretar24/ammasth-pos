@@ -20,6 +20,11 @@ export class ListaClientesComponent {
 
   showEditModal: boolean = false;
   editingClient: any = null;
+  showPaymentModal: boolean = false;
+  selectedClient: any = null;
+  paymentAmount: number = 0;
+  remainingAmount: number = 0;
+  clientTransactions: any[] = [];
 
   constructor(private supabase: SupabaseService, private storage: StorageService) { }
 
@@ -76,5 +81,95 @@ export class ListaClientesComponent {
   async updateClient(client: any) {
     const result = await this.supabase.updateCustomerPOS(this.editingClient.customerid, this.editingClient.customername, this.editingClient.customertypeid, this.editingClient.phone, this.editingClient.email, this.editingClient.creditlimit, this.editingClient.creditlimitdays, this.editingClient.address, this.editingClient.cedula, this.companyId);
     alert(result);
+  }
+
+  openPaymentModal(cliente: any) {
+    this.selectedClient = cliente;
+    this.showPaymentModal = true;
+    this.paymentAmount = 0;
+    this.remainingAmount = 0;
+    // Aquí deberías cargar las transacciones del cliente desde tu servicio
+    this.loadClientTransactions(cliente.customerid);
+  }
+
+  // Método para cerrar el modal de pagos
+  closePaymentModal() {
+    this.showPaymentModal = false;
+    this.selectedClient = null;
+    this.paymentAmount = 0;
+    this.remainingAmount = 0;
+    this.clientTransactions = [];
+  }
+
+  // Método para cargar las transacciones del cliente
+  async loadClientTransactions(clientId: number) {
+    this.clientTransactions = await this.supabase.getTransactionsByCompany(clientId, this.companyId);
+  }
+
+  // Método para actualizar la distribución del pago
+  updatePaymentDistribution() {
+    let remainingPayment = this.paymentAmount;
+    
+    // Resetear montos a aplicar
+    this.clientTransactions.forEach(transaction => {
+      if (transaction.selected) {
+        if (remainingPayment >= transaction.pendingamount) {
+          transaction.applyAmount = transaction.pendingamount;
+          remainingPayment -= transaction.pendingamount;
+        } else {
+          transaction.applyAmount = remainingPayment;
+          remainingPayment = 0;
+        }
+      } else {
+        transaction.applyAmount = 0;
+      }
+    });
+
+    this.remainingAmount = remainingPayment;
+  }
+
+  // Método para actualizar el monto restante cuando se modifica manualmente
+  updateRemainingAmount() {
+    const totalApplied = this.clientTransactions
+      .filter(t => t.selected)
+      .reduce((sum, t) => sum + (t.applyAmount || 0), 0);
+    
+    this.remainingAmount = this.paymentAmount - totalApplied;
+  }
+
+  // Método para seleccionar/deseleccionar todas las transacciones
+  toggleAllTransactions(event: any) {
+    const checked = event.target.checked;
+    this.clientTransactions.forEach(transaction => {
+      transaction.selected = checked;
+    });
+    if (checked) {
+      this.updatePaymentDistribution();
+    } else {
+      this.clientTransactions.forEach(transaction => {
+        transaction.applyAmount = 0;
+      });
+      this.remainingAmount = this.paymentAmount;
+    }
+  }
+
+  // Método para aplicar el pago
+  applyPayment() {
+    const paymentsToApply = this.clientTransactions
+      .filter(t => t.selected || t.applyAmount > 0)
+      .map(t => ({
+        transactionId: t.id,
+        amount: t.applyAmount
+      }));
+
+    // Aquí deberías hacer la llamada a tu servicio para guardar los pagos
+    console.log('Pagos a aplicar:', paymentsToApply);
+    
+    // Cerrar el modal después de guardar
+    this.closePaymentModal();
+    
+    // Mostrar mensaje de éxito
+    // Aquí deberías usar tu sistema de notificaciones
+    alert('Pago aplicado con éxito');
   }
 }
