@@ -444,7 +444,7 @@
             </div>
           </div>
 
-          <div *ngIf="paymentMethod === 'efectivo' && (selectedClient.customertype.toLowerCase() === 'crédito' || !payAsContado)" class="mb-4">
+          <div *ngIf="(selectedClient.customertype.toLowerCase() === 'crédito' && !payAsContado)" class="mb-4">
             <div class="p-3 bg-blue-900 text-blue-200 rounded-lg">
               <p>Cliente a crédito - No se requiere pago inmediato</p>
               <p class="text-sm mt-1">Límite de crédito: ₡{{ selectedClient.creditlimit | number }}</p>
