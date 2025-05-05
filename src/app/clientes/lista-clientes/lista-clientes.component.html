@@ -347,7 +347,7 @@
                       <input type="checkbox" (change)="toggleAllTransactions($event)">
                     </th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Fecha</th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Transacción</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Factura</th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Monto Total</th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Monto Pendiente</th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Monto a Aplicar</th>
@@ -361,10 +361,10 @@
                         [(ngModel)]="transaction.selected"
                         (change)="updatePaymentDistribution()">
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{transaction.date | date:'dd/MM/yyyy'}}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">#{{transaction.id}}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{transaction.totalAmount | number:'1.2-2'}}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{transaction.pendingAmount | number:'1.2-2'}}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{transaction.createddatetime | date:'dd/MM/yyyy'}}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">#{{transaction.invoiceconsecutive}}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{transaction.totalamount | number:'1.2-2'}}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{transaction.pendingamount | number:'1.2-2'}}</td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <input 
                         type="number" 

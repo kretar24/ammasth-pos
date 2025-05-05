@@ -154,16 +154,25 @@ export class ListaClientesComponent {
   }
 
   // Método para aplicar el pago
-  applyPayment() {
+  async applyPayment() {
     const paymentsToApply = this.clientTransactions
       .filter(t => t.selected || t.applyAmount > 0)
       .map(t => ({
-        transactionId: t.id,
+        transactionId: t.invoiceid,
         amount: t.applyAmount
       }));
 
     // Aquí deberías hacer la llamada a tu servicio para guardar los pagos
     console.log('Pagos a aplicar:', paymentsToApply);
+
+    const consecutive = await this.supabase.getSequenceByCompany('Recibo', this.companyId);
+    const formattedId = String(consecutive).padStart(10, '0');
+
+    const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedClient.customerid, this.companyId)
+    
+    for (const payment of paymentsToApply) {
+      const resultLine = await this.supabase.createTransactionByCompany(payment.transactionId, payment.amount, 0, result, this.selectedClient.customerid, this.companyId);
+    }
     
     // Cerrar el modal después de guardar
     this.closePaymentModal();

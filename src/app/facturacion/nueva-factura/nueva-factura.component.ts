@@ -80,13 +80,12 @@ export class NuevaFacturaComponent {
 
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
-
-    const result = await this.supabase.getCompanyInfo(this.companyId);
     debugger;
-    this.companyName = result?.companyname || '';
-    this.cedula = result?.cedula || '';
-    this.telefono = result?.telefono || '';
-    this.leyenda = result?.leyendafactura || '';
+    const result = await this.supabase.getCompanyInfo(this.companyId);
+    this.companyName = result[0].companyname || '';
+    this.cedula = result[0].cedula || '';
+    this.telefono = result[0].telefono || '';
+    this.leyenda = result[0].leyendafactura || '';
     this.loadClients();
     this.loadArticulos();
     this.calculateTotals();
@@ -291,29 +290,25 @@ export class NuevaFacturaComponent {
   
   // Apply global discount if any
   const afterGlobalDiscount = this.subtotalWithoutTax * (1 - this.discount / 100);
-  this.subtotal = afterGlobalDiscount; // Update subtotal with global discount applied
-  
-  // Calculate tax
+  this.subtotal = afterGlobalDiscount;
   this.totalTax = afterGlobalDiscount * 0.13;
-  
-  // Calculate final total
+
   this.total = afterGlobalDiscount + this.totalTax;
-  
-  // If this is an apartado, adjust the total
+  this.total = Math.round(this.total * 100) / 100;
+
   if (this.isApartado) {
     this.total = this.total * 0.33;
   }
-  
-  // Calculate change if paying with cash
+
   if (this.paymentMethod === 'efectivo' && this.cashAmount) {
     this.calculateChange();
   }
   }
 
   // Payment Methods
-  openPaymentModal(): void {
+  openPaymentModal() {
     if (!this.selectedClient || this.items.length === 0) return;
-    
+    console.log(this.total)
     this.showPaymentModal = true;
     this.paymentMethod = '';
     this.cashAmount = 0;
@@ -326,15 +321,13 @@ export class NuevaFacturaComponent {
   }
 
   onPaymentMethodChange(): void {
-    // Reset fields when payment method changes
     this.cashAmount = 0;
     this.cashChange = 0;
     this.referenceNumber = '';
   }
 
-  calculateChange(): void {
+  calculateChange() {
     if (this.isApartado) {
-      // For apartado, we don't calculate change as it's a partial payment
       this.cashChange = 0;
     } else {
       // For regular payment, calculate change normally
