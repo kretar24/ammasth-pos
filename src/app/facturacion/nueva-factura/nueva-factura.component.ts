@@ -80,7 +80,6 @@ export class NuevaFacturaComponent {
 
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
-    debugger;
     const result = await this.supabase.getCompanyInfo(this.companyId);
     this.companyName = result[0].companyname || '';
     this.cedula = result[0].cedula || '';
@@ -366,7 +365,7 @@ isPaymentValid(): boolean {
 }
 
 async completePayment() {
-  debugger;
+  
   if (!this.isPaymentValid()) return;
 
   const payment = {
@@ -383,9 +382,10 @@ async completePayment() {
     referenceNumber: this.referenceNumber,
     date: new Date()
   };
-  
+  this.invoiceNumber = "";
   const invoice = await this.supabase.getSequenceByCompany("Factura", this.companyId);
   const formattedId = String(invoice).padStart(10, '0');
+  this.invoiceNumber = formattedId;
 
   const invoiceType = this.isApartado ? 'Apartado' : 'Factura';
   const pendingAmountForThis = this.cashAmount > this.total ? 0 : this.total - this.cashAmount;
