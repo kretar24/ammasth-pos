@@ -32,9 +32,8 @@
           <table class="min-w-full divide-y divide-gray-700">
             <thead class="bg-gray-800">
               <tr>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Código Cliente</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Cedula</th>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Cantidad Productos</th>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Saldo Original</th>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Saldo Pendiente</th>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Fecha Vencimiento</th>
@@ -43,13 +42,12 @@
               </tr>
             </thead>
             <tbody class="bg-gray-900 divide-y divide-gray-700">
-              <tr *ngFor="let credito of filteredCreditos">
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-400">{{ credito.codigoCliente }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.nombreCliente }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.cantidadProductos }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ credito.saldoOriginal | number:'1.2-2' }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ credito.saldoPendiente | number:'1.2-2' }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.fechaVencimiento | date:'dd/MM/yyyy' }}</td>
+              <tr *ngFor="let credito of creditosList">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-400">{{ credito.cedula }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.customername }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ credito.totalamount | number:'1.2-2' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ credito.pendingamount | number:'1.2-2' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.createddatetime  | date:'dd/MM/yyyy' }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                   <span [ngClass]="{
                     'bg-green-900 text-green-200': credito.estado === 'vigente',

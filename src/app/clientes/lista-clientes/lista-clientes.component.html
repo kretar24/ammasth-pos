@@ -379,6 +379,35 @@
               </table>
             </div>
 
+            <div class="mt-6 bg-gray-800 p-4 rounded-lg">
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-1">Total Pendiente Global</label>
+                  <div class="text-lg font-bold text-blue-400">
+                    ₡{{getTotalPendingAmount() | number:'1.2-2'}}
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-1">Total Seleccionado</label>
+                  <div class="text-lg font-bold text-green-400">
+                    ₡{{getSelectedAmount() | number:'1.2-2'}}
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-1">Total a Aplicar</label>
+                  <div class="text-lg font-bold text-yellow-400">
+                    ₡{{paymentAmount | number:'1.2-2'}}
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-1">Pendiente por Aplicar</label>
+                  <div class="text-lg font-bold" [ngClass]="{'text-red-400': remainingAmount > 0, 'text-green-400': remainingAmount <= 0}">
+                    ₡{{remainingAmount | number:'1.2-2'}}
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Action Buttons -->
             <div class="flex justify-end space-x-3 mt-6">
               <button 

@@ -1524,4 +1524,17 @@ export class SupabaseService {
     }
     return data;
   }
+
+  async getTransactionsByTypeByCompany(invoiceType: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_transactions_to_pay_by_type_by_company', 
+      {
+        transname: invoiceType,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener informacion de empresa:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }

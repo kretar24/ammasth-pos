@@ -278,7 +278,7 @@ export class NuevaFacturaComponent {
   }
 
   // Calculation Methods
-  calculateTotals(): void {
+  calculateTotals() {
   // Calculate subtotal without tax
   this.subtotalWithoutTax = this.items.reduce((sum, item) => {
     const priceWithoutTax = this.getItemPriceWithoutTax(item);
@@ -509,9 +509,8 @@ closeInvoiceReceiptModal(): void {
 }
 
 // Print the invoice receipt
-printInvoiceReceipt(): void {
+printInvoiceReceipt() {
 
-  
   const printContent = document.getElementById('invoiceReceiptForPrinting');
   const iframe = this.printFrame.nativeElement;
   const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;

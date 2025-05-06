@@ -157,7 +157,7 @@ export class ListaClientesComponent {
   async applyPayment() {
     debugger;
     const paymentsToApply = this.clientTransactions
-      .filter(t => t.selected || t.applyAmount > 0)
+      .filter(t => t.selected && t.applyAmount > 0)
       .map(t => ({
         transactionId: t.invoiceid,
         amount: t.applyAmount
@@ -177,9 +177,28 @@ export class ListaClientesComponent {
     
     // Cerrar el modal después de guardar
     this.closePaymentModal();
-    
-    // Mostrar mensaje de éxito
-    // Aquí deberías usar tu sistema de notificaciones
+
     alert('Pago aplicado con éxito');
+  }
+
+  getTotalPendingAmount(): number {
+    if (!this.clientTransactions) {
+      return 0;
+    }
+    return this.clientTransactions.reduce((total, transaction) => {
+      return total + (transaction.pendingamount || 0);
+    }, 0);
+  }
+  
+  getSelectedAmount(): number {
+    if (!this.clientTransactions) {
+      return 0;
+    }
+    return this.clientTransactions.reduce((total, transaction) => {
+      if (transaction.selected) {
+        return total + (transaction.pendingamount || 0);
+      }
+      return total;
+    }, 0);
   }
 }

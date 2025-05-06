@@ -2,6 +2,9 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { SupabaseClient } from '@supabase/supabase-js';
+import { StorageService } from '../../storage.service';
+import { SupabaseService } from '../../supabase.service';
 
 interface Apartado {
   id: number;
@@ -25,56 +28,19 @@ export class ApartadosPendientesComponent implements OnInit {
   filteredApartados: Apartado[] = [];
   searchTerm: string = '';
   filterStatus: string = 'all';
+  companyId: number = 0
+  apartadosList: any[] = [];
 
-  constructor(private router: Router) { }
+  constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
-  ngOnInit(): void {
-    // Aquí cargarías los datos de apartados desde tu servicio
-    // Por ahora, usamos datos de ejemplo
-    this.apartados = [
-      {
-        id: 1,
-        codigoCliente: 'CLI001',
-        nombreCliente: 'Juan Pérez',
-        cantidadProductos: 3,
-        saldoOriginal: 150000,
-        saldoPendiente: 75000,
-        fechaVencimiento: new Date(2023, 11, 15), // 15 de diciembre de 2023
-        estado: 'vigente'
-      },
-      {
-        id: 2,
-        codigoCliente: 'CLI002',
-        nombreCliente: 'María Rodríguez',
-        cantidadProductos: 1,
-        saldoOriginal: 85000,
-        saldoPendiente: 45000,
-        fechaVencimiento: new Date(2023, 10, 5), // 5 de noviembre de 2023
-        estado: 'vencido'
-      },
-      {
-        id: 3,
-        codigoCliente: 'CLI003',
-        nombreCliente: 'Carlos Sánchez',
-        cantidadProductos: 2,
-        saldoOriginal: 120000,
-        saldoPendiente: 90000,
-        fechaVencimiento: new Date(2023, 11, 30), // 30 de diciembre de 2023
-        estado: 'proximo'
-      },
-      {
-        id: 4,
-        codigoCliente: 'CLI004',
-        nombreCliente: 'Ana Jiménez',
-        cantidadProductos: 4,
-        saldoOriginal: 200000,
-        saldoPendiente: 150000,
-        fechaVencimiento: new Date(2024, 0, 15), // 15 de enero de 2024
-        estado: 'vigente'
-      }
-    ];
-    
+  ngOnInit() {
+    this.companyId = this.storage.getItem('companyId');
+    this.loadApartados();
     this.applyFilters();
+  }
+
+  async loadApartados() {
+    this.apartadosList = await this.supabase.getTransactionsByTypeByCompany('Apartado', this.companyId);
   }
   
   applyFilters(): void {
