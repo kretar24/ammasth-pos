@@ -25,6 +25,8 @@ export class ListaClientesComponent {
   paymentAmount: number = 0;
   remainingAmount: number = 0;
   clientTransactions: any[] = [];
+  cashPaymentAmount: number = 0;
+  cardPaymentAmount: number = 0;
 
   constructor(private supabase: SupabaseService, private storage: StorageService) { }
 
@@ -95,8 +97,9 @@ export class ListaClientesComponent {
   // Método para cerrar el modal de pagos
   closePaymentModal() {
     this.showPaymentModal = false;
-    this.selectedClient = null;
     this.paymentAmount = 0;
+    this.cashPaymentAmount = 0;
+    this.cardPaymentAmount = 0;
     this.remainingAmount = 0;
     this.clientTransactions = [];
   }
@@ -203,4 +206,11 @@ export class ListaClientesComponent {
       return total;
     }, 0);
   }
+
+  updateTotalPayment(): void {
+    this.paymentAmount = (this.cashPaymentAmount || 0) + (this.cardPaymentAmount || 0);
+    this.updatePaymentDistribution();
+  }
+  
+
 }

@@ -31,6 +31,12 @@ export class ApartadosPendientesComponent implements OnInit {
   companyId: number = 0
   apartadosList: any[] = [];
 
+  showPaymentModal: boolean = false;
+  selectedApartado: any = null;
+  cashPaymentAmount: number = 0;
+  cardPaymentAmount: number = 0;
+  paymentAmount: number = 0;
+
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
   ngOnInit() {
@@ -57,16 +63,48 @@ export class ApartadosPendientesComponent implements OnInit {
     });
   }
   
-  crearAdelanto(apartado: Apartado): void {
-    // Navegar a la página de creación de adelanto
-    console.log('Crear adelanto para:', apartado);
-    // this.router.navigate(['/cuentas-cobrar/apartados/adelanto', apartado.id]);
-  }
-  
   verDetalle(apartado: Apartado): void {
     // Navegar a la página de detalle
     console.log('Ver detalle de:', apartado);
     // this.router.navigate(['/cuentas-cobrar/apartados/detalle', apartado.id]);
   }
 
+  // Método para abrir el modal de pago
+  crearAdelanto(apartado: any): void {
+    this.selectedApartado = apartado;
+    this.showPaymentModal = true;
+    this.cashPaymentAmount = 0;
+    this.cardPaymentAmount = 0;
+    this.paymentAmount = 0;
+  }
+
+  // Método para cerrar el modal
+  closePaymentModal(): void {
+    this.showPaymentModal = false;
+    this.selectedApartado = null;
+    this.cashPaymentAmount = 0;
+    this.cardPaymentAmount = 0;
+    this.paymentAmount = 0;
+  }
+
+  // Método para actualizar el total del pago
+  updateTotalPayment(): void {
+    this.paymentAmount = (this.cashPaymentAmount || 0) + (this.cardPaymentAmount || 0);
+  }
+
+  // Método para validar el pago
+  isPaymentValid(): boolean {
+    if (!this.selectedApartado || !this.paymentAmount) return false;
+    return this.paymentAmount > 0 && this.paymentAmount <= this.selectedApartado.pendingamount;
+  }
+
+  // Método para procesar el pago
+  processPayment(): void {
+    if (!this.isPaymentValid()) return;
+    
+    // Aquí implementa la lógica para procesar el pago
+    // Por ejemplo, llamar a tu servicio de pagos
+    
+    this.closePaymentModal();
+  }
 }

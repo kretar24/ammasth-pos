@@ -4,7 +4,7 @@ import {
   __spreadValues
 } from "./chunk-S35DAJRX.js";
 
-// node_modules/@angular/core/fesm2022/untracked-BKcld_ew.mjs
+// node_modules/@angular/core/fesm2022/untracked-CS7WUAzb.mjs
 function defaultEquals(a, b) {
   return Object.is(a, b);
 }
@@ -8063,14 +8063,8 @@ var NodeInjectorDestroyRef = class extends DestroyRef {
     this._lView = _lView;
   }
   onDestroy(callback) {
-    const lView = this._lView;
-    if (isDestroyed(lView)) {
-      callback();
-      return () => {
-      };
-    }
-    storeLViewOnDestroy(lView, callback);
-    return () => removeLViewOnDestroy(lView, callback);
+    storeLViewOnDestroy(this._lView, callback);
+    return () => removeLViewOnDestroy(this._lView, callback);
   }
 };
 function injectDestroyRef() {
@@ -8246,12 +8240,9 @@ var EventEmitter_ = class extends Subject {
     return (value) => {
       const taskId = this.pendingTasks?.add();
       setTimeout(() => {
-        try {
-          fn(value);
-        } finally {
-          if (taskId !== void 0) {
-            this.pendingTasks?.remove(taskId);
-          }
+        fn(value);
+        if (taskId !== void 0) {
+          this.pendingTasks?.remove(taskId);
         }
       });
     };
@@ -8722,13 +8713,12 @@ function createElementRef(tNode, lView) {
 }
 var ElementRef = class {
   /**
-   * <div class="docs-alert docs-alert-important">
+   * <div class="callout is-critical">
    *   <header>Use with caution</header>
    *   <p>
    *    Use this API as the last resort when direct access to DOM is needed. Use templating and
-   *    data-binding provided by Angular instead. If used, it is recommended in combination with
-   *    {@link /best-practices/security#direct-use-of-the-dom-apis-and-explicit-sanitization-calls DomSanitizer}
-   *    for maxiumum security;
+   *    data-binding provided by Angular instead. Alternatively you can take a look at
+   *    {@link Renderer2} which provides an API that can be safely used.
    *   </p>
    * </div>
    */
@@ -15698,7 +15688,7 @@ var ComponentFactory2 = class extends ComponentFactory$1 {
     try {
       const cmpDef = this.componentDef;
       ngDevMode && verifyNotAnOrphanComponent(cmpDef);
-      const tAttributes = rootSelectorOrNode ? ["ng-version", "19.2.9"] : (
+      const tAttributes = rootSelectorOrNode ? ["ng-version", "19.2.5"] : (
         // Extract attributes and classes from the first selector only to match VE behavior.
         extractAttrsAndClassesFromSelector(this.componentDef.selectors[0])
       );
@@ -19249,9 +19239,6 @@ var ApplicationRef = class _ApplicationRef {
    * {@example core/ts/platform/platform.ts region='domNode'}
    */
   bootstrap(componentOrFactory, rootSelectorOrNode) {
-    return this.bootstrapImpl(componentOrFactory, rootSelectorOrNode);
-  }
-  bootstrapImpl(componentOrFactory, rootSelectorOrNode, injector = Injector.NULL) {
     profiler(
       10
       /* ProfilerEvent.BootstrapComponentStart */
@@ -19277,7 +19264,7 @@ var ApplicationRef = class _ApplicationRef {
     this.componentTypes.push(componentFactory.componentType);
     const ngModule = isBoundToModule(componentFactory) ? void 0 : this._injector.get(NgModuleRef$1);
     const selectorOrNode = rootSelectorOrNode || componentFactory.selector;
-    const compRef = componentFactory.create(injector, [], selectorOrNode, ngModule);
+    const compRef = componentFactory.create(Injector.NULL, [], selectorOrNode, ngModule);
     const nativeElement = compRef.location.nativeElement;
     const testability = compRef.injector.get(TESTABILITY, null);
     testability?.registerApplication(nativeElement);
@@ -19929,7 +19916,7 @@ function ɵɵdefer(index, primaryTmplIndex, dependencyResolverFn, loadingTmplInd
   const injector = lView[INJECTOR];
   if (tView.firstCreatePass) {
     performanceMarkFeature("NgDefer");
-    if (ngDevMode && true && true) {
+    if (ngDevMode && typeof ngHmrMode !== "undefined" && ngHmrMode) {
       logHmrWarning(injector);
     }
     const tDetails = {
@@ -23102,12 +23089,10 @@ function listenToOutput(tNode, lView, directiveIndex, lookupName, eventName, lis
 function isOutputSubscribable(value) {
   return value != null && typeof value.subscribe === "function";
 }
-var stashEventListeners = /* @__PURE__ */ new Map();
-function setStashFn(appId, fn) {
-  stashEventListeners.set(appId, fn);
-}
-function clearStashFn(appId) {
-  stashEventListeners.delete(appId);
+var stashEventListener = (el, eventName, listenerFn) => {
+};
+function setStashFn(fn) {
+  stashEventListener = fn;
 }
 function ɵɵlistener(eventName, listenerFn, useCapture, eventTargetResolver) {
   const lView = getLView();
@@ -23169,9 +23154,7 @@ function listenerInternal(tView, lView, renderer, tNode, eventName, listenerFn, 
       processOutputs = false;
     } else {
       listenerFn = wrapListener(tNode, lView, listenerFn);
-      const appId = lView[INJECTOR].get(APP_ID);
-      const stashEventListener = stashEventListeners.get(appId);
-      stashEventListener?.(target, eventName, listenerFn);
+      stashEventListener(target, eventName, listenerFn);
       const cleanupFn = renderer.listen(target, eventName, listenerFn);
       ngDevMode && ngDevMode.rendererAddEventListener++;
       lCleanup.push(listenerFn, cleanupFn);
@@ -25283,7 +25266,7 @@ var Version = class {
     this.patch = parts.slice(2).join(".");
   }
 };
-var VERSION = new Version("19.2.9");
+var VERSION = new Version("19.2.5");
 var ModuleWithComponentFactories = class {
   ngModuleFactory;
   componentFactories;
@@ -27838,8 +27821,7 @@ function withEventReplay() {
         if (!appsWithEventReplay.has(appRef)) {
           const jsActionMap = inject(JSACTION_BLOCK_ELEMENT_MAP);
           if (shouldEnableEventReplay(injector)) {
-            const appId = injector.get(APP_ID);
-            setStashFn(appId, (rEl, eventName, listenerFn) => {
+            setStashFn((rEl, eventName, listenerFn) => {
               if (rEl.nodeType !== Node.ELEMENT_NODE) return;
               sharedStashFunction(rEl, eventName, listenerFn);
               sharedMapFunction(rEl, jsActionMap);
@@ -27851,6 +27833,7 @@ function withEventReplay() {
     }, {
       provide: APP_BOOTSTRAP_LISTENER,
       useFactory: () => {
+        const appId = inject(APP_ID);
         const appRef = inject(ApplicationRef);
         const {
           injector
@@ -27863,9 +27846,9 @@ function withEventReplay() {
           appRef.onDestroy(() => {
             appsWithEventReplay.delete(appRef);
             if (true) {
-              const appId = injector.get(APP_ID);
               clearAppScopedEarlyEventContract(appId);
-              clearStashFn(appId);
+              setStashFn(() => {
+              });
             }
           });
           appRef.whenStable().then(() => {
@@ -28730,6 +28713,10 @@ function effect(effectFn, options) {
   }
   return effectRef;
 }
+new InjectionToken("", {
+  providedIn: "root",
+  factory: () => inject(EffectScheduler)
+});
 var BASE_EFFECT_NODE = (() => __spreadProps(__spreadValues({}, REACTIVE_NODE), {
   consumerIsAlwaysLive: true,
   consumerAllowSignalWrites: true,
@@ -29933,37 +29920,37 @@ export {
 };
 /*! Bundled license information:
 
-@angular/core/fesm2022/untracked-BKcld_ew.mjs:
+@angular/core/fesm2022/untracked-CS7WUAzb.mjs:
   (**
-   * @license Angular v19.2.9
+   * @license Angular v19.2.5
    * (c) 2010-2025 Google LLC. https://angular.io/
    * License: MIT
    *)
 
 @angular/core/fesm2022/primitives/di.mjs:
   (**
-   * @license Angular v19.2.9
+   * @license Angular v19.2.5
    * (c) 2010-2025 Google LLC. https://angular.io/
    * License: MIT
    *)
 
 @angular/core/fesm2022/primitives/signals.mjs:
   (**
-   * @license Angular v19.2.9
+   * @license Angular v19.2.5
    * (c) 2010-2025 Google LLC. https://angular.io/
    * License: MIT
    *)
 
 @angular/core/fesm2022/primitives/event-dispatch.mjs:
   (**
-   * @license Angular v19.2.9
+   * @license Angular v19.2.5
    * (c) 2010-2025 Google LLC. https://angular.io/
    * License: MIT
    *)
 
 @angular/core/fesm2022/core.mjs:
   (**
-   * @license Angular v19.2.9
+   * @license Angular v19.2.5
    * (c) 2010-2025 Google LLC. https://angular.io/
    * License: MIT
    *)
@@ -29984,4 +29971,4 @@ export {
    * found in the LICENSE file at https://angular.dev/license
    *)
 */
-//# sourceMappingURL=chunk-LHK76JYM.js.map
+//# sourceMappingURL=chunk-XMS3FGEP.js.map

@@ -162,4 +162,110 @@
         </button>
       </div>
     </div>
+    <!-- ... existing code ... -->
+
+<!-- Payment Modal -->
+<div *ngIf="showPaymentModal" class="fixed inset-0 z-[9999] overflow-y-auto" style="position: fixed; isolation: isolate;" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+  <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+    <!-- Background overlay -->
+    <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity z-[9998]" style="position: fixed;" aria-hidden="true" (click)="closePaymentModal()"></div>
+
+    <!-- Modal panel -->
+    <div class="inline-block align-bottom bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-700 relative z-[9999]">
+      <div class="bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-xl leading-6 font-medium text-blue-400" id="modal-title">
+            Realizar Pago de Apartado
+          </h3>
+          <button 
+            type="button" 
+            class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
+            (click)="closePaymentModal()">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Payment Info -->
+        <div class="bg-gray-900 rounded-lg p-4 mb-6">
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-400 mb-1">Monto Original</label>
+              <div class="text-lg font-bold text-blue-400">
+                ₡{{selectedApartado?.totalamount | number:'1.2-2'}}
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-400 mb-1">Monto Pendiente</label>
+              <div class="text-lg font-bold text-yellow-400">
+                ₡{{selectedApartado?.pendingamount | number:'1.2-2'}}
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Form -->
+          <div class="space-y-4">
+            <!-- Efectivo -->
+            <div>
+              <label class="block text-sm font-medium text-gray-400 mb-1">Monto en Efectivo</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="text-gray-400">₡</span>
+                </div>
+                <input 
+                  type="number" 
+                  [(ngModel)]="cashPaymentAmount"
+                  (ngModelChange)="updateTotalPayment()"
+                  class="w-full pl-8 p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
+                  min="0">
+              </div>
+            </div>
+
+            <!-- Tarjeta/SINPE/Transferencia -->
+            <div>
+              <label class="block text-sm font-medium text-gray-400 mb-1">Tarjeta/SINPE/Transferencia</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="text-gray-400">₡</span>
+                </div>
+                <input 
+                  type="number" 
+                  [(ngModel)]="cardPaymentAmount"
+                  (ngModelChange)="updateTotalPayment()"
+                  class="w-full pl-8 p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
+                  min="0">
+              </div>
+            </div>
+
+            <!-- Total a Pagar -->
+            <div>
+              <label class="block text-sm font-medium text-gray-400 mb-1">Total a Pagar</label>
+              <div class="text-lg font-bold text-green-400">
+                ₡{{paymentAmount | number:'1.2-2'}}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex justify-end space-x-3">
+          <button 
+            type="button"
+            (click)="closePaymentModal()" 
+            class="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
+            Cancelar
+          </button>
+          <button 
+            type="button"
+            (click)="processPayment()"
+            [disabled]="!isPaymentValid()"
+            class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            Aplicar Pago
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
   </div>

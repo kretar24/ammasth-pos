@@ -315,29 +315,74 @@
                 </svg>
               </button>
             </div>
-
+    
             <!-- Payment Form -->
             <div class="mb-6">
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Efectivo -->
                 <div>
-                  <label class="block text-sm font-medium text-gray-400 mb-1">Monto del Pago</label>
-                  <input 
-                    type="number" 
-                    [(ngModel)]="paymentAmount"
-                    (ngModelChange)="updatePaymentDistribution()"
-                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500">
+                  <label class="block text-sm font-medium text-gray-400 mb-1">Monto en Efectivo</label>
+                  <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <span class="text-gray-400">₡</span>
+                    </div>
+                    <input 
+                      type="number" 
+                      [(ngModel)]="cashPaymentAmount"
+                      (ngModelChange)="updateTotalPayment()"
+                      class="w-full pl-8 p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
+                      min="0">
+                  </div>
                 </div>
+    
+                <!-- Tarjeta/SINPE/Transferencia -->
                 <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-1">Tarjeta/SINPE/Transferencia</label>
+                  <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <span class="text-gray-400">₡</span>
+                    </div>
+                    <input 
+                      type="number" 
+                      [(ngModel)]="cardPaymentAmount"
+                      (ngModelChange)="updateTotalPayment()"
+                      class="w-full pl-8 p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
+                      min="0">
+                  </div>
+                </div>
+    
+                <!-- Total -->
+                <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-1">Total del Pago</label>
+                  <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <span class="text-gray-400">₡</span>
+                    </div>
+                    <input 
+                      type="number"
+                      [value]="paymentAmount"
+                      readonly
+                      class="w-full pl-8 p-2 bg-gray-700 border border-gray-600 rounded text-white">
+                  </div>
+                </div>
+    
+                <!-- Pendiente de Aplicar -->
+                <div class="md:col-span-3">
                   <label class="block text-sm font-medium text-gray-400 mb-1">Pendiente de Aplicar</label>
-                  <input 
-                    type="number"
-                    [value]="remainingAmount"
-                    readonly
-                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white">
+                  <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <span class="text-gray-400">₡</span>
+                    </div>
+                    <input 
+                      type="number"
+                      [value]="remainingAmount"
+                      readonly
+                      class="w-full pl-8 p-2 bg-gray-700 border border-gray-600 rounded text-white">
+                  </div>
                 </div>
               </div>
             </div>
-
+    
             <!-- Transactions Table -->
             <div class="overflow-x-auto">
               <table class="min-w-full divide-y divide-gray-700">
@@ -378,7 +423,8 @@
                 </tbody>
               </table>
             </div>
-
+    
+            <!-- Resumen de Totales -->
             <div class="mt-6 bg-gray-800 p-4 rounded-lg">
               <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
@@ -407,7 +453,7 @@
                 </div>
               </div>
             </div>
-
+    
             <!-- Action Buttons -->
             <div class="flex justify-end space-x-3 mt-6">
               <button 
@@ -420,12 +466,13 @@
                 type="button"
                 (click)="applyPayment()"
                 [disabled]="remainingAmount > 0 || paymentAmount <= 0"
-                class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                Aplicar Pago
+                class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                Procesar Pago
               </button>
             </div>
           </div>
         </div>
       </div>
     </div>
+    
   </div>
