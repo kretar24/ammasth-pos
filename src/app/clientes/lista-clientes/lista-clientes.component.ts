@@ -178,6 +178,14 @@ export class ListaClientesComponent {
       const resultLine = await this.supabase.createTransactionByCompany(String(payment.transactionId), payment.amount, 0, result, this.selectedClient.customerid, this.companyId);
     }
 
+    if (this.cashPaymentAmount > 0) {
+      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId);
+    }
+
+    if (this.cardPaymentAmount > 0) {
+      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.cardPaymentAmount, this.companyId);
+    }
+
     const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
     
     // Cerrar el modal después de guardar

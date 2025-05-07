@@ -99,11 +99,26 @@ export class ApartadosPendientesComponent implements OnInit {
   }
 
   // Método para procesar el pago
-  processPayment(): void {
+  async processPayment(){
+    debugger;
     if (!this.isPaymentValid()) return;
     
-    // Aquí implementa la lógica para procesar el pago
-    // Por ejemplo, llamar a tu servicio de pagos
+    const consecutive = await this.supabase.getSequenceByCompany('Recibo', this.companyId);
+    const formattedId = String(consecutive).padStart(10, '0');
+
+    const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedApartado.customerid, this.companyId)
+
+    const resultLine = await this.supabase.createTransactionByCompany(String(this.selectedApartado.invoiceid), this.paymentAmount, 0, result, this.selectedApartado.customerid, this.companyId);
+
+    if (this.cashPaymentAmount > 0) {
+      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId);
+    }
+
+    if (this.cardPaymentAmount > 0) {
+      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.cardPaymentAmount, this.companyId);
+    }
+
+    const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
     
     this.closePaymentModal();
   }
