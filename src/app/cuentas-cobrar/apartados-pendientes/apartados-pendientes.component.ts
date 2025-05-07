@@ -100,7 +100,6 @@ export class ApartadosPendientesComponent implements OnInit {
 
   // Método para procesar el pago
   async processPayment(){
-    debugger;
     if (!this.isPaymentValid()) return;
     
     const consecutive = await this.supabase.getSequenceByCompany('Recibo', this.companyId);
@@ -119,7 +118,8 @@ export class ApartadosPendientesComponent implements OnInit {
     }
 
     const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
-    
+    alert('Pago creado correctamente');
+    await this.loadApartados();
     this.closePaymentModal();
   }
 }
