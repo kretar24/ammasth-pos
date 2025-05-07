@@ -1537,4 +1537,19 @@ export class SupabaseService {
     }
     return data;
   }
+
+  async createPaymentSplitByCompany(paymentId: number, paymentType: string, amount: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('create_payment_split_by_company', 
+      {
+        paymentid: paymentId,
+        paymenttype: paymentType,
+        amount: amount,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al guardar el metodo de pago:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }

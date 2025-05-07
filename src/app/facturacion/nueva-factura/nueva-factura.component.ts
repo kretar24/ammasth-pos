@@ -365,7 +365,7 @@ isPaymentValid(): boolean {
 }
 
 async completePayment() {
-  
+  let pendingAmountForThis = 0;
   if (!this.isPaymentValid()) return;
 
   const payment = {
@@ -388,7 +388,11 @@ async completePayment() {
   this.invoiceNumber = formattedId;
 
   const invoiceType = this.isApartado ? 'Apartado' : 'Factura';
-  const pendingAmountForThis = this.cashAmount > this.total ? 0 : this.total - this.cashAmount;
+  if ((this.selectedClient.customertype.toLowerCase() !== 'crédito' && !this.isApartado) || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado && !this.isApartado)) {
+    pendingAmountForThis = 0;
+  } else {
+    pendingAmountForThis = this.total;
+  }
 
   const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, this.total, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId);
 
@@ -399,11 +403,26 @@ async completePayment() {
     }
   }
   const result2 = await this.supabase.updateSequenceByCompany("Factura", this.companyId);
+  if (this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado)) {
+    await this.createPayment(result);
+  }
+
   this.closePaymentModal();
   await this.showInvoiceReceipt();
 }
 
-// Update the resetForm method to reset apartado
+
+async createPayment(invoiceid: number) {
+  const paymentSequence = await this.supabase.getSequenceByCompany("Recibo", this.companyId);
+  const formattedId = String(paymentSequence).padStart(10, '0');
+
+  const result = await this.supabase.createPaymentByCompany(this.cashAmount, formattedId, this.selectedClient.customerid, this.companyId)
+  const resultLine = await this.supabase.createTransactionByCompany(String(invoiceid), this.cashAmount, 0, result, this.selectedClient.customerid, this.companyId);
+  const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
+  const paymentType = this.paymentMethod === 'efectivo' ? 'Efectivo' : this.paymentMethod === 'sinpe' ? 'Sinpe' : 'Tarjeta';
+  const resultPayment = await this.supabase.createPaymentSplitByCompany(result, paymentType, this.cashAmount, this.companyId);
+}
+
 resetForm(): void {
   this.selectedClient = null;
   this.items = [];

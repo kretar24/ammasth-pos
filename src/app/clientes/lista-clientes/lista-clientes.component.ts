@@ -174,6 +174,8 @@ export class ListaClientesComponent {
     for (const payment of paymentsToApply) {
       const resultLine = await this.supabase.createTransactionByCompany(String(payment.transactionId), payment.amount, 0, result, this.selectedClient.customerid, this.companyId);
     }
+
+    const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
     
     // Cerrar el modal después de guardar
     this.closePaymentModal();
