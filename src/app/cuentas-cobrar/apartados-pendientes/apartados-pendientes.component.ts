@@ -107,7 +107,7 @@ export class ApartadosPendientesComponent implements OnInit {
 
     const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedApartado.customerid, this.companyId)
 
-    const resultLine = await this.supabase.createTransactionByCompany(String(this.selectedApartado.invoiceid), this.paymentAmount, 0, result, this.selectedApartado.customerid, this.companyId);
+    const resultLine = await this.supabase.createTransactionByCompany(String(this.selectedApartado.invoiceid), this.paymentAmount, 0, result, this.selectedApartado.customerid, this.companyId, 'Recibo');
 
     if (this.cashPaymentAmount > 0) {
       const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId);

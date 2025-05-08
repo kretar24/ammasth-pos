@@ -1402,7 +1402,7 @@ export class SupabaseService {
     return data;
   }
 
-  async createInvoiceByCompany(customerId: number, subtotal: number, discount: number, tax: number, total: number, invoiceType: string, pendingAmount: number, invoiceConsecutive: string, paymenType: string, companyId: number) {
+  async createInvoiceByCompany(customerId: number, subtotal: number, discount: number, tax: number, total: number, invoiceType: string, pendingAmount: number, invoiceConsecutive: string, paymenType: string, companyId: number, docType: string) {
     const { data, error } = await this.supabase.rpc('create_invoice_by_company', 
       {
         customerid: customerId, 
@@ -1414,7 +1414,8 @@ export class SupabaseService {
         pendingamount: pendingAmount, 
         invoiceconsecutive: invoiceConsecutive, 
         paymenttype: paymenType,
-        companyid: companyId
+        companyid: companyId,
+        doctype: docType
       });
     if (error) {
       console.error('Error al guardar la factura:', error.message);
@@ -1493,7 +1494,7 @@ export class SupabaseService {
     return data;
   }
 
-  async createTransactionByCompany(docuRef: string, amount: number, pendingAmount: number, origDoc: number, customerid: number, companyId: number) {
+  async createTransactionByCompany(docuRef: string, amount: number, pendingAmount: number, origDoc: number, customerid: number, companyId: number, docType: string) {
     const { data, error } = await this.supabase.rpc('create_transaction_by_company', 
       {
         docuref: docuRef,
@@ -1501,7 +1502,8 @@ export class SupabaseService {
         pendingamount: pendingAmount,
         origdocument: origDoc,
         customerid: customerid,
-        companyid: companyId
+        companyid: companyId,
+        doctype: docType
       });
     if (error) {
       console.error('Error al obtener informacion de empresa:', error.message);

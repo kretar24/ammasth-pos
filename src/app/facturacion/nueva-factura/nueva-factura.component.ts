@@ -365,36 +365,21 @@ isPaymentValid(): boolean {
 }
 
 async completePayment() {
+  debugger;
   let pendingAmountForThis = 0;
   if (!this.isPaymentValid()) return;
 
-  const payment = {
-    client: this.selectedClient,
-    items: this.items,
-    subtotal: this.subtotal,
-    discount: this.discount,
-    tax: this.tax,
-    total: this.total,
-    isApartado: this.isApartado,
-    paymentMethod: this.paymentMethod,
-    cashAmount: this.cashAmount,
-    cashChange: this.cashChange,
-    referenceNumber: this.referenceNumber,
-    date: new Date()
-  };
   this.invoiceNumber = "";
   const invoice = await this.supabase.getSequenceByCompany("Factura", this.companyId);
   const formattedId = String(invoice).padStart(10, '0');
   this.invoiceNumber = formattedId;
 
   const invoiceType = this.isApartado ? 'Apartado' : 'Factura';
-  if ((this.selectedClient.customertype.toLowerCase() !== 'crédito' && !this.isApartado) || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado && !this.isApartado)) {
-    pendingAmountForThis = 0;
-  } else {
-    pendingAmountForThis = this.total;
-  }
+  const docType = this.isApartado? 'Apartado': this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado)? 'Factura Contado' : this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado? 'Factura Crédito' : 'Sin Tipo Documento';
 
-  const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, this.total, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId);
+  pendingAmountForThis = this.total;
+
+  const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, this.total, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId, docType);
 
   if (result !== null) {
     for (const item of this.items) {
@@ -403,7 +388,7 @@ async completePayment() {
     }
   }
   const result2 = await this.supabase.updateSequenceByCompany("Factura", this.companyId);
-  if (this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado)) {
+  if (this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado) || this.isApartado) {
     await this.createPayment(result);
   }
 
@@ -413,14 +398,15 @@ async completePayment() {
 
 
 async createPayment(invoiceid: number) {
+  let montoRecibo = this.cashAmount > this.total? this.total : this.cashAmount;
   const paymentSequence = await this.supabase.getSequenceByCompany("Recibo", this.companyId);
   const formattedId = String(paymentSequence).padStart(10, '0');
 
-  const result = await this.supabase.createPaymentByCompany(this.cashAmount, formattedId, this.selectedClient.customerid, this.companyId)
-  const resultLine = await this.supabase.createTransactionByCompany(String(invoiceid), this.cashAmount, 0, result, this.selectedClient.customerid, this.companyId);
+  const result = await this.supabase.createPaymentByCompany(montoRecibo, formattedId, this.selectedClient.customerid, this.companyId)
+  const resultLine = await this.supabase.createTransactionByCompany(String(invoiceid), montoRecibo, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
   const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
   const paymentType = this.paymentMethod === 'efectivo' ? 'Efectivo' : this.paymentMethod === 'sinpe' ? 'Sinpe' : 'Tarjeta';
-  const resultPayment = await this.supabase.createPaymentSplitByCompany(result, paymentType, this.cashAmount, this.companyId);
+  const resultPayment = await this.supabase.createPaymentSplitByCompany(result, paymentType, montoRecibo, this.companyId);
 }
 
 resetForm(): void {

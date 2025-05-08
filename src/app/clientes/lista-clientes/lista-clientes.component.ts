@@ -175,7 +175,7 @@ export class ListaClientesComponent {
     const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedClient.customerid, this.companyId)
     
     for (const payment of paymentsToApply) {
-      const resultLine = await this.supabase.createTransactionByCompany(String(payment.transactionId), payment.amount, 0, result, this.selectedClient.customerid, this.companyId);
+      const resultLine = await this.supabase.createTransactionByCompany(String(payment.transactionId), payment.amount, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
     }
 
     if (this.cashPaymentAmount > 0) {
