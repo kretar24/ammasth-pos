@@ -17,15 +17,19 @@
                 <div class="space-y-4">
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
                         <span class="text-gray-400">Ventas de Contado</span>
-                        <span class="text-blue-400 font-bold">₡0.00</span>
+                        <span class="text-blue-400 font-bold">₡{{montoContado}}</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
                         <span class="text-gray-400">Ventas de Crédito</span>
-                        <span class="text-blue-400 font-bold">₡0.00</span>
+                        <span class="text-blue-400 font-bold">₡{{montoCredito}}</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-gray-700 pb-2">
+                        <span class="text-gray-400">Apartados</span>
+                        <span class="text-blue-400 font-bold">₡{{montoApartado}}</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
                         <span class="text-gray-400">Total Ventas</span>
-                        <span class="text-blue-400 font-bold">₡0.00</span>
+                        <span class="text-blue-400 font-bold">₡{{montoCredito + montoApartado + montoContado}}</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
                         <span class="text-gray-400">Número de Transacciones</span>
@@ -80,23 +84,23 @@
                         <div class="grid grid-cols-2 gap-4">
                             <div class="space-y-2">
                                 <label class="block text-sm font-medium text-gray-400">₡20,000</label>
-                                <input type="number" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <input type="number" [(ngModel)]="contador20mil" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div class="space-y-2">
                                 <label class="block text-sm font-medium text-gray-400">₡10,000</label>
-                                <input type="number" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <input type="number" [(ngModel)]="contador10mil" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div class="space-y-2">
                                 <label class="block text-sm font-medium text-gray-400">₡5,000</label>
-                                <input type="number" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <input type="number" [(ngModel)]="contador5mil" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div class="space-y-2">
                                 <label class="block text-sm font-medium text-gray-400">₡2,000</label>
-                                <input type="number" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <input type="number" [(ngModel)]="contador2mil" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div class="space-y-2">
                                 <label class="block text-sm font-medium text-gray-400">₡1,000</label>
-                                <input type="number" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <input type="number" [(ngModel)]="contador1mil" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                         </div>
                     </div>

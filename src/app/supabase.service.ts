@@ -1554,4 +1554,16 @@ export class SupabaseService {
     }
     return data;
   }
+
+  async getSalesForDayByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_transactions_by_day_by_company', 
+      {
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las transacciones del dia:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }
