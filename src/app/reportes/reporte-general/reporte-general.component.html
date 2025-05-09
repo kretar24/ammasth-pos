@@ -11,12 +11,14 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-400 mb-1">Rango de Fechas</label>
-            <select class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+            <select 
+              (change)="filtrarInformacion()"
+              [(ngModel)]="opcionFecha"
+              class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
               <option value="hoy">Hoy</option>
               <option value="semana">Esta Semana</option>
               <option value="mes">Este Mes</option>
-              <option value="año">Este Año</option>
-              <option value="personalizado">Personalizado</option>
+              <option value="anio">Este Año</option>
             </select>
           </div>
           <div>
@@ -52,8 +54,8 @@
           <div class="flex items-center justify-between">
             <div>
               <p class="text-gray-400 text-sm">Ventas Totales</p>
-              <h3 class="text-2xl font-bold text-blue-400 mt-1">₡2,500,000</h3>
-              <p class="text-green-400 text-sm mt-2">+15% vs mes anterior</p>
+              <h3 class="text-2xl font-bold text-blue-400 mt-1">₡{{totalSales}}</h3>
+              <!-- <p class="text-green-400 text-sm mt-2">+15% vs mes anterior</p> -->
             </div>
             <div class="p-3 bg-blue-900/50 rounded-lg">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -69,9 +71,9 @@
             <div>
               <p class="text-gray-400 text-sm">Ventas por Tipo</p>
               <div class="mt-2">
-                <p class="text-sm text-gray-400">Contado: <span class="text-green-400">60%</span></p>
-                <p class="text-sm text-gray-400">Crédito: <span class="text-yellow-400">30%</span></p>
-                <p class="text-sm text-gray-400">Apartado: <span class="text-blue-400">10%</span></p>
+                <p class="text-sm text-gray-400">Contado: <span class="text-green-400">₡{{montoContado}}</span></p>
+                <p class="text-sm text-gray-400">Crédito: <span class="text-yellow-400">₡{{montoCredito}}</span></p>
+                <p class="text-sm text-gray-400">Apartado: <span class="text-blue-400">₡{{montoApartado}}</span></p>
               </div>
             </div>
             <div class="p-3 bg-green-900/50 rounded-lg">
