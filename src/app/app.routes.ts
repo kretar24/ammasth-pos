@@ -16,6 +16,7 @@ import { ListaArticulosComponent } from './inventario/lista-articulos/lista-arti
 import { CuentasCobrarOpcionesComponent } from './cuentas-cobrar/cuentas-cobrar-opciones/cuentas-cobrar-opciones.component';
 import { ApartadosPendientesComponent } from './cuentas-cobrar/apartados-pendientes/apartados-pendientes.component';
 import { CreditosPendientesComponent } from './cuentas-cobrar/creditos-pendientes/creditos-pendientes.component';
+import { ReporteGeneralComponent } from './reportes/reporte-general/reporte-general.component';
 
 
 export const routes: Routes = [
@@ -90,6 +91,11 @@ export const routes: Routes = [
     {
       path: 'cuentas-cobrar-opciones/creditos-pendientes',
       component: CreditosPendientesComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'reportes-generales',
+      component: ReporteGeneralComponent,
       canActivate: [AuthGuard]
     },
     {

@@ -1566,4 +1566,62 @@ export class SupabaseService {
     }
     return data;
   }
+
+  async getPaymentsForDayByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_payment_origin_today_by_company', 
+      {
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las transacciones del dia:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async createCashClosureByCompany(
+    amount: number,
+    totalToday: number,
+    bill50: number,
+    bill20: number,
+    bill10: number,
+    bill5: number,
+    bill2: number,
+    bill1: number,
+    coin500: number,
+    coin100: number,
+    coin50: number,
+    coin25: number,
+    coin10: number,
+    coin5: number,
+    cashClosureType: string,
+    notes: string,
+    companyId: number
+  ) {
+    const { data, error } = await this.supabase.rpc('create_cash_closure_by_company', 
+      {
+        amount: amount,
+        totaltoday: totalToday,
+        bill50: bill50,
+        bill20: bill20,
+        bill10: bill10,
+        bill5: bill5,
+        bill2: bill2,
+        bill1: bill1,
+        coin500: coin500,
+        coin100: coin100,
+        coin50: coin50,
+        coin25: coin25,
+        coin10: coin10,
+        coin5: coin5,
+        cashclosuretype: cashClosureType,
+        notes: notes,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al guardar cierre de caja:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }

@@ -21,6 +21,8 @@
     "@supabase/supabase-js": "^2.49.4",
     "@tailwindcss/cli": "^4.1.2",
     "@tailwindcss/postcss": "^4.1.2",
+    "@types/chart.js": "^2.9.41",
+    "chart.js": "^4.4.9",
     "jsbarcode": "^3.11.6",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",

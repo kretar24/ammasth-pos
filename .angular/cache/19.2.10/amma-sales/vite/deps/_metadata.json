@@ -1,64 +1,64 @@
 {
-  "hash": "19845757",
-  "configHash": "4b426997",
-  "lockfileHash": "046008ed",
-  "browserHash": "d8c74629",
+  "hash": "f28190da",
+  "configHash": "2eeacf64",
+  "lockfileHash": "4ee85397",
+  "browserHash": "05fa6d4d",
   "optimized": {
     "@angular/common": {
       "src": "../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
       "file": "@angular_common.js",
-      "fileHash": "16b155fd",
+      "fileHash": "af8323da",
       "needsInterop": false
     },
     "@angular/core": {
       "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "b4403db3",
+      "fileHash": "65a7dcd1",
       "needsInterop": false
     },
     "@angular/forms": {
       "src": "../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
       "file": "@angular_forms.js",
-      "fileHash": "3e79f715",
+      "fileHash": "048c10c1",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "c670c04c",
+      "fileHash": "96f1fea9",
       "needsInterop": false
     },
     "@angular/router": {
       "src": "../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
       "file": "@angular_router.js",
-      "fileHash": "4f3a1fd5",
+      "fileHash": "a681aa07",
       "needsInterop": false
     },
     "@supabase/supabase-js": {
       "src": "../../../../../../node_modules/@supabase/supabase-js/dist/module/index.js",
       "file": "@supabase_supabase-js.js",
-      "fileHash": "8108b96e",
+      "fileHash": "5d712015",
       "needsInterop": false
     },
     "jsbarcode": {
       "src": "../../../../../../node_modules/jsbarcode/bin/JsBarcode.js",
       "file": "jsbarcode.js",
-      "fileHash": "bfb68c2e",
+      "fileHash": "80279116",
       "needsInterop": true
     }
   },
   "chunks": {
-    "browser-LV3Q5H36": {
-      "file": "browser-LV3Q5H36.js"
+    "browser-3X2KMNFV": {
+      "file": "browser-3X2KMNFV.js"
     },
-    "chunk-SUXYHHUE": {
-      "file": "chunk-SUXYHHUE.js"
+    "chunk-WFTW3MX2": {
+      "file": "chunk-WFTW3MX2.js"
     },
-    "chunk-D47STEIA": {
-      "file": "chunk-D47STEIA.js"
+    "chunk-7FNIRXNW": {
+      "file": "chunk-7FNIRXNW.js"
     },
-    "chunk-XMS3FGEP": {
-      "file": "chunk-XMS3FGEP.js"
+    "chunk-LHK76JYM": {
+      "file": "chunk-LHK76JYM.js"
     },
     "browser-U366SZMB": {
       "file": "browser-U366SZMB.js"

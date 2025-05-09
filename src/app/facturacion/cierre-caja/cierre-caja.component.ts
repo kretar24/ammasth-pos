@@ -15,9 +15,13 @@ export class CierreCajaComponent {
 currentDate: string | number | Date | undefined;
 companyId: number = 0;
 salesList: any[] = [];
+efectivo: number = 0;
+otros: number = 0;
+paymentsList: any[] = [];
 montoCredito: number = 0;
 montoContado: number = 0;
 montoApartado: number = 0;
+contador50mil: number = 0;
 contador20mil: number = 0;
 contador10mil: number = 0;
 contador5mil: number = 0;
@@ -30,12 +34,18 @@ contador50: number = 0;
 contador25: number = 0;
 contador10: number = 0;
 contador5: number = 0;
+tipoCierre: string = '';
+
+showDifferenceModal: boolean = false;
+hasDifference: boolean = false;
+
+totalContado: number = 0;
+notasCierre: string = '';
 
 constructor(private supabase: SupabaseService, private storage: StorageService, private route: Router) { }
 
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
-    await this.loadSales();
   }
 
   async loadSales() {
@@ -47,5 +57,71 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
       else if (sale.doctype == 'Factura Contado')
         this.montoContado = sale.amount;
     }
+  }
+
+  async loadPayments () {
+    this.paymentsList = await this.supabase.getPaymentsForDayByCompany(this.companyId);
+
+    for (const payment of this.paymentsList) {
+      if (payment.paymenttype == 'Efectivo')
+        this.efectivo = payment.amount;
+      else
+        this.otros = payment.amount;
+    }
+  }
+
+  calcularTotal() {
+    this.totalContado = 
+      (this.contador50mil || 0) * 50000 +
+      (this.contador20mil || 0) * 20000 +
+      (this.contador10mil || 0) * 10000 +
+      (this.contador5mil || 0) * 5000 +
+      (this.contador2mil || 0) * 2000 +
+      (this.contador1mil || 0) * 1000 +
+      (this.contador500 || 0) * 500 +
+      (this.contador100 || 0) * 100 +
+      (this.contador50 || 0) * 50 +
+      (this.contador25 || 0) * 25 +
+      (this.contador10 || 0) * 10 +
+      (this.contador5 || 0) * 5;
+  }
+
+  verificarDiferencias() {
+    this.hasDifference = this.efectivo !== this.totalContado;
+    this.showDifferenceModal = true;
+  }
+  
+  async procesarCierre() {
+    if (this.hasDifference && !this.notasCierre.trim()) {
+      // Si hay diferencia y no hay notas, mostrar error
+      alert('Por favor, ingrese una nota explicando la diferencia encontrada.');
+      return;
+    }
+    
+    await this.crearCierre();
+    this.route.navigate(['/facturacion-opciones']);
+
+    this.showDifferenceModal = false;
+    this.notasCierre = '';
+  }
+
+  async crearCierre() {
+    const resultado = await this.supabase.createCashClosureByCompany(this.totalContado, this.efectivo, this.contador50mil, this.contador20mil, this.contador10mil, this.contador5mil, this.contador2mil, this.contador1mil, this.contador500, this.contador100, this.contador50, this.contador25, this.contador10, this.contador5, this.tipoCierre, this.notasCierre, this.companyId);
+    alert(resultado);
+  }
+
+  async validarTipoCierre() {
+    if (this.tipoCierre === 'cajachica') {
+      
+      this.loadCajaChicaData();
+    } else {
+      // Lógica para caja general
+      await this.loadSales();
+      await this.loadPayments();
+    }
+  }
+
+  loadCajaChicaData() {
+
   }
 }
