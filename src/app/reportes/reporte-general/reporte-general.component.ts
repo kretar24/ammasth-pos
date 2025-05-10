@@ -36,6 +36,11 @@ export class ReporteGeneralComponent implements OnInit {
   isLoading: boolean = false;
 
   ventasPorCategoria: any[] = [];
+
+  inventWithPriceAndCategory: any[] = [];
+  vistaAgrupada: boolean = false;
+  categoriasPrecio: any[] = [];
+
   private chart: any;
   
   constructor(private supabase: SupabaseService, private storage: StorageService) {
@@ -129,9 +134,14 @@ export class ReporteGeneralComponent implements OnInit {
   async loadInventario () {
     this.inventarioPorCategoria = await this.supabase.getInventoryByCategoryByCompany(this.companyId);
 
-      this.totalInventario = this.inventarioPorCategoria.reduce((sum, categoria) => {
-        return sum + (categoria.quantity || 0);
-      }, 0);
+    this.totalInventario = this.inventarioPorCategoria.reduce((sum, categoria) => {
+      return sum + (categoria.quantity || 0);
+    }, 0);
+
+    this.inventWithPriceAndCategory = await this.supabase.getTotalByPriceByCompany(this.companyId);
+      
+    // Calcular datos agrupados por categoría
+    this.calcularCategoriasPrecio();
   }
 
   crearGraficoVentasPorCategoria() {
@@ -188,5 +198,52 @@ export class ReporteGeneralComponent implements OnInit {
         }
       }
     });
+  }
+
+  toggleVistaAgrupada() {
+    this.vistaAgrupada = !this.vistaAgrupada;
+  }
+  
+  calcularCategoriasPrecio() {
+    // Crear un mapa para agrupar por categoría
+    const categoriasMap = new Map();
+    
+    // Agrupar artículos por categoría
+    this.inventWithPriceAndCategory.forEach(item => {
+      const categoria = item.category || 'Sin Categoría';
+      const precio = item.total || 0;
+      const inventario = item.invent|| 0;
+      
+      if (!categoriasMap.has(categoria)) {
+        categoriasMap.set(categoria, {
+          nombre: categoria,
+          cantidad: 0,
+          total: 0,
+          promedio: 0
+        });
+      }
+      
+      const categoriaActual = categoriasMap.get(categoria);
+      categoriaActual.cantidad++;
+      categoriaActual.total += (precio * inventario);
+    });
+    
+    // Calcular promedios y convertir a array
+    this.categoriasPrecio = Array.from(categoriasMap.values()).map(cat => {
+      cat.promedio = cat.cantidad > 0 ? cat.total / cat.cantidad : 0;
+      return cat;
+    });
+    
+    // Ordenar por valor total descendente
+    this.categoriasPrecio.sort((a, b) => b.total - a.total);
+  }
+
+  calcularTotalArticulos() {
+    return this.inventWithPriceAndCategory.reduce((total, articulo) => total + (articulo.total * articulo.invent), 0).toFixed(2);
+  }
+  
+  // Función para calcular el total por categorías
+  calcularTotalCategorias() {
+    return this.categoriasPrecio.reduce((total, categoria) => total + categoria.total, 0).toFixed(2);
   }
 }
