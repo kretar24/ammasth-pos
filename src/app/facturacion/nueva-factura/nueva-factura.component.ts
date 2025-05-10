@@ -349,9 +349,9 @@ isPaymentValid(): boolean {
       // For regular cash payment, must cover the full amount
       return this.cashAmount >= this.total;
     }
-  } else if (this.paymentMethod === 'sinpe' || this.paymentMethod === 'tarjeta') {
+  } else if (this.paymentMethod === 'sinpe' || this.paymentMethod === 'tarjeta' || this.paymentMethod === 'transferencia') {
 
-    if ( !!this.referenceNumber) return false;
+    if ( !this.referenceNumber) return false;
     if (this.isApartado) {
       // For apartado, payment must be at least 33% of total
       return this.cashAmount >= (this.total * 0.33);
@@ -405,7 +405,7 @@ async createPayment(invoiceid: number) {
   const result = await this.supabase.createPaymentByCompany(montoRecibo, formattedId, this.selectedClient.customerid, this.companyId)
   const resultLine = await this.supabase.createTransactionByCompany(String(invoiceid), montoRecibo, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
   const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
-  const paymentType = this.paymentMethod === 'efectivo' ? 'Efectivo' : this.paymentMethod === 'sinpe' ? 'Sinpe' : 'Tarjeta';
+  const paymentType = this.paymentMethod === 'efectivo' ? 'Efectivo' : this.paymentMethod === 'sinpe' ? 'Sinpe' : this.paymentMethod === 'transferencia' ? 'Transferencia' : 'Tarjeta';
   const resultPayment = await this.supabase.createPaymentSplitByCompany(result, paymentType, montoRecibo, this.companyId);
 }
 

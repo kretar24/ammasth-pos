@@ -17,19 +17,21 @@ export class ReporteGeneralComponent implements OnInit {
   selectedDate: string = new Date().toISOString().split('T')[0];
   opcionFecha: string = 'hoy';
   totalSalesByType: any[] = [];
+  totalPaymentsByType: any[] = [];
   totalSales: number = 0;
   customerId: number = 0;
   montoContado: number = 0;
   montoCredito: number = 0;
   montoApartado: number = 0;
 
-  inventarioPorCategoria = [
-    { categoria: 'Electrónicos', unidades: 45, porcentaje: 70 },
-    { categoria: 'Ropa', unidades: 32, porcentaje: 55 },
-    { categoria: 'Accesorios', unidades: 28, porcentaje: 40 },
-    { categoria: 'Calzado', unidades: 20, porcentaje: 30 },
-    { categoria: 'Otros', unidades: 15, porcentaje: 25 }
-  ];
+  montoEfectivo: number = 0;
+  montoTarjeta: number = 0;
+  montoSinpe: number = 0;
+  montoTransferencia: number = 0;
+
+  totalInventario: number = 0;
+  inventarioPorCategoria: any[] = [];
+
 
   constructor(private supabase: SupabaseService, private storage: StorageService) {}
 
@@ -39,6 +41,19 @@ export class ReporteGeneralComponent implements OnInit {
   }
 
   async filtrarInformacion() {
+    this.totalSales = 0;
+    this.montoContado = 0;
+    this.montoCredito = 0;
+    this.montoApartado = 0;
+
+    this.montoEfectivo = 0;
+    this.montoTarjeta = 0;
+    this.montoSinpe = 0;
+    this.montoTransferencia = 0;
+
+    this.totalSalesByType = [];
+    this.totalPaymentsByType = [];
+    this.inventarioPorCategoria = [];
 
     if (this.opcionFecha === 'hoy') {
       this.selectedDate = new Date().toISOString().split('T')[0];
@@ -59,8 +74,10 @@ export class ReporteGeneralComponent implements OnInit {
       anio.setFullYear(anio.getFullYear() - 1);
       this.selectedDate = anio.toISOString().split('T')[0];
     }
-    debugger;
-    this.totalSalesByType = await this.supabase.getTotalSalesForDateByCompany(this.customerId, this.selectedDate, this.companyId)
+    
+    this.totalSalesByType = await this.supabase.getTotalSalesForDateByCompany(this.customerId, this.selectedDate, this.companyId, this.opcionFecha);
+    this.totalPaymentsByType = await this.supabase.getTotalPaymentForDateByCompany(this.customerId, this.selectedDate, this.companyId, this.opcionFecha);
+
     for (let sale of this.totalSalesByType) {
       if (sale.doctype === 'Factura Contado') {
         this.montoContado = sale.amount;
@@ -73,5 +90,23 @@ export class ReporteGeneralComponent implements OnInit {
         this.totalSales += sale.amount;
       }
     }
+
+    for (let payment of this.totalPaymentsByType) {
+      if (payment.doctype === 'Efectivo') {
+        this.montoEfectivo = payment.amount;
+      } else if (payment.doctype === 'Tarjeta') {
+        this.montoTarjeta = payment.amount;
+      } else if (payment.doctype === 'Sinpe') {
+        this.montoSinpe = payment.amount;
+      } else if (payment.doctype === 'Transferencia') {
+        this.montoTransferencia = payment.amount;
+      }
+    }
+
+    this.inventarioPorCategoria = await this.supabase.getInventoryByCategoryByCompany(this.companyId);
+
+    this.totalInventario = this.inventarioPorCategoria.reduce((sum, categoria) => {
+      return sum + (categoria.quantity || 0);
+    }, 0);
   }
 }

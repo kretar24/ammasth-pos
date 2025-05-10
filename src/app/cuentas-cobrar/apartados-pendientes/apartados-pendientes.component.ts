@@ -35,6 +35,8 @@ export class ApartadosPendientesComponent implements OnInit {
   selectedApartado: any = null;
   cashPaymentAmount: number = 0;
   cardPaymentAmount: number = 0;
+  sinpePaymentAmount: number = 0;
+  transferPaymentAmount: number = 0;
   paymentAmount: number = 0;
 
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
@@ -84,12 +86,14 @@ export class ApartadosPendientesComponent implements OnInit {
     this.selectedApartado = null;
     this.cashPaymentAmount = 0;
     this.cardPaymentAmount = 0;
+    this.sinpePaymentAmount = 0;
+    this.transferPaymentAmount = 0;
     this.paymentAmount = 0;
   }
 
   // Método para actualizar el total del pago
   updateTotalPayment(): void {
-    this.paymentAmount = (this.cashPaymentAmount || 0) + (this.cardPaymentAmount || 0);
+    this.paymentAmount = (this.cashPaymentAmount || 0) + (this.cardPaymentAmount || 0) + (this.sinpePaymentAmount || 0) + (this.transferPaymentAmount || 0);
   }
 
   // Método para validar el pago

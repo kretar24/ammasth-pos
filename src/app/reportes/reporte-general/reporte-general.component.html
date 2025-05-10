@@ -88,11 +88,12 @@
         <div class="bg-gray-900 rounded-xl p-6 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-purple-500/20">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-gray-400 text-sm">Métodos de Pago</p>
+              <p class="text-gray-400 text-sm">Montos por método de pago</p>
               <div class="mt-2">
-                <p class="text-sm text-gray-400">Efectivo: <span class="text-purple-400">45%</span></p>
-                <p class="text-sm text-gray-400">SINPE: <span class="text-pink-400">35%</span></p>
-                <p class="text-sm text-gray-400">Tarjeta: <span class="text-indigo-400">20%</span></p>
+                <p class="text-sm text-gray-400">Efectivo: <span class="text-purple-400">₡{{montoEfectivo}}</span></p>
+                <p class="text-sm text-gray-400">SINPE: <span class="text-pink-400">₡{{montoSinpe}}</span></p>
+                <p class="text-sm text-gray-400">Tarjeta: <span class="text-indigo-400">₡{{montoTarjeta}}</span></p>
+                <p class="text-sm text-gray-400">Transferencia: <span class="text-indigo-200">₡{{montoTransferencia}}</span></p>
               </div>
             </div>
             <div class="p-3 bg-purple-900/50 rounded-lg">
@@ -108,7 +109,7 @@
           <div class="flex items-center justify-between">
             <div>
               <p class="text-gray-400 text-sm">Estado Inventario</p>
-              <h3 class="text-2xl font-bold text-red-400 mt-1">1,234</h3>
+              <h3 class="text-2xl font-bold text-red-400 mt-1">{{totalInventario}}</h3>
               <p class="text-gray-400 text-sm mt-2">Productos en Stock</p>
             </div>
             <div class="p-3 bg-red-900/50 rounded-lg">
@@ -142,17 +143,17 @@
             <div class="h-80">
               <div class="space-y-4">
                 <!-- Ejemplo de barras de progreso por categoría -->
-                <div>
+                <div *ngFor="let itemcategory of inventarioPorCategoria">
                   <div class="flex justify-between text-sm text-gray-400 mb-1">
-                    <span>Electrónicos</span>
-                    <span>45 unidades</span>
+                    <span>{{itemcategory.itemcategory}}</span>
+                    <span>{{itemcategory.quantity}} unidades</span>
                   </div>
                   <div class="w-full bg-gray-700 rounded-full h-2.5">
-                    <div class="bg-purple-600 h-2.5 rounded-full" style="width: 70%"></div>
+                    <div class="bg-purple-600 h-2.5 rounded-full" [style.width.%]="(itemcategory.quantity / totalInventario) * 100"></div>
                   </div>
                 </div>
                 
-                <div>
+                <!-- <div>
                   <div class="flex justify-between text-sm text-gray-400 mb-1">
                     <span>Ropa</span>
                     <span>32 unidades</span>
@@ -190,7 +191,7 @@
                   <div class="w-full bg-gray-700 rounded-full h-2.5">
                     <div class="bg-red-600 h-2.5 rounded-full" style="width: 25%"></div>
                   </div>
-                </div>
+                </div> -->
               </div>
             </div>
           </div>

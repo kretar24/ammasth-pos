@@ -416,6 +416,21 @@
                   <span class="mt-1 text-sm text-gray-300">Tarjeta</span>
                 </div>
               </label>
+
+              <label class="relative flex items-center justify-center cursor-pointer">
+                <input 
+                  type="radio" 
+                  [(ngModel)]="paymentMethod" 
+                  value="transferencia" 
+                  class="sr-only peer"
+                  (change)="onPaymentMethodChange()">
+                <div class="w-full py-3 bg-gray-800 border-2 border-gray-700 rounded-lg peer-checked:border-blue-500 peer-checked:bg-blue-900 flex flex-col items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-400 peer-checked:text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                  </svg>
+                  <span class="mt-1 text-sm text-gray-300">Transferencia Bancaria</span>
+                </div>
+              </label>
             </div>
           </div>
 
@@ -464,7 +479,7 @@
           </div>
           
           <!-- Reference Number (Only for SINPE or card) -->
-          <div *ngIf="(paymentMethod === 'sinpe' || paymentMethod === 'tarjeta') && (!selectedClient || selectedClient.customertype.toLowerCase() !== 'crédito' || payAsContado)" class="mb-4">
+          <div *ngIf="(paymentMethod === 'sinpe' || paymentMethod === 'tarjeta' || paymentMethod === 'transferencia') && (!selectedClient || selectedClient.customertype.toLowerCase() !== 'crédito' || payAsContado)" class="mb-4">
             <label for="referenceNumber" class="block text-sm font-medium text-blue-400 mb-1">
               {{ paymentMethod === 'sinpe' ? 'Número de Comprobante SINPE' : 'Número de Autorización' }}
             </label>

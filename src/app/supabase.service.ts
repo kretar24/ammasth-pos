@@ -1625,12 +1625,44 @@ export class SupabaseService {
     return data;
   }
 
-  async getTotalSalesForDateByCompany(customerId: number, date: string, companyId: number) {
+  async getTotalSalesForDateByCompany(customerId: number, date: string, companyId: number, range: string) {
     const fullDate = new Date(`${date}T23:59:59.999Z`);
+
     const { data, error } = await this.supabase.rpc('get_total_sales_for_report_by_company', 
       {
         datefrom: fullDate.toISOString(),
         customerid: customerId,
+        range: range,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las transacciones del dia:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getTotalPaymentForDateByCompany(customerId: number, date: string, companyId: number, range: string) {
+    const fullDate = new Date(`${date}T23:59:59.999Z`);
+
+    const { data, error } = await this.supabase.rpc('get_total_by_payment_by_company', 
+      {
+        datefrom: fullDate.toISOString(),
+        customerid: customerId,
+        range: range,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las transacciones del dia:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getInventoryByCategoryByCompany(companyId: number) {
+
+    const { data, error } = await this.supabase.rpc('get_invent_total_by_category_by_company', 
+      {
         companyid: companyId
       });
     if (error) {

@@ -27,6 +27,8 @@ export class ListaClientesComponent {
   clientTransactions: any[] = [];
   cashPaymentAmount: number = 0;
   cardPaymentAmount: number = 0;
+  sinpePaymentAmount: number = 0;
+  transferPaymentAmount: number = 0;
 
   constructor(private supabase: SupabaseService, private storage: StorageService) { }
 
@@ -100,6 +102,8 @@ export class ListaClientesComponent {
     this.paymentAmount = 0;
     this.cashPaymentAmount = 0;
     this.cardPaymentAmount = 0;
+    this.sinpePaymentAmount = 0;
+    this.transferPaymentAmount = 0;
     this.remainingAmount = 0;
     this.clientTransactions = [];
   }
@@ -186,6 +190,14 @@ export class ListaClientesComponent {
       const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.cardPaymentAmount, this.companyId);
     }
 
+    if (this.sinpePaymentAmount > 0) {
+      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.cashPaymentAmount, this.companyId);
+    }
+
+    if (this.transferPaymentAmount > 0) {
+      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.cardPaymentAmount, this.companyId);
+    }
+
     const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
     
     // Cerrar el modal después de guardar
@@ -216,7 +228,7 @@ export class ListaClientesComponent {
   }
 
   updateTotalPayment(): void {
-    this.paymentAmount = (this.cashPaymentAmount || 0) + (this.cardPaymentAmount || 0);
+    this.paymentAmount = (this.cashPaymentAmount || 0) + (this.cardPaymentAmount || 0) + (this.sinpePaymentAmount || 0) + (this.transferPaymentAmount || 0);
     this.updatePaymentDistribution();
   }
   
