@@ -1,4 +1,10 @@
 <div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-4">
+  <div *ngIf="isLoading" class="fixed inset-0 flex items-center justify-center z-50">
+    <div class="bg-gray-900 bg-opacity-80 rounded-lg shadow-xl p-6 flex flex-col items-center">
+      <div class="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-blue-500 border-r-2 border-blue-500 border-b-2 border-transparent mb-3"></div>
+      <p class="text-blue-400 text-sm font-medium">Generando factura...</p>
+    </div>
+  </div>
   <div class="max-w-8xl mx-auto">
     <!-- Header -->
     <div class="flex justify-between items-center mb-6">

@@ -1,4 +1,10 @@
 <div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-6">
+  <div *ngIf="isLoading" class="fixed inset-0 flex items-center justify-center z-50">
+    <div class="bg-gray-900 bg-opacity-80 rounded-lg shadow-xl p-6 flex flex-col items-center">
+      <div class="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-blue-500 border-r-2 border-blue-500 border-b-2 border-transparent mb-3"></div>
+      <p class="text-blue-400 text-sm font-medium">Cargando datos...</p>
+    </div>
+  </div>
     <div class="max-w-7xl mx-auto">
       <!-- Encabezado -->
       <div class="mb-8">
@@ -19,13 +25,6 @@
               <option value="semana">Esta Semana</option>
               <option value="mes">Este Mes</option>
               <option value="anio">Este Año</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-400 mb-1">Categoría</label>
-            <select class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
-              <option value="todas">Todas las Categorías</option>
-              <!-- Opciones dinámicas de categorías -->
             </select>
           </div>
           <div>
@@ -124,12 +123,12 @@
       <!-- Gráficos -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <!-- Gráfico de Ventas -->
-        <div class="bg-gray-900 rounded-xl p-6 shadow-xl">
+        <!-- <div class="bg-gray-900 rounded-xl p-6 shadow-xl">
           <h3 class="text-xl font-semibold text-blue-400 mb-4">Tendencia de Ventas</h3>
-          <div class="h-80">
+          <div class="h-80"> -->
             <!-- Aquí irá el gráfico de líneas -->
-          </div>
-        </div>
+          <!-- </div>
+        </div> -->
   
         <!-- Gráfico de Categorías -->
         <div class="bg-gray-900 rounded-xl p-6 shadow-xl">

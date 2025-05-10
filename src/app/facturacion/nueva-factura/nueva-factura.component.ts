@@ -76,6 +76,8 @@ export class NuevaFacturaComponent {
   cedula: string = '';
   telefono: string = '';
   leyenda: string = '';
+  isLoading: boolean = false;
+
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
   async ngOnInit() {
@@ -365,35 +367,46 @@ isPaymentValid(): boolean {
 }
 
 async completePayment() {
-  debugger;
-  let pendingAmountForThis = 0;
+  this.isLoading = true;
   if (!this.isPaymentValid()) return;
 
-  this.invoiceNumber = "";
-  const invoice = await this.supabase.getSequenceByCompany("Factura", this.companyId);
-  const formattedId = String(invoice).padStart(10, '0');
-  this.invoiceNumber = formattedId;
+  try {
+    
+    let pendingAmountForThis = 0;
 
-  const invoiceType = this.isApartado ? 'Apartado' : 'Factura';
-  const docType = this.isApartado? 'Apartado': this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado)? 'Factura Contado' : this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado? 'Factura Crédito' : 'Sin Tipo Documento';
+    this.invoiceNumber = "";
+    const invoice = await this.supabase.getSequenceByCompany("Factura", this.companyId);
+    const formattedId = String(invoice).padStart(10, '0');
+    this.invoiceNumber = formattedId;
 
-  pendingAmountForThis = this.total;
+    const invoiceType = this.isApartado ? 'Apartado' : 'Factura';
+    const docType = this.isApartado? 'Apartado': this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado)? 'Factura Contado' : this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado? 'Factura Crédito' : 'Sin Tipo Documento';
 
-  const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, this.total, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId, docType);
+    pendingAmountForThis = this.total;
 
-  if (result !== null) {
-    for (const item of this.items) {
-      const lineAmount = item.price * (item.quantity  * (1 - (item.discount/100)));
-      await this.supabase.createInvoiceDetailByCompany(result, item.price, ((item.price * item.quantity) * 0.13), item.discount, lineAmount,  item.quantity, item.itemid, this.companyId);
+    const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, this.total, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId, docType);
+
+    if (result !== null) {
+      for (const item of this.items) {
+        const lineAmount = item.price * (item.quantity  * (1 - (item.discount/100)));
+        await this.supabase.createInvoiceDetailByCompany(result, item.price, ((item.price * item.quantity) * 0.13), item.discount, lineAmount,  item.quantity, item.itemid, this.companyId);
+      }
     }
-  }
-  const result2 = await this.supabase.updateSequenceByCompany("Factura", this.companyId);
-  if (this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado) || this.isApartado) {
-    await this.createPayment(result);
-  }
+    const result2 = await this.supabase.updateSequenceByCompany("Factura", this.companyId);
+    if (this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado) || this.isApartado) {
+      await this.createPayment(result);
+    }
 
-  this.closePaymentModal();
-  await this.showInvoiceReceipt();
+    this.closePaymentModal();
+  }
+  catch (error) {
+    console.error('Error al registrar la factura:', error);
+  }
+  finally {
+    this.isLoading = false;
+    await this.showInvoiceReceipt();
+  }
+  
 }
 
 

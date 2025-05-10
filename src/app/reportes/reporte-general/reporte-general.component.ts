@@ -33,6 +33,7 @@ export class ReporteGeneralComponent implements OnInit {
   totalInventario: number = 0;
   inventarioPorCategoria: any[] = [];
 
+  isLoading: boolean = false;
 
   ventasPorCategoria: any[] = [];
   private chart: any;
@@ -43,80 +44,94 @@ export class ReporteGeneralComponent implements OnInit {
 
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
+    await this.loadInventario();
     await this.filtrarInformacion();
   }
 
   async filtrarInformacion() {
-    this.totalSales = 0;
-    this.montoContado = 0;
-    this.montoCredito = 0;
-    this.montoApartado = 0;
+    this.isLoading = true;
+    try
+    {
+      this.totalSales = 0;
+      this.montoContado = 0;
+      this.montoCredito = 0;
+      this.montoApartado = 0;
 
-    this.montoEfectivo = 0;
-    this.montoTarjeta = 0;
-    this.montoSinpe = 0;
-    this.montoTransferencia = 0;
+      this.montoEfectivo = 0;
+      this.montoTarjeta = 0;
+      this.montoSinpe = 0;
+      this.montoTransferencia = 0;
 
-    this.totalSalesByType = [];
-    this.totalPaymentsByType = [];
-    this.inventarioPorCategoria = [];
+      this.totalSalesByType = [];
+      this.totalPaymentsByType = [];
 
-    if (this.opcionFecha === 'hoy') {
-      this.selectedDate = new Date().toISOString().split('T')[0];
-    } else if (this.opcionFecha === 'ayer') {
-      const ayer = new Date();
-      ayer.setDate(ayer.getDate() - 1);
-      this.selectedDate = ayer.toISOString().split('T')[0];
-    } else if (this.opcionFecha === 'semana') {
-      const semana = new Date();
-      semana.setDate(semana.getDate() - 7);
-      this.selectedDate = semana.toISOString().split('T')[0];
-    } else if (this.opcionFecha === 'mes') {
-      const mes = new Date();
-      mes.setMonth(mes.getMonth() - 1);
-      this.selectedDate = mes.toISOString().split('T')[0];
-    } else if (this.opcionFecha ==='anio') {
-      const anio = new Date();
-      anio.setFullYear(anio.getFullYear() - 1);
-      this.selectedDate = anio.toISOString().split('T')[0];
-    }
-    
-    this.totalSalesByType = await this.supabase.getTotalSalesForDateByCompany(this.customerId, this.selectedDate, this.companyId, this.opcionFecha);
-    this.totalPaymentsByType = await this.supabase.getTotalPaymentForDateByCompany(this.customerId, this.selectedDate, this.companyId, this.opcionFecha);
-
-    for (let sale of this.totalSalesByType) {
-      if (sale.doctype === 'Factura Contado') {
-        this.montoContado = sale.amount;
-        this.totalSales += sale.amount;
-      } else if (sale.doctype === 'Factura Crédito') {
-        this.montoCredito = sale.amount;
-        this.totalSales += sale.amount;
-      } else if (sale.doctype === 'Apartado') {
-        this.montoApartado = sale.amount;
-        this.totalSales += sale.amount;
+      if (this.opcionFecha === 'hoy') {
+        this.selectedDate = new Date().toISOString().split('T')[0];
+      } else if (this.opcionFecha === 'ayer') {
+        const ayer = new Date();
+        ayer.setDate(ayer.getDate() - 1);
+        this.selectedDate = ayer.toISOString().split('T')[0];
+      } else if (this.opcionFecha === 'semana') {
+        const semana = new Date();
+        semana.setDate(semana.getDate() - 7);
+        this.selectedDate = semana.toISOString().split('T')[0];
+      } else if (this.opcionFecha === 'mes') {
+        const mes = new Date();
+        mes.setMonth(mes.getMonth() - 1);
+        this.selectedDate = mes.toISOString().split('T')[0];
+      } else if (this.opcionFecha ==='anio') {
+        const anio = new Date();
+        anio.setFullYear(anio.getFullYear() - 1);
+        this.selectedDate = anio.toISOString().split('T')[0];
       }
-    }
+      
+      this.totalSalesByType = await this.supabase.getTotalSalesForDateByCompany(this.customerId, this.selectedDate, this.companyId, this.opcionFecha);
+      this.totalPaymentsByType = await this.supabase.getTotalPaymentForDateByCompany(this.customerId, this.selectedDate, this.companyId, this.opcionFecha);
 
-    for (let payment of this.totalPaymentsByType) {
-      if (payment.doctype === 'Efectivo') {
-        this.montoEfectivo = payment.amount;
-      } else if (payment.doctype === 'Tarjeta') {
-        this.montoTarjeta = payment.amount;
-      } else if (payment.doctype === 'Sinpe') {
-        this.montoSinpe = payment.amount;
-      } else if (payment.doctype === 'Transferencia') {
-        this.montoTransferencia = payment.amount;
+      for (let sale of this.totalSalesByType) {
+        if (sale.doctype === 'Factura Contado') {
+          this.montoContado = sale.amount;
+          this.totalSales += sale.amount;
+        } else if (sale.doctype === 'Factura Crédito') {
+          this.montoCredito = sale.amount;
+          this.totalSales += sale.amount;
+        } else if (sale.doctype === 'Apartado') {
+          this.montoApartado = sale.amount;
+          this.totalSales += sale.amount;
+        }
       }
-    }
 
+      for (let payment of this.totalPaymentsByType) {
+        if (payment.doctype === 'Efectivo') {
+          this.montoEfectivo = payment.amount;
+        } else if (payment.doctype === 'Tarjeta') {
+          this.montoTarjeta = payment.amount;
+        } else if (payment.doctype === 'Sinpe') {
+          this.montoSinpe = payment.amount;
+        } else if (payment.doctype === 'Transferencia') {
+          this.montoTransferencia = payment.amount;
+        }
+      }
+
+      this.ventasPorCategoria = await this.supabase.getTotalSalesByCategoryByCompany(this.customerId, this.selectedDate, this.companyId, this.opcionFecha);
+      this.crearGraficoVentasPorCategoria();
+    }	
+    catch (error)
+    {
+      console.error('Error al obtener datos:', error);
+    }
+    finally
+    {
+      this.isLoading = false;
+    }
+  }
+
+  async loadInventario () {
     this.inventarioPorCategoria = await this.supabase.getInventoryByCategoryByCompany(this.companyId);
 
-    this.totalInventario = this.inventarioPorCategoria.reduce((sum, categoria) => {
-      return sum + (categoria.quantity || 0);
-    }, 0);
-    debugger;
-    this.ventasPorCategoria = await this.supabase.getTotalSalesByCategoryByCompany(this.customerId, this.selectedDate, this.companyId, this.opcionFecha);
-    this.crearGraficoVentasPorCategoria();
+      this.totalInventario = this.inventarioPorCategoria.reduce((sum, categoria) => {
+        return sum + (categoria.quantity || 0);
+      }, 0);
   }
 
   crearGraficoVentasPorCategoria() {

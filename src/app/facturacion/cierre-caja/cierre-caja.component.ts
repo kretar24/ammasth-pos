@@ -16,7 +16,10 @@ currentDate: string | number | Date | undefined;
 companyId: number = 0;
 salesList: any[] = [];
 efectivo: number = 0;
-otros: number = 0;
+tarjeta: number = 0;
+sinpe: number = 0;
+transferencia: number = 0;
+
 paymentsList: any[] = [];
 montoCredito: number = 0;
 montoContado: number = 0;
@@ -65,8 +68,12 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
     for (const payment of this.paymentsList) {
       if (payment.paymenttype == 'Efectivo')
         this.efectivo = payment.amount;
-      else
-        this.otros = payment.amount;
+      else if (payment.paymenttype == 'Tarjeta')
+        this.tarjeta = payment.amount;
+      else if (payment.paymenttype == 'SINPE')
+        this.sinpe = payment.amount;
+      else if (payment.paymenttype == 'Transferencia')
+        this.transferencia = payment.amount;
     }
   }
 
@@ -115,9 +122,15 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
       
       this.loadCajaChicaData();
     } else {
-      // Lógica para caja general
-      await this.loadSales();
-      await this.loadPayments();
+      const check = await this.supabase.checkClosuByCompany(this.companyId);
+
+      if (check === 'Cerrado') {
+        alert('Ya se ha realizado el cierre de caja del día de hoy.');
+        return;
+      } else {
+        await this.loadSales();
+        await this.loadPayments();
+      }
     }
   }
 

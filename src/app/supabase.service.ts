@@ -1688,4 +1688,16 @@ export class SupabaseService {
     }
     return data;
   }
+  async checkClosuByCompany(companyId: number) {
+
+    const { data, error } = await this.supabase.rpc('check_if_closure_has_been_done', 
+      {
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las transacciones del dia:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }
