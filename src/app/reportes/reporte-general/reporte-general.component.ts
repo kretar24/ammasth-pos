@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { SupabaseService } from '../../supabase.service';
 import { StorageService } from '../../storage.service';
 import { Routes } from '@angular/router';
+import { Chart, registerables } from 'chart.js';
 
 @Component({
   selector: 'app-reporte-general',
@@ -33,7 +34,12 @@ export class ReporteGeneralComponent implements OnInit {
   inventarioPorCategoria: any[] = [];
 
 
-  constructor(private supabase: SupabaseService, private storage: StorageService) {}
+  ventasPorCategoria: any[] = [];
+  private chart: any;
+  
+  constructor(private supabase: SupabaseService, private storage: StorageService) {
+    Chart.register(...registerables);
+  }
 
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
@@ -108,5 +114,64 @@ export class ReporteGeneralComponent implements OnInit {
     this.totalInventario = this.inventarioPorCategoria.reduce((sum, categoria) => {
       return sum + (categoria.quantity || 0);
     }, 0);
+    debugger;
+    this.ventasPorCategoria = await this.supabase.getTotalSalesByCategoryByCompany(this.customerId, this.selectedDate, this.companyId, this.opcionFecha);
+    this.crearGraficoVentasPorCategoria();
+  }
+
+  crearGraficoVentasPorCategoria() {
+    const ctx = document.getElementById('ventasPorCategoriaChart') as HTMLCanvasElement;
+    
+    if (this.chart) {
+      this.chart.destroy();
+    }
+
+    this.chart = new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: this.ventasPorCategoria.map(item => item.itemcategory),
+        datasets: [{
+          data: this.ventasPorCategoria.map(item => item.amount),
+          backgroundColor: [
+            'rgba(255, 99, 132, 0.8)',
+            'rgba(54, 162, 235, 0.8)',
+            'rgba(255, 206, 86, 0.8)',
+            'rgba(75, 192, 192, 0.8)',
+            'rgba(153, 102, 255, 0.8)',
+            'rgba(255, 159, 64, 0.8)'
+          ],
+          borderColor: [
+            'rgba(255, 99, 132, 1)',
+            'rgba(54, 162, 235, 1)',
+            'rgba(255, 206, 86, 1)',
+            'rgba(75, 192, 192, 1)',
+            'rgba(153, 102, 255, 1)',
+            'rgba(255, 159, 64, 1)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: {
+              color: '#9CA3AF' // text-gray-400
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(tooltipItem: any) {
+                const label = tooltipItem.dataset.label || '';
+                const value = tooltipItem.dataset.raw;
+                return `${label}: ₡${value.toLocaleString()}`;
+              }
+            }
+          }
+        }
+      }
+    });
   }
 }

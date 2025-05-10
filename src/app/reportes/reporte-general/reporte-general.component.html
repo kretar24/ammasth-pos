@@ -135,7 +135,7 @@
         <div class="bg-gray-900 rounded-xl p-6 shadow-xl">
           <h3 class="text-xl font-semibold text-blue-400 mb-4">Ventas por Categoría</h3>
           <div class="h-80">
-            <!-- Aquí irá el gráfico de barras -->
+            <canvas id="ventasPorCategoriaChart"></canvas>
           </div>
         </div>
         <div class="bg-gray-900 rounded-xl p-6 shadow-xl">
@@ -152,46 +152,6 @@
                     <div class="bg-purple-600 h-2.5 rounded-full" [style.width.%]="(itemcategory.quantity / totalInventario) * 100"></div>
                   </div>
                 </div>
-                
-                <!-- <div>
-                  <div class="flex justify-between text-sm text-gray-400 mb-1">
-                    <span>Ropa</span>
-                    <span>32 unidades</span>
-                  </div>
-                  <div class="w-full bg-gray-700 rounded-full h-2.5">
-                    <div class="bg-blue-600 h-2.5 rounded-full" style="width: 55%"></div>
-                  </div>
-                </div>
-                
-                <div>
-                  <div class="flex justify-between text-sm text-gray-400 mb-1">
-                    <span>Accesorios</span>
-                    <span>28 unidades</span>
-                  </div>
-                  <div class="w-full bg-gray-700 rounded-full h-2.5">
-                    <div class="bg-green-600 h-2.5 rounded-full" style="width: 40%"></div>
-                  </div>
-                </div>
-                
-                <div>
-                  <div class="flex justify-between text-sm text-gray-400 mb-1">
-                    <span>Calzado</span>
-                    <span>20 unidades</span>
-                  </div>
-                  <div class="w-full bg-gray-700 rounded-full h-2.5">
-                    <div class="bg-yellow-600 h-2.5 rounded-full" style="width: 30%"></div>
-                  </div>
-                </div>
-                
-                <div>
-                  <div class="flex justify-between text-sm text-gray-400 mb-1">
-                    <span>Otros</span>
-                    <span>15 unidades</span>
-                  </div>
-                  <div class="w-full bg-gray-700 rounded-full h-2.5">
-                    <div class="bg-red-600 h-2.5 rounded-full" style="width: 25%"></div>
-                  </div>
-                </div> -->
               </div>
             </div>
           </div>
