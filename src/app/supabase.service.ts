@@ -1711,4 +1711,32 @@ export class SupabaseService {
     }
     return data;
   }
+
+  async createReturnOrdenByCompany(itemId: string, invoiceConsecutive: string, quantity: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('create_devolution_by_company', 
+      {
+        itemid: itemId,
+        invoicenum: invoiceConsecutive,
+        quantity: quantity,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener crear la devolucion del producto:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getTransactionsToUseByCompany(customerid: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_transactions_to_use_by_company', 
+      {
+        customerid: customerid,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener informacion de empresa:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }

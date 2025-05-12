@@ -6,5 +6,6 @@ export const environment = {
     VENDOR_ID: 14,
     ALMACEN: 'GENERAL',
     UBICACION: 'GENERAL',
-    ESTANTE: 'GENERAL'
+    ESTANTE: 'GENERAL', 
+    APARTADO: 'APARTADO'
 };

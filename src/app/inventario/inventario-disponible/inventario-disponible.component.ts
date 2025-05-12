@@ -70,7 +70,7 @@ export class InventarioDisponibleComponent implements OnInit {
   async verTransacciones(item: any)  {
     this.selectedItem = item;
     this.showMovementsModal = true;
-    this.movements = await this.supabase.getInventoryByItemAndDimensionByCompany(this.selectedItem.itemid, 206, this.companyId );
+    this.movements = await this.supabase.getInventoryByItemAndDimensionByCompany(this.selectedItem.itemid, this.selectedItem.dimensionid , this.companyId );
   }
 
   closeMovementsModal() {
@@ -126,39 +126,37 @@ export class InventarioDisponibleComponent implements OnInit {
   }
 
   // Add method to submit the form
-  submitMovimiento(): void {
+  async submitMovimiento() {
     if (this.movimientoForm.invalid) {
       return;
     }
-
     const formData = this.movimientoForm.value;
-    
-    // Prepare the data to send to your service
+
     const movimientoData = {
       itemId: this.selectedItem.itemid,
       tipoMovimiento: formData.tipoMovimiento,
-      cantidad: formData.tipoMovimiento === 'entrada' ? formData.cantidad : -formData.cantidad, // Negative for outgoing
+      cantidad: formData.cantidad,
       esNotaCredito: formData.esNotaCredito,
       numeroFactura: formData.numeroFactura,
       notas: formData.notas
     };
 
-    // Call your service to process the movement
-    // this.inventarioService.createMovimiento(movimientoData).subscribe(
-    //   (response) => {
-    //     console.log('Movimiento creado exitosamente', response);
-    //     this.closeCreateMovementModal();
-    //     // Refresh inventory data
-    //     this.loadInventario();
-    //   },
-    //   (error) => {
-    //     console.error('Error al crear movimiento:', error);
-    //     // Handle error, show message to user
-    //   }
-    // );
-    
-    // For now, just log and close
-    console.log('Movimiento a crear:', movimientoData);
-    this.closeCreateMovementModal();
+    if (movimientoData.tipoMovimiento === 'salida') {
+      const result = await this.supabase.createItemMovementWithoutDestiny(movimientoData.itemId, this.selectedItem.warehousename, this.selectedItem.locationname, this.selectedItem.shelfname, movimientoData.cantidad, this.companyId);
+      alert('Se ha hecho la salida del articulo: ' + this.selectedItem.itemname);
+    } else if (movimientoData.tipoMovimiento === 'entrada') {
+      if (movimientoData.esNotaCredito) {
+        const result = await this.supabase.createReturnOrdenByCompany(movimientoData.itemId, movimientoData.numeroFactura, movimientoData.cantidad, this.companyId);
+        if (result === 'Se ha hecho la devolución del artículo') {
+          const resultMov = await this.supabase.createItemMovement(movimientoData.itemId, this.selectedItem.warehousename, this.selectedItem.locationname, this.selectedItem.shelfname, movimientoData.cantidad, this.companyId);
+          alert(result);
+        } else {
+          alert(result);
+        }
+      } else {
+        const result = await this.supabase.createItemMovement(movimientoData.itemId, this.selectedItem.warehousename, this.selectedItem.locationname, this.selectedItem.shelfname, movimientoData.cantidad, this.companyId);
+      }
+    }
+
   }
 }

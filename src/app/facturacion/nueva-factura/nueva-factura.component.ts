@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { SupabaseService } from '../../supabase.service';
 import { StorageService } from '../../storage.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-nueva-factura',
@@ -78,6 +79,12 @@ export class NuevaFacturaComponent {
   leyenda: string = '';
   isLoading: boolean = false;
 
+  saldoAFavor: number = 0;
+  usarSaldoAFavor: boolean = false;
+  saldoAplicado: number = 0;
+  totalConSaldo: number = 0;
+  transSaldoAFavorList: any[] = [];
+
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
   async ngOnInit() {
@@ -87,11 +94,16 @@ export class NuevaFacturaComponent {
     this.cedula = result[0].cedula || '';
     this.telefono = result[0].telefono || '';
     this.leyenda = result[0].leyendafactura || '';
-    this.loadClients();
-    this.loadArticulos();
+    await this.loadClients();
+    await this.loadArticulos();
     this.calculateTotals();
   }
 
+  async loadSaldoAFavor() {
+    debugger;
+    this.transSaldoAFavorList = await this.supabase.getTransactionsToUseByCompany(this.selectedClient.customerid, this.companyId);
+    this.saldoAFavor = this.transSaldoAFavorList.reduce((total, trans) => total + trans.pendingamount, 0);
+  }
   // Client Methods
   async loadClients() {
     this.clients = await this.supabase.loadCustomerWithCredit(this.companyId);
@@ -307,9 +319,9 @@ export class NuevaFacturaComponent {
   }
 
   // Payment Methods
-  openPaymentModal() {
+  async openPaymentModal() {
     if (!this.selectedClient || this.items.length === 0) return;
-    console.log(this.total)
+    await this.loadSaldoAFavor();
     this.showPaymentModal = true;
     this.paymentMethod = '';
     this.cashAmount = 0;
@@ -389,7 +401,9 @@ async completePayment() {
     if (result !== null) {
       for (const item of this.items) {
         const lineAmount = item.price * (item.quantity  * (1 - (item.discount/100)));
-        await this.supabase.createInvoiceDetailByCompany(result, item.price, ((item.price * item.quantity) * 0.13), item.discount, lineAmount,  item.quantity, item.itemid, this.companyId);
+        const linea = await this.supabase.createInvoiceDetailByCompany(result, item.price, ((item.price * item.quantity) * 0.13), item.discount, lineAmount,  item.quantity, item.itemid, this.companyId);
+        if (linea === 'Linea creada correctamente')
+          await this.createMovement(item.itemid, item.quantity, docType);
       }
     }
     const result2 = await this.supabase.updateSequenceByCompany("Factura", this.companyId);
@@ -407,6 +421,14 @@ async completePayment() {
     await this.showInvoiceReceipt();
   }
   
+}
+
+async createMovement (itemid: string, quantity: number, docType: string) {
+  if (docType === 'Apartado') {
+    const result2 = await this.supabase.createItemMovementWithOrigin(itemid, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, environment.ALMACEN, environment.UBICACION, environment.APARTADO, quantity, this.companyId);
+  } else {
+    const result = await this.supabase.createItemMovementWithoutDestiny(itemid, environment.ALMACEN, environment.UBICACION, environment.APARTADO, quantity, this.companyId);
+  }
 }
 
 
@@ -694,6 +716,29 @@ getItemPriceWithoutTax(item: any): number {
       if (!this.cashAmount) {
         this.cashAmount = Math.ceil(this.total * 0.33);
       }
+    }
+  }
+
+  aplicarSaldoAFavor() {
+    if (this.usarSaldoAFavor && this.selectedClient && this.selectedClient.saldoAFavor > 0) {
+      // Si el saldo a favor es mayor que el total, solo aplicamos el total
+      if (this.selectedClient.saldoAFavor >= this.total) {
+        this.saldoAplicado = this.total;
+        this.totalConSaldo = 0;
+      } else {
+        // Si el saldo a favor es menor que el total, aplicamos todo el saldo
+        this.saldoAplicado = this.selectedClient.saldoAFavor;
+        this.totalConSaldo = this.total - this.saldoAplicado;
+      }
+    } else {
+      // Si no se usa el saldo a favor, reiniciamos los valores
+      this.saldoAplicado = 0;
+      this.totalConSaldo = this.total;
+    }
+    
+    // Actualizar los montos de pago si es necesario
+    if (this.isApartado) {
+      this.updateApartadoInfo();
     }
   }
   

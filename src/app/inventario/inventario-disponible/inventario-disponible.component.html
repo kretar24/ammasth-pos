@@ -54,7 +54,7 @@
               <tr *ngFor="let item of filteredInventario">
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-400">{{ item.itemid }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.itemname }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.warehousename }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.shelfname }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.quantity }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                   <span [ngClass]="{
@@ -117,7 +117,7 @@
             <div class="grid grid-cols-2 gap-2 mt-2 mb-3">
               <div>
                 <p class="text-xs text-gray-400">Ubicación:</p>
-                <p class="text-sm text-gray-300">{{ item.warehousename }}</p>
+                <p class="text-sm text-gray-300">{{ item.shelfname }}</p>
               </div>
               <div>
                 <p class="text-xs text-gray-400">Cantidad:</p>
