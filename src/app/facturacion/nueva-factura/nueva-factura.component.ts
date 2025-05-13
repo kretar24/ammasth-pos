@@ -709,7 +709,7 @@ getItemPriceWithoutTax(item: any): number {
     }
   }
 
-  updateApartadoInfo(): void {
+  updateApartadoInfo() {
     // This method only updates the apartado section without modifying the total
     if (this.isApartado) {
       // Reset cash amount if it was previously set
@@ -720,14 +720,15 @@ getItemPriceWithoutTax(item: any): number {
   }
 
   aplicarSaldoAFavor() {
-    if (this.usarSaldoAFavor && this.selectedClient && this.selectedClient.saldoAFavor > 0) {
+    debugger;
+    if (this.usarSaldoAFavor && this.selectedClient && this.saldoAFavor > 0) {
       // Si el saldo a favor es mayor que el total, solo aplicamos el total
-      if (this.selectedClient.saldoAFavor >= this.total) {
+      if (this.saldoAFavor >= this.total) {
         this.saldoAplicado = this.total;
         this.totalConSaldo = 0;
       } else {
         // Si el saldo a favor es menor que el total, aplicamos todo el saldo
-        this.saldoAplicado = this.selectedClient.saldoAFavor;
+        this.saldoAplicado = this.saldoAFavor;
         this.totalConSaldo = this.total - this.saldoAplicado;
       }
     } else {

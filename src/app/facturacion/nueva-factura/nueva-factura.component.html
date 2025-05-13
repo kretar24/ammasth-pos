@@ -345,7 +345,7 @@
                 <label class="relative inline-flex items-center cursor-pointer">
                   <input 
                     type="checkbox" 
-                    [(ngModel)]="saldoAFavor" 
+                    [(ngModel)]="usarSaldoAFavor" 
                     class="sr-only peer"
                     [disabled]="saldoAFavor > total"
                     (change)="aplicarSaldoAFavor()">
@@ -493,7 +493,7 @@
             </div>
             
             <!-- Change validation messages -->
-            <div *ngIf="cashAmount && !isApartado && cashAmount >= total" class="mt-3 flex justify-between items-center">
+            <div *ngIf="cashAmount && !isApartado && cashAmount >= total - saldoAplicado" class="mt-3 flex justify-between items-center">
               <span class="text-gray-400">Cambio:</span>
               <span class="text-lg font-medium text-green-400">₡{{ cashChange | number }}</span>
             </div>
