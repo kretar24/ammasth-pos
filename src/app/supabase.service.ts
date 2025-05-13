@@ -1739,4 +1739,17 @@ export class SupabaseService {
     }
     return data;
   }
+
+  async updateNCByCompany(custTransId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('update_nc_by_company', 
+      {
+        custtransid: custTransId,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener informacion de empresa:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }

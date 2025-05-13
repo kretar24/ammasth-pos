@@ -100,7 +100,6 @@ export class NuevaFacturaComponent {
   }
 
   async loadSaldoAFavor() {
-    debugger;
     this.transSaldoAFavorList = await this.supabase.getTransactionsToUseByCompany(this.selectedClient.customerid, this.companyId);
     this.saldoAFavor = this.transSaldoAFavorList.reduce((total, trans) => total + trans.pendingamount, 0);
   }
@@ -327,10 +326,16 @@ export class NuevaFacturaComponent {
     this.cashAmount = 0;
     this.cashChange = 0;
     this.referenceNumber = '';
+    this.usarSaldoAFavor = false;
+    
   }
 
   closePaymentModal() {
     this.showPaymentModal = false;
+    this.usarSaldoAFavor = false;
+    this.transSaldoAFavorList = [];
+    this.saldoAFavor = 0;
+    this.saldoAplicado = 0;
   }
 
   onPaymentMethodChange(): void {
@@ -340,40 +345,51 @@ export class NuevaFacturaComponent {
   }
 
   calculateChange() {
+    debugger;
     if (this.isApartado) {
       this.cashChange = 0;
     } else {
-      // For regular payment, calculate change normally
-      this.cashChange = this.cashAmount - this.total;
+      if (this.totalConSaldo > 0) 
+        this.cashChange = this.cashAmount - this.totalConSaldo;
+      else
+        this.cashChange = this.cashAmount - this.total;
     }
   }
 
 // Update the isPaymentValid method
 isPaymentValid(): boolean {
-  // For credit customers, payment is always valid
-  if (this.selectedClient && this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado) {
+  debugger;
+  if (!this.usarSaldoAFavor) {
+    if (this.selectedClient && this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado) {
+      return true;
+    }
+    
+    if (this.paymentMethod === 'efectivo') {
+      if (this.isApartado) {
+        // For apartado, payment must be at least 33% of total
+        return this.cashAmount >= (this.total * 0.33);
+      } else {
+        // For regular cash payment, must cover the full amount
+        return this.cashAmount >= this.total;
+      }
+    } else if (this.paymentMethod === 'sinpe' || this.paymentMethod === 'tarjeta' || this.paymentMethod === 'transferencia') {
+
+      if ( !this.referenceNumber) return false;
+      if (this.isApartado) {
+        // For apartado, payment must be at least 33% of total
+        return this.cashAmount >= (this.total * 0.33);
+      } else {
+        // For regular cash payment, must cover the full amount
+        return this.cashAmount >= this.total;
+      }
+    }
+ 
+  } else {
+    if (this.saldoAFavor > this.total) return false;
+    if (this.cashAmount === 0 && this.totalConSaldo !== 0) return false;
+    if (this.cashAmount < this.totalConSaldo && this.totalConSaldo !== 0) return false;
+    
     return true;
-  }
-  
-  if (this.paymentMethod === 'efectivo') {
-    if (this.isApartado) {
-      // For apartado, payment must be at least 33% of total
-      return this.cashAmount >= (this.total * 0.33);
-    } else {
-      // For regular cash payment, must cover the full amount
-      return this.cashAmount >= this.total;
-    }
-  } else if (this.paymentMethod === 'sinpe' || this.paymentMethod === 'tarjeta' || this.paymentMethod === 'transferencia') {
-
-    if ( !this.referenceNumber) return false;
-    if (this.isApartado) {
-      // For apartado, payment must be at least 33% of total
-      return this.cashAmount >= (this.total * 0.33);
-    } else {
-      // For regular cash payment, must cover the full amount
-      return this.cashAmount >= this.total;
-    }
-
   }
   return false;
 }
@@ -433,7 +449,12 @@ async createMovement (itemid: string, quantity: number, docType: string) {
 
 
 async createPayment(invoiceid: number) {
-  let montoRecibo = this.cashAmount > this.total? this.total : this.cashAmount;
+  let montoRecibo = 0;
+  if (this.usarSaldoAFavor)
+    montoRecibo = this.cashAmount > this.totalConSaldo ? this.totalConSaldo : this.cashAmount;
+  else
+    montoRecibo = this.cashAmount > this.total? this.total : this.cashAmount;
+
   const paymentSequence = await this.supabase.getSequenceByCompany("Recibo", this.companyId);
   const formattedId = String(paymentSequence).padStart(10, '0');
 
@@ -442,6 +463,12 @@ async createPayment(invoiceid: number) {
   const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
   const paymentType = this.paymentMethod === 'efectivo' ? 'Efectivo' : this.paymentMethod === 'sinpe' ? 'Sinpe' : this.paymentMethod === 'transferencia' ? 'Transferencia' : 'Tarjeta';
   const resultPayment = await this.supabase.createPaymentSplitByCompany(result, paymentType, montoRecibo, this.companyId);
+  if (this.usarSaldoAFavor) {
+    const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Vale de pago', this.totalConSaldo, this.companyId);
+    for (const trans of this.transSaldoAFavorList) {
+      const update = await this.supabase.updateNCByCompany(trans.custtransid, this.companyId)
+    }
+  }
 }
 
 resetForm(): void {
@@ -720,7 +747,6 @@ getItemPriceWithoutTax(item: any): number {
   }
 
   aplicarSaldoAFavor() {
-    debugger;
     if (this.usarSaldoAFavor && this.selectedClient && this.saldoAFavor > 0) {
       // Si el saldo a favor es mayor que el total, solo aplicamos el total
       if (this.saldoAFavor >= this.total) {

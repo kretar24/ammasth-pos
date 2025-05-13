@@ -498,7 +498,7 @@
               <span class="text-lg font-medium text-green-400">₡{{ cashChange | number }}</span>
             </div>
             
-            <div *ngIf="cashAmount && !isApartado && cashAmount < total" class="mt-3 text-red-400 text-sm">
+            <div *ngIf="cashAmount && !isApartado && cashAmount < total - saldoAplicado" class="mt-3 text-red-400 text-sm">
               El monto recibido es menor que el total a pagar
             </div>
             
