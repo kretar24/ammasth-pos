@@ -19,6 +19,7 @@ efectivo: number = 0;
 tarjeta: number = 0;
 sinpe: number = 0;
 transferencia: number = 0;
+montoInicial: number = 0;
 
 paymentsList: any[] = [];
 montoCredito: number = 0;
@@ -94,7 +95,13 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
   }
 
   verificarDiferencias() {
-    this.hasDifference = this.efectivo !== this.totalContado;
+    if (this.tipoCierre === 'caja') {
+      // Lógica existente para cierre de caja general
+      this.hasDifference = this.efectivo !== this.totalContado;
+    } else {
+      // Para caja chica, verificar que el conteo final sea igual al inicial
+      this.hasDifference = this.montoInicial !== this.totalContado;
+    }
     this.showDifferenceModal = true;
   }
   
@@ -106,7 +113,6 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
     }
     
     await this.crearCierre();
-    this.route.navigate(['/facturacion-opciones']);
 
     this.showDifferenceModal = false;
     this.notasCierre = '';
@@ -115,12 +121,22 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
   async crearCierre() {
     const resultado = await this.supabase.createCashClosureByCompany(this.totalContado, this.efectivo, this.contador50mil, this.contador20mil, this.contador10mil, this.contador5mil, this.contador2mil, this.contador1mil, this.contador500, this.contador100, this.contador50, this.contador25, this.contador10, this.contador5, this.tipoCierre, this.notasCierre, this.companyId);
     alert(resultado);
+    this.imprimirReporte();
   }
 
   async validarTipoCierre() {
     if (this.tipoCierre === 'cajachica') {
+      // Reiniciar valores para caja chica
+      this.montoContado = 0;
+      this.montoCredito = 0;
+      this.montoApartado = 0;
+      this.efectivo = 0;
+      this.tarjeta = 0;
+      this.sinpe = 0;
+      this.transferencia = 0;
       
-      this.loadCajaChicaData();
+      // Reiniciar contadores si es necesario
+      this.resetContadores();
     } else {
       const check = await this.supabase.checkClosuByCompany(this.companyId);
 
@@ -134,7 +150,68 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
     }
   }
 
-  loadCajaChicaData() {
+  resetContadores() {
+    this.contador50mil = 0;
+    this.contador20mil = 0;
+    this.contador10mil = 0;
+    this.contador5mil = 0;
+    this.contador2mil = 0;
+    this.contador1mil = 0;
+    this.contador500 = 0;
+    this.contador100 = 0;
+    this.contador50 = 0;
+    this.contador25 = 0;
+    this.contador10 = 0;
+    this.contador5 = 0;
+    this.calcularTotal();
+  }
 
+  imprimirReporte() {
+    // Crear una ventana de impresión
+    const printElement = document.getElementById('reporteImpresion');
+    if (!printElement) {
+      console.error('Print element not found');
+      return;
+    }
+    const printContents = printElement.innerHTML;
+    const originalContents = document.body.innerHTML;
+    
+    // Preparar el documento para impresión
+    document.body.innerHTML = `
+      <html>
+        <head>
+          <title>Reporte de Cierre de Caja</title>
+          <style>
+            body {
+              font-family: 'Courier New', monospace;
+              font-size: 12px;
+              line-height: 1.3;
+              color: #000;
+              background: #fff;
+              width: 80mm;
+              margin: 0 auto;
+              padding: 5mm;
+            }
+            .text-center { text-align: center; }
+            .font-bold { font-weight: bold; }
+            .flex { display: flex; }
+            .justify-between { justify-content: space-between; }
+            .mb-2 { margin-bottom: 0.5rem; }
+            .mb-4 { margin-bottom: 1rem; }
+            .mt-2 { margin-top: 0.5rem; }
+            .mt-8 { margin-top: 2rem; }
+          </style>
+        </head>
+        <body>
+          ${printContents}
+        </body>
+      </html>
+    `;
+    
+    // Imprimir
+    window.print();
+    
+    // Restaurar el contenido original
+    document.body.innerHTML = originalContents;
   }
 }

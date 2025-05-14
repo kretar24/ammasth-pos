@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SupabaseService } from '../../supabase.service';
 import { StorageService } from '../../storage.service';
+import JsBarcode from 'jsbarcode';
 
 @Component({
   selector: 'app-lista-clientes',
@@ -29,6 +30,14 @@ export class ListaClientesComponent {
   cardPaymentAmount: number = 0;
   sinpePaymentAmount: number = 0;
   transferPaymentAmount: number = 0;
+  selectedDocuments: any[] = [];
+  currentDate = new Date();
+
+  showPaymentReportModal = false;
+  paymentNumber: string = '';
+  companyName: string = 'AMMASTH POS';
+  cedula: string = '123456789';
+  telefono: string = '8888-8888';
 
   constructor(private supabase: SupabaseService, private storage: StorageService) { }
 
@@ -78,7 +87,6 @@ export class ListaClientesComponent {
 
   // Saves the changes made to the client
   saveClientChanges() {
-    debugger;
     this.updateClient(this.editingClient);
     this.closeEditModal();
   }
@@ -162,13 +170,17 @@ export class ListaClientesComponent {
 
   // Método para aplicar el pago
   async applyPayment() {
-    debugger;
     const paymentsToApply = this.clientTransactions
       .filter(t => t.selected && t.applyAmount > 0)
       .map(t => ({
         transactionId: t.invoiceid,
+        documentid: t.invoiceconsecutive,
+        totalamount : t.totalamount,
+        pendingamount: t.pendingamount,
         amount: t.applyAmount
       }));
+
+    this.selectedDocuments = paymentsToApply;
 
     // Aquí deberías hacer la llamada a tu servicio para guardar los pagos
     console.log('Pagos a aplicar:', paymentsToApply);
@@ -199,8 +211,7 @@ export class ListaClientesComponent {
     }
 
     const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
-    
-    // Cerrar el modal después de guardar
+    this.generatePaymentReport();
     this.closePaymentModal();
 
     alert('Pago aplicado con éxito');
@@ -232,5 +243,88 @@ export class ListaClientesComponent {
     this.updatePaymentDistribution();
   }
   
-
+  generatePaymentReport() {
+    // Generar un número de recibo único
+    this.paymentNumber = 'PAG-' + new Date().getTime().toString().slice(-6);
+    
+    // Mostrar el modal del reporte
+    this.showPaymentReportModal = true;
+    
+    // Generar código de barras si es necesario
+    setTimeout(() => {
+      this.generatePaymentBarcode();
+    }, 100);
+  }
+  
+  // Método para cerrar el modal de reporte
+  closePaymentReportModal() {
+    this.showPaymentReportModal = false;
+  }
+  
+  // Método para imprimir el reporte
+  printPaymentReport() {
+    const printElement = document.getElementById('paymentReportForPrinting');
+    if (!printElement) {
+      console.error('Payment report element not found');
+      return;
+    }
+    const printContents = printElement.innerHTML;
+    const originalContents = document.body.innerHTML;
+    
+    document.body.innerHTML = `
+      <html>
+        <head>
+          <title>Recibo de Pago</title>
+          <style>
+            body {
+              font-family: 'Courier New', monospace;
+              font-size: 12px;
+              line-height: 1.3;
+              color: #000;
+              background: #fff;
+              width: 80mm;
+              margin: 0 auto;
+              padding: 5mm;
+            }
+            @media print {
+              body {
+                width: 80mm;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          ${printContents}
+        </body>
+      </html>
+    `;
+    
+    window.print();
+    
+    document.body.innerHTML = originalContents;
+  }
+  
+  // Método para generar código de barras para el recibo de pago
+  generatePaymentBarcode() {
+    const barcodeElement = document.getElementById('paymentBarcode');
+    if (barcodeElement && this.paymentNumber) {
+      JsBarcode(barcodeElement, this.paymentNumber, {
+        format: "CODE128",
+        width: 1.5,
+        height: 40,
+        displayValue: true,
+        fontSize: 10,
+        margin: 0
+      });
+    }
+  }
+  
+  // Métodos para calcular los totales
+  getTotalOriginalAmount() {
+    return this.selectedDocuments.reduce((total, doc) => total + doc.totalamount, 0);
+  }
+  
+  getTotalAppliedAmount() {
+    return this.selectedDocuments.reduce((total, doc) => total + doc.amount, 0);
+  }
 }
