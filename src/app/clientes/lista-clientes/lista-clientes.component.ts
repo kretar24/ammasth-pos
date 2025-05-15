@@ -39,6 +39,9 @@ export class ListaClientesComponent {
   cedula: string = '123456789';
   telefono: string = '8888-8888';
   allTransactions: any[] = [];
+  showTransactionDetailsModal = false;
+  selectedTransaction: any = null;
+selectedTransactionItems: any[] = [];
 
   showTransactionsModal = false;
   filteredTransactions: any[] = [];
@@ -407,13 +410,6 @@ export class ListaClientesComponent {
     // o abrir un modal similar al de factura pero en modo copia
   }
 
-  // Método para ver los detalles de una transacción
-  viewTransactionDetails(transaction: any) {
-    // Aquí implementarías la lógica para ver los detalles de la transacción
-    console.log('Ver detalles de transacción:', transaction.documentid);
-    // Podrías abrir un modal con los detalles de la transacción
-  }
-
   // Métodos para la paginación
   prevTransactionPage() {
     if (this.currentTransactionPage > 1) {
@@ -474,5 +470,69 @@ export class ListaClientesComponent {
     
     // Ordenar por fecha, más reciente primero
     return transactions.sort((a, b) => new Date(b.creationdate).getTime() - new Date(a.creationdate).getTime());
+  }
+
+  hasItemDetails(transaction: any): boolean {
+    return transaction.itemdetails && 
+           Array.isArray(transaction.itemdetails) && 
+           transaction.itemdetails.length > 0;
+  }
+  
+  // Método para ver los detalles de una transacción
+  viewTransactionDetails(transaction: any) {
+    this.selectedTransaction = transaction;
+    
+    // Parsear los detalles de items si es necesario
+    if (typeof transaction.itemdetails === 'string') {
+      try {
+        this.selectedTransactionItems = JSON.parse(transaction.itemdetails);
+      } catch (e) {
+        console.error('Error al parsear los detalles de items:', e);
+        this.selectedTransactionItems = [];
+      }
+    } else {
+      this.selectedTransactionItems = transaction.itemdetails || [];
+    }
+    
+    this.showTransactionDetailsModal = true;
+  }
+  
+  // Método para cerrar el modal de detalles de transacción
+  closeTransactionDetailsModal() {
+    this.showTransactionDetailsModal = false;
+    this.selectedTransaction = null;
+    this.selectedTransactionItems = [];
+  }
+  
+  // Método para calcular el total de un item
+  calculateItemTotal(item: any): number {
+    const price = item.price || 0;
+    const quantity = item.quantity || 0;
+    const discount = item.discount || 0;
+    
+    return price * quantity * (1 - discount / 100);
+  }
+  
+  // Método para calcular el subtotal
+  calculateSubtotal(): number {
+    return this.selectedTransactionItems.reduce((total, item) => {
+      return total + (item.price * item.quantity);
+    }, 0);
+  }
+  
+  // Método para calcular el descuento
+  calculateDiscount(): number {
+    const subtotal = this.calculateSubtotal();
+    const discountPercentage = this.selectedTransaction?.discount || 0;
+    
+    return subtotal * (discountPercentage / 100);
+  }
+  
+  // Método para calcular el impuesto
+  calculateTax(): number {
+    const subtotal = this.calculateSubtotal();
+    const discount = this.calculateDiscount();
+    
+    return (subtotal - discount) * 0.13; // 13% de IVA
   }
 }
