@@ -38,6 +38,15 @@ export class ListaClientesComponent {
   companyName: string = 'AMMASTH POS';
   cedula: string = '123456789';
   telefono: string = '8888-8888';
+  allTransactions: any[] = [];
+
+  showTransactionsModal = false;
+  filteredTransactions: any[] = [];
+  transactionFilterType = 'all';
+  transactionDateFrom: string = '';
+  transactionDateTo: string = '';
+  currentTransactionPage = 1;
+  transactionsPerPage = 10;
 
   constructor(private supabase: SupabaseService, private storage: StorageService) { }
 
@@ -150,6 +159,10 @@ export class ListaClientesComponent {
       .reduce((sum, t) => sum + (t.applyAmount || 0), 0);
     
     this.remainingAmount = this.paymentAmount - totalApplied;
+  }
+
+  async loadAlltransactions(customerid: number) {
+    this.allTransactions = await this.supabase.getAllTransactionsByCompany(customerid, this.companyId);
   }
 
   // Método para seleccionar/deseleccionar todas las transacciones
@@ -326,5 +339,140 @@ export class ListaClientesComponent {
   
   getTotalAppliedAmount() {
     return this.selectedDocuments.reduce((total, doc) => total + doc.amount, 0);
+  }
+
+  // Método para abrir el modal de transacciones
+  async openTransactionsModal(client: any) {
+    this.selectedClient = client;
+    await this.loadAlltransactions(this.selectedClient.customerid);
+    this.showTransactionsModal = true;
+    
+    // Establecer fechas por defecto (último mes)
+    const today = new Date();
+    const lastMonth = new Date();
+    lastMonth.setMonth(lastMonth.getMonth() - 1);
+    
+    this.transactionDateTo = this.formatDateForInput(today);
+    this.transactionDateFrom = this.formatDateForInput(lastMonth);
+    
+    // Cargar las transacciones del cliente
+    this.loadClientTransactions(client.cedula);
+  }
+
+  // Método para cerrar el modal de transacciones
+  closeTransactionsModal() {
+    this.showTransactionsModal = false;
+    this.clientTransactions = [];
+    this.filteredTransactions = [];
+    this.currentTransactionPage = 1;
+  }
+
+
+  // Método para filtrar las transacciones
+  filterTransactions() {
+    let filtered = [...this.clientTransactions];
+    
+    // Filtrar por tipo de documento
+    if (this.transactionFilterType !== 'all') {
+      filtered = filtered.filter(t => t.documenttype === this.transactionFilterType);
+    }
+    
+    // Filtrar por fecha desde
+    if (this.transactionDateFrom) {
+      const fromDate = new Date(this.transactionDateFrom);
+      filtered = filtered.filter(t => new Date(t.creationdate) >= fromDate);
+    }
+    
+    // Filtrar por fecha hasta
+    if (this.transactionDateTo) {
+      const toDate = new Date(this.transactionDateTo);
+      toDate.setHours(23, 59, 59); // Fin del día
+      filtered = filtered.filter(t => new Date(t.creationdate) <= toDate);
+    }
+    
+    this.filteredTransactions = filtered;
+    this.currentTransactionPage = 1;
+  }
+
+  // Método para verificar si se puede imprimir una copia de factura
+  canPrintInvoiceCopy(transaction: any): boolean {
+    return ['factura-contado', 'factura-credito', 'apartado'].includes(transaction.documenttype);
+  }
+
+  // Método para imprimir una copia de factura
+  printInvoiceCopy(transaction: any) {
+    // Aquí implementarías la lógica para imprimir la copia de la factura
+    console.log('Imprimiendo copia de factura:', transaction.documentid);
+    // Podrías redirigir a la página de factura con un parámetro para indicar que es una copia
+    // o abrir un modal similar al de factura pero en modo copia
+  }
+
+  // Método para ver los detalles de una transacción
+  viewTransactionDetails(transaction: any) {
+    // Aquí implementarías la lógica para ver los detalles de la transacción
+    console.log('Ver detalles de transacción:', transaction.documentid);
+    // Podrías abrir un modal con los detalles de la transacción
+  }
+
+  // Métodos para la paginación
+  prevTransactionPage() {
+    if (this.currentTransactionPage > 1) {
+      this.currentTransactionPage--;
+    }
+  }
+
+  nextTransactionPage() {
+    if (this.currentTransactionPage * this.transactionsPerPage < this.filteredTransactions.length) {
+      this.currentTransactionPage++;
+    }
+  }
+
+  // Método para formatear una fecha para input type="date"
+  formatDateForInput(date: Date): string {
+    const year = date.getFullYear();
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const day = date.getDate().toString().padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  // Método para obtener la etiqueta del tipo de documento
+  getDocumentTypeLabel(type: string): string {
+    const labels: {[key: string]: string} = {
+      'factura-contado': 'Factura Contado',
+      'factura-credito': 'Factura Crédito',
+      'apartado': 'Apartado',
+      'pago': 'Pago'
+    };
+    return labels[type] || type;
+  }
+
+  // Método para obtener transacciones de ejemplo (para desarrollo)
+  getMockTransactions(clientId: string): any[] {
+    // Generar algunas transacciones de ejemplo
+    const types = ['factura-contado', 'factura-credito', 'apartado', 'pago'];
+    const transactions = [];
+    
+    // Generar 20 transacciones aleatorias
+    for (let i = 1; i <= 20; i++) {
+      const type = types[Math.floor(Math.random() * types.length)];
+      const originalAmount = Math.floor(Math.random() * 500000) + 10000;
+      const pendingAmount = type === 'pago' ? 0 : Math.floor(Math.random() * originalAmount);
+      
+      // Fecha aleatoria en los últimos 3 meses
+      const date = new Date();
+      date.setDate(date.getDate() - Math.floor(Math.random() * 90));
+      
+      transactions.push({
+        documentid: `DOC-${i.toString().padStart(4, '0')}`,
+        documenttype: type,
+        creationdate: date.toISOString(),
+        originalamount: originalAmount,
+        pendingamount: pendingAmount,
+        clientid: clientId
+      });
+    }
+    
+    // Ordenar por fecha, más reciente primero
+    return transactions.sort((a, b) => new Date(b.creationdate).getTime() - new Date(a.creationdate).getTime());
   }
 }

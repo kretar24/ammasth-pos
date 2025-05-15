@@ -1752,4 +1752,17 @@ export class SupabaseService {
     }
     return data;
   }
+
+  async getAllTransactionsByCompany(customerid: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_all_transactions_by_customer_company', 
+      {
+        customerid: customerid,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener informacion de empresa:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }
