@@ -10,14 +10,16 @@
               type="text" 
               placeholder="Buscar por cliente o código..." 
               [(ngModel)]="searchTerm"
+              (ngModelChange)="applyFilters()"
               class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
           </div>
           <div>
             <select 
               [(ngModel)]="filterStatus"
+              (ngModelChange)="applyFilters()"
               class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
               <option value="all">Todos los estados</option>
-              <option value="vigente">Vigente</option>
+              <option value="vigente">Al día</option>
               <option value="vencido">Vencido</option>
               <option value="proximo">Próximo a vencer</option>
             </select>
@@ -44,7 +46,7 @@
               </tr>
             </thead>
             <tbody class="bg-gray-900 divide-y divide-gray-700">
-              <tr *ngFor="let credito of creditosList">
+              <tr *ngFor="let credito of filteredCreditos">
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-400">{{ credito.cedula }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.customername }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.invoiceconsecutive }}</td>

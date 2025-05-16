@@ -14,12 +14,26 @@
           <!-- Código de Artículo -->
           <div>
             <label for="codigo" class="block text-sm font-medium text-blue-400 mb-1">Código de Artículo</label>
-            <input 
-              type="text" 
-              id="codigo" 
-              formControlName="codigo"
-              class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Ej: ART-001">
+            <div class="flex space-x-2">
+              <div class="relative flex-grow">
+                <input 
+                  type="text" 
+                  id="codigo" 
+                  formControlName="codigo"
+                  class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Ej: ART-001">
+              </div>
+              <button 
+                type="button"
+                (click)="generarCodigoAleatorio()"
+                class="px-3 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7c-2 0-3 1-3 3z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 11h6" />
+                </svg>
+                Generar Código
+              </button>
+            </div>
             <div *ngIf="articuloForm.get('codigo')?.invalid && articuloForm.get('codigo')?.touched" class="text-red-500 text-xs mt-1">
               Código de artículo es requerido
             </div>
@@ -166,7 +180,7 @@
           <!-- Etiqueta Preview -->
           <div id="etiquetaParaImprimir" class="border border-gray-300 p-4 bg-white">
             <div class="text-center mb-2">
-              <h2 class="text-lg font-bold">{{ nuevoArticulo?.itemname }}</h2>
+              <h2 class="text-lg font-bold">{{ this.itemName }}</h2>
             </div>
             
             <!-- Barcode -->
@@ -175,7 +189,7 @@
             </div>
             
             <div class="text-center mt-2">
-              <p class="text-sm text-gray-600">Código: {{ nuevoArticulo?.itemid }}</p>
+              <p class="text-sm text-gray-600">Código: {{ this.itemId }}</p>
             </div>
           </div>
           

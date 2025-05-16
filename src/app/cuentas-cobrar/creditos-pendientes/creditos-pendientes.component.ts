@@ -5,16 +5,6 @@ import { Router, RouterModule } from '@angular/router';
 import { StorageService } from '../../storage.service';
 import { SupabaseService } from '../../supabase.service';
 
-interface Credito {
-  id: number;
-  codigoCliente: string;
-  nombreCliente: string;
-  cantidadProductos: number;
-  saldoOriginal: number;
-  saldoPendiente: number;
-  fechaVencimiento: Date;
-  estado: 'vigente' | 'vencido' | 'proximo';
-}
 
 @Component({
   selector: 'app-creditos-pendientes',
@@ -23,8 +13,7 @@ interface Credito {
   styleUrl: './creditos-pendientes.component.scss'
 })
 export class CreditosPendientesComponent implements OnInit {
-  creditos: Credito[] = [];
-  filteredCreditos: Credito[] = [];
+  filteredCreditos: any[] = [];
   searchTerm: string = '';
   filterStatus: string = 'all';
   companyId: number = 0
@@ -48,24 +37,25 @@ export class CreditosPendientesComponent implements OnInit {
 
   async loadCreditos() {
     this.creditosList = await this.supabase.getTransactionsByTypeByCompany('Factura', this.companyId);
+    this.filteredCreditos = this.creditosList;
   }
   
   applyFilters(): void {
-    this.filteredCreditos = this.creditos.filter(credito => {
+    this.filteredCreditos = this.creditosList.filter(credito => {
       // Filtro por término de búsqueda
       const matchesSearch = !this.searchTerm || 
-        credito.nombreCliente.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        credito.codigoCliente.toLowerCase().includes(this.searchTerm.toLowerCase());
+        credito.cedula.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        credito.customername.toLowerCase().includes(this.searchTerm.toLowerCase());
       
-      // Filtro por estado
-      const matchesStatus = this.filterStatus === 'all' || credito.estado === this.filterStatus;
+        const estadoApartado = this.filterStatus === 'all' ? 'all' : this.filterStatus === 'vigente' ? 'Al día' : this.filterStatus === 'vencido'? 'Vencido' : 'Próximo a vencer';
+        const matchesStatus = estadoApartado === 'all' || credito.estado_vencimiento === estadoApartado;
       
       return matchesSearch && matchesStatus;
     });
   }
   
   
-  verDetalle(credito: Credito): void {
+  verDetalle(credito: any): void {
     // Navegar a la página de detalle
     console.log('Ver detalle de:', credito);
     // this.router.navigate(['/cuentas-cobrar/creditos/detalle', credito.id]);

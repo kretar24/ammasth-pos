@@ -58,24 +58,22 @@ export class ListaArticulosComponent implements OnInit, AfterViewInit {
 
   async loadArticulos() {
     this.articulos = await this.supabase.getItemsPOSByCompany(this.companyId);
+    this.filteredArticulos = this.articulos;
   }
   
   applyFilters() {
+    
     this.filteredArticulos = this.articulos.filter(articulo => {
       // Filtro por término de búsqueda
       const matchesSearch = !this.searchTerm || 
-        articulo.nombre.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        articulo.codigo.toLowerCase().includes(this.searchTerm.toLowerCase());
+        articulo.itemname.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        articulo.itemid.toLowerCase().includes(this.searchTerm.toLowerCase());
       
       // Filtro por tipo
-      const matchesType = this.filterType === 'all' || articulo.tipo === this.filterType;
+      const matchesType = this.filterType === 'all' || articulo.itemcategoryid === Number(this.filterType);
       
-      // Filtro por estado de venta
-      const matchesVenta = this.filterVenta === 'all' || 
-        (this.filterVenta === 'true' && articulo.esDeVenta) ||
-        (this.filterVenta === 'false' && !articulo.esDeVenta);
       
-      return matchesSearch && matchesType && matchesVenta;
+      return matchesSearch && matchesType;
     });
   }
   

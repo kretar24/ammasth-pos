@@ -6,16 +6,6 @@ import { SupabaseClient } from '@supabase/supabase-js';
 import { StorageService } from '../../storage.service';
 import { SupabaseService } from '../../supabase.service';
 
-interface Apartado {
-  id: number;
-  codigoCliente: string;
-  nombreCliente: string;
-  cantidadProductos: number;
-  saldoOriginal: number;
-  saldoPendiente: number;
-  fechaVencimiento: Date;
-  estado: 'vigente' | 'vencido' | 'proximo';
-}
 
 @Component({
   selector: 'app-apartados-pendientes',
@@ -24,8 +14,7 @@ interface Apartado {
   styleUrl: './apartados-pendientes.component.scss'
 })
 export class ApartadosPendientesComponent implements OnInit {
-  apartados: Apartado[] = [];
-  filteredApartados: Apartado[] = [];
+  filteredApartados: any[] = [];
   searchTerm: string = '';
   filterStatus: string = 'all';
   companyId: number = 0
@@ -49,23 +38,25 @@ export class ApartadosPendientesComponent implements OnInit {
 
   async loadApartados() {
     this.apartadosList = await this.supabase.getTransactionsByTypeByCompany('Apartado', this.companyId);
+    this.filteredApartados = this.apartadosList;
   }
   
   applyFilters(): void {
-    this.filteredApartados = this.apartados.filter(apartado => {
+    this.filteredApartados = this.apartadosList.filter(apartado => {
       // Filtro por término de búsqueda
       const matchesSearch = !this.searchTerm || 
-        apartado.nombreCliente.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        apartado.codigoCliente.toLowerCase().includes(this.searchTerm.toLowerCase());
+        apartado.cedula.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        apartado.customername.toLowerCase().includes(this.searchTerm.toLowerCase());
       
       // Filtro por estado
-      const matchesStatus = this.filterStatus === 'all' || apartado.estado === this.filterStatus;
+      const estadoApartado = this.filterStatus === 'all' ? 'all' : this.filterStatus === 'vigente' ? 'Al día' : this.filterStatus === 'vencido'? 'Vencido' : 'Próximo a vencer';
+      const matchesStatus = estadoApartado === 'all' || apartado.estado_vencimiento === estadoApartado;
       
       return matchesSearch && matchesStatus;
     });
   }
   
-  verDetalle(apartado: Apartado): void {
+  verDetalle(apartado: any): void {
     // Navegar a la página de detalle
     console.log('Ver detalle de:', apartado);
     // this.router.navigate(['/cuentas-cobrar/apartados/detalle', apartado.id]);

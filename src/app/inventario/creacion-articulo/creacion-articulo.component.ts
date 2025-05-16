@@ -15,6 +15,8 @@ import JsBarcode from 'jsbarcode';
 })
 export class CreacionArticuloComponent  implements OnInit, AfterViewInit {
     articuloForm: FormGroup;
+    itemId: string = '';
+    itemName: string = '';
     imagenPreview: string | ArrayBuffer | null = null;
     itemCategories: any[] = [];
     companyId: number = 0;
@@ -68,21 +70,12 @@ export class CreacionArticuloComponent  implements OnInit, AfterViewInit {
       }
     }
   
-    async onSubmit() {
-      if (this.articuloForm.valid) {
-        let imagePath = '';
-        if (this.selectedFile) {
-          const filePath = `articulos/${this.articuloForm.get('codigo')?.value}-${this.selectedFile.name}`;
-          imagePath = await this.supabase.uploadImage(
-            filePath,
-            this.selectedFile
-          );
-          const publicUrl = await this.supabase.getPublicUrl(imagePath);
-          this.image = publicUrl;
-        } else {
-          this.image = '';
-        }
-  
+  async onSubmit() {
+    if (this.articuloForm.valid) {
+      
+      this.itemId = this.articuloForm.get('codigo')?.value;
+      this.itemName = this.articuloForm.get('nombre')?.value;
+
       const response = await this.supabase.createItemByCompany({
         id: this.articuloForm.get('codigo')?.value,
         nombre: this.articuloForm.get('nombre')?.value,
@@ -96,27 +89,31 @@ export class CreacionArticuloComponent  implements OnInit, AfterViewInit {
         itemcategoryid: this.articuloForm.get('tipo')?.value
       });
 
-      alert('Se ha creado el artículo correctamente.');
+    alert('Se ha creado el artículo correctamente.');
 
-      const inventory = await this.supabase.createItemMovement(this.articuloForm.get('codigo')?.value, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, this.articuloForm.get('cantidadDisponible')?.value, this.companyId, 'Ingreso inicial');
-      const price = await this.supabase.saveItemPriceByCompany(this.articuloForm.get('codigo')?.value, this.articuloForm.get('precioUnitario')?.value, 3, 0, this.companyId);
-      this.showEtiquetaModal = true
-      this.generateBarcode(this.articuloForm.get('codigo')?.value);
-      } else {
-        // Marcar todos los campos como tocados para mostrar errores
-        Object.keys(this.articuloForm.controls).forEach(key => {
-          const control = this.articuloForm.get(key);
-          control?.markAsTouched();
-        });
-      }
+    const inventory = await this.supabase.createItemMovement(this.articuloForm.get('codigo')?.value, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, this.articuloForm.get('cantidadDisponible')?.value, this.companyId, 'Ingreso inicial');
+    const price = await this.supabase.saveItemPriceByCompany(this.articuloForm.get('codigo')?.value, this.articuloForm.get('precioUnitario')?.value, 3, 0, this.companyId);
+    this.showEtiquetaModal = true
+    // this.generateBarcode(this.itemId);
+    } else {
+      // Marcar todos los campos como tocados para mostrar errores
+      Object.keys(this.articuloForm.controls).forEach(key => {
+        const control = this.articuloForm.get(key);
+        control?.markAsTouched();
+      });
     }
+  }
 
-    closeEtiquetaModal(): void {
-      this.showEtiquetaModal = false;
-    }
+  closeEtiquetaModal(): void {
+    this.showEtiquetaModal = false;
+    this.itemId = '';
+    this.itemName = '';
+    this.imagenPreview = null;
+    this.articuloForm.reset();
+  }
   
     generateBarcode(codigo: string) {
-      if (this.nuevoArticulo && this.barcodeElement) {
+      if (this.itemId && this.barcodeElement) {
         JsBarcode(this.barcodeElement.nativeElement, 
           codigo, {
           width: 2,
@@ -180,7 +177,7 @@ export class CreacionArticuloComponent  implements OnInit, AfterViewInit {
       iframeDocument.write(`
         <html>
           <head>
-            <title>Etiqueta - ${this.nuevoArticulo?.nombre}</title>
+            <title>Etiqueta - ${this.itemName}</title>
             ${printStyles}
           </head>
           <body>
@@ -198,4 +195,15 @@ export class CreacionArticuloComponent  implements OnInit, AfterViewInit {
         iframe.contentWindow.print();
       }, 250);
     }
+
+  generarCodigoAleatorio() {
+    // Generar un número aleatorio de 8 dígitos (entre 0 y 99999999)
+    const codigoNumerico = Math.floor(Math.random() * 100000000);
+    
+    // Convertir a string y asegurar que tenga 8 dígitos (rellenando con ceros a la izquierda si es necesario)
+    const codigo = codigoNumerico.toString().padStart(8, '0');
+    
+    // Asignar el código generado al campo del formulario
+    this.articuloForm.get('codigo')?.setValue(codigo);
+  }
 }

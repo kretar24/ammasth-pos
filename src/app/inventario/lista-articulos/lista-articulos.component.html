@@ -10,20 +10,19 @@
             type="text" 
             placeholder="Buscar artículo..." 
             [(ngModel)]="searchTerm"
+            (ngModelChange)="applyFilters()"
             class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
         </div>
         <div>
           <select 
             [(ngModel)]="filterType"
+            (ngModelChange)="applyFilters()"
             class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
-            <option value="all">Todos los tipos</option>
-            <option value="producto">Producto</option>
-            <option value="servicio">Servicio</option>
-            <option value="kit">Kit</option>
-            <option value="otro">Otro</option>
+            <option value="all">Ver todo</option>
+            <option *ngFor="let category of categories" [value]="category.itemcategoryid">{{ category.itemcategoryname }}</option>
           </select>
         </div>
-        <div>
+        <!-- <div>
           <select 
             [(ngModel)]="filterVenta"
             class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
@@ -31,7 +30,7 @@
             <option value="true">De venta</option>
             <option value="false">No de venta</option>
           </select>
-        </div>
+        </div> -->
       </div>
     </div>
     
