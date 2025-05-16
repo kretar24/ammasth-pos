@@ -116,7 +116,7 @@
               <button (click)="openEditModal(cliente)" class="flex-1 px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm">
                 Editar
               </button>
-              <button class="flex-1 px-3 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors text-sm">
+              <button (click)="openTransactionsModal(cliente)" class="flex-1 px-3 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors text-sm">
                 Transacciones
               </button>
             </div>
@@ -632,10 +632,10 @@
                   [(ngModel)]="transactionFilterType"
                   class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500">
                   <option value="all">Todos</option>
-                  <option value="factura-contado">Factura de Contado</option>
-                  <option value="factura-credito">Factura de Crédito</option>
+                  <option value="factura-contado">Factura Contado</option>
+                  <option value="factura-credito">Factura Crédito</option>
                   <option value="apartado">Apartado</option>
-                  <option value="pago">Pago</option>
+                  <option value="pago">Recibo</option>
                 </select>
               </div>
               <div>
@@ -683,7 +683,7 @@
                       'bg-green-900 text-green-200': transaction.doctype === 'Factura Contado',
                       'bg-yellow-900 text-yellow-200': transaction.doctype === 'Factura Crédito',
                       'bg-purple-900 text-purple-200': transaction.doctype === 'Apartado',
-                      'bg-blue-900 text-blue-200': transaction.doctype === 'Recibo',
+                      'bg-gray-700 text-blue-200': transaction.doctype === 'Recibo',
                       'bg-blue-900 text-blue-700': transaction.doctype === 'NC'
                     }" class="px-2 py-1 rounded-full text-xs">
                       {{ getDocumentTypeLabel(transaction.doctype) }}

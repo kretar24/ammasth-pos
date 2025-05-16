@@ -54,11 +54,11 @@
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.duedate  | date:'dd/MM/yyyy' }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                   <span [ngClass]="{
-                    'bg-green-900 text-green-200': credito.estado === 'vigente',
-                    'bg-red-900 text-red-200': credito.estado === 'vencido',
-                    'bg-yellow-900 text-yellow-200': credito.estado === 'proximo'
+                    'bg-green-900 text-green-200': credito.estado_vencimiento === 'Al día',
+                    'bg-red-900 text-red-200': credito.estado_vencimiento === 'Vencido',
+                    'bg-yellow-900 text-yellow-200': credito.estado_vencimiento === 'Próximo a vencer'
                   }" class="px-2 py-1 rounded-full text-xs">
-                    {{ credito.estado | titlecase }}
+                    {{ credito.estado_vencimiento | titlecase }}
                   </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
