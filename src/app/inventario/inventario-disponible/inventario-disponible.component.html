@@ -10,16 +10,17 @@
               type="text" 
               placeholder="Buscar artículo..." 
               [(ngModel)]="searchTerm"
+              (ngModelChange)="applyFilters()"
               class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
           </div>
           <div>
             <select 
               [(ngModel)]="filterUbicacion"
+              (ngModelChange)="applyFilters()"
               class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
               <option value="all">Todas las ubicaciones</option>
-              <option value="bodega">Bodega Principal</option>
-              <option value="tienda">Tienda</option>
-              <option value="exhibicion">Exhibición</option>
+              <option value="GENERAL">GENERAL</option>
+              <option value="APARTADO">APARTADO</option>
             </select>
           </div>
           <div>

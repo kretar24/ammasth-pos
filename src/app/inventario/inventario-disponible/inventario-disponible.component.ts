@@ -38,12 +38,20 @@ export class InventarioDisponibleComponent implements OnInit {
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
     await this.loadInventario();
-    this.applyFilters();
   }
 
   
-  applyFilters(): void {
-    this.filteredInventario = this.inventario;
+  applyFilters() {
+    this.filteredInventario = this.inventario.filter(item => {
+      const matchesSearch = !this.searchTerm ||
+        item.itemname.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        item.itemid.toLowerCase().includes(this.searchTerm.toLowerCase());
+
+        const matchesUbicacion = this.filterUbicacion === 'all' ||
+          item.shelfname.toLowerCase().includes(this.filterUbicacion.toLowerCase());
+
+         return matchesSearch && matchesUbicacion;
+    });
     // filter(item => {
     //   // Filtro por término de búsqueda
     //   const matchesSearch = !this.searchTerm || 
@@ -64,6 +72,7 @@ export class InventarioDisponibleComponent implements OnInit {
 
   async loadInventario() {
     this.inventario = await this.supabase.getInventoryByCompany(this.companyId);
+    this.filteredInventario = this.inventario;
   }
 
   // Update your verTransacciones method

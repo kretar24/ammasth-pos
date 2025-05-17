@@ -10,16 +10,16 @@
               type="text" 
               placeholder="Buscar cliente..." 
               [(ngModel)]="searchTerm"
+              (ngModelChange)="applyFilters()"
               class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
           </div>
           <div>
             <select 
               [(ngModel)]="filterType"
+              (ngModelChange)="applyFilters()"
               class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
               <option value="all">Todos los tipos</option>
-              <option value="regular">Regular</option>
-              <option value="frecuente">Frecuente</option>
-              <option value="vip">VIP</option>
+              <option *ngFor="let tipoCliente of tiposClientes" [value]="tipoCliente.custtypeid">{{ tipoCliente.custtypename }}</option>
             </select>
           </div>
         </div>

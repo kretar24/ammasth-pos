@@ -106,7 +106,7 @@ export class NuevaFacturaComponent {
   // Client Methods
   async loadClients() {
     this.clients = await this.supabase.loadCustomerWithCredit(this.companyId);
-    this.filteredClients = [...this.clients];
+    this.filteredClients = this.clients;
   }
 
   async loadArticulos() {
@@ -124,16 +124,14 @@ export class NuevaFacturaComponent {
   }
 
   searchClients(): void {
-    if (!this.clientSearchTerm) {
+    if (this.clientSearchTerm) {
+      this.filteredClients = this.clients.filter(client =>
+        client.customername.toLowerCase().includes(this.clientSearchTerm.toLowerCase()) ||
+        client.cedula.includes(this.clientSearchTerm)
+      );
+    } else {
       this.filteredClients = [...this.clients];
-      return;
     }
-
-    const term = this.clientSearchTerm.toLowerCase();
-    this.filteredClients = this.clients.filter(client => 
-      client.name.toLowerCase().includes(term) || 
-      client.document.includes(term)
-    );
   }
 
   selectClient(client: any): void {
@@ -443,7 +441,7 @@ async createMovement (itemid: string, quantity: number, docType: string) {
   if (docType === 'Apartado') {
     const result2 = await this.supabase.createItemMovementWithOrigin(itemid, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, environment.ALMACEN, environment.UBICACION, environment.APARTADO, quantity, this.companyId);
   } else {
-    const result = await this.supabase.createItemMovementWithoutDestiny(itemid, environment.ALMACEN, environment.UBICACION, environment.APARTADO, quantity, this.companyId);
+    const result = await this.supabase.createItemMovementWithoutDestiny(itemid, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, quantity, this.companyId);
   }
 }
 

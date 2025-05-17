@@ -32,6 +32,7 @@ export class ListaClientesComponent {
   transferPaymentAmount: number = 0;
   selectedDocuments: any[] = [];
   currentDate = new Date();
+  tiposClientes: any[] = []
 
   showPaymentReportModal = false;
   paymentNumber: string = '';
@@ -56,32 +57,33 @@ selectedTransactionItems: any[] = [];
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
     await this.loadClientes();
-    this.applyFilters();
+    await this.loadTiposClientes();
   }
 
-  applyFilters(): void {
+  async loadTiposClientes() {
+    this.tiposClientes = await this.supabase.loadCustomerType(this.companyId)
+  }
+
+  applyFilters() {
     let results = this.clientes;
     
-    // // Apply search filter
-    // if (this.searchTerm) {
-    //   const term = this.searchTerm.toLowerCase();
-    //   results = results.filter(cliente => 
-    //     cliente.codigo.toLowerCase().includes(term) ||
-    //     cliente.nombre.toLowerCase().includes(term) ||
-    //     cliente.email.toLowerCase().includes(term) ||
-    //     cliente.telefono.includes(term)
-    //   );
-    // }
+    if (this.searchTerm) {
+      const term = this.searchTerm.toLowerCase();
+      results = results.filter(cliente =>
+        cliente.cedula.toLowerCase().includes(term) ||
+        cliente.customername.toLowerCase().includes(term)
+      );
+    }
     
-    // // Apply type filter
-    // if (this.filterType !== 'all') {
-    //   results = results.filter(cliente => cliente.tipoCliente === this.filterType);
-    // }
+    if (this.filterType !== 'all') {
+      results = results.filter(cliente => cliente.customertypeid === Number(this.filterType));
+    }
     
     this.filteredClientes = results;
   }
   async loadClientes() {
     this.clientes = await this.supabase.loadCustomerWithCredit(this.companyId);
+    this.filteredClientes = this.clientes;
   }
 
   openEditModal(cliente: any): void {
