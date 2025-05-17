@@ -335,7 +335,6 @@ export class NuevaFacturaComponent {
   }
 
   calculateChange() {
-    debugger;
     if (this.isApartado) {
       this.cashChange = 0;
     } else {
@@ -399,13 +398,12 @@ async completePayment() {
     this.invoiceNumber = formattedId;
 
     const invoiceType = this.isApartado ? 'Apartado' : 'Factura';
-    const docType = this.isApartado? 'Apartado': this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado)? 'Factura Contado' : this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado? 'Factura Crédito' : 'Sin Tipo Documento';
+    const docType = this.usarSaldoAFavor? 'Factura Contado' : this.isApartado? 'Apartado': this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado)? 'Factura Contado' : this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado? 'Factura Crédito' : 'Sin Tipo Documento';
 
     pendingAmountForThis = this.total;
 
     const daysToAdd = this.isApartado? 45: this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado? this.selectedClient.creditlimitdays: 0;
     const dueDate = this.calculateDueDate(daysToAdd);
-    debugger;
     const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, this.total, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId, docType, dueDate);
 
     if (result !== null) {
@@ -417,6 +415,9 @@ async completePayment() {
       }
     }
     const result2 = await this.supabase.updateSequenceByCompany("Factura", this.companyId);
+    if (this.saldoAFavor > 0 && this.usarSaldoAFavor) {
+      await this.createPayment(result);
+    }
     if (this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado) || this.isApartado) {
       await this.createPayment(result);
     }
@@ -464,10 +465,14 @@ async createPayment(invoiceid: number) {
   const formattedId = 'RE-' + String(paymentSequence).padStart(9, '0');
 
   const result = await this.supabase.createPaymentByCompany(montoRecibo, formattedId, this.selectedClient.customerid, this.companyId)
-  const resultLine = await this.supabase.createTransactionByCompany(String(invoiceid), montoRecibo, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
-  const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
-  const paymentType = this.paymentMethod === 'efectivo' ? 'Efectivo' : this.paymentMethod === 'sinpe' ? 'Sinpe' : this.paymentMethod === 'transferencia' ? 'Transferencia' : 'Tarjeta';
-  const resultPayment = await this.supabase.createPaymentSplitByCompany(result, paymentType, montoRecibo, this.companyId);
+
+  if (montoRecibo > 0) {
+    const resultLine = await this.supabase.createTransactionByCompany(String(invoiceid), montoRecibo, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
+    const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
+    const paymentType = this.paymentMethod === 'efectivo' ? 'Efectivo' : this.paymentMethod === 'sinpe' ? 'Sinpe' : this.paymentMethod === 'transferencia' ? 'Transferencia' : 'Tarjeta';
+    const resultPayment = await this.supabase.createPaymentSplitByCompany(result, paymentType, montoRecibo, this.companyId);
+  }
+  
   if (this.usarSaldoAFavor) {
     const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Vale de pago', this.totalConSaldo, this.companyId);
     for (const trans of this.transSaldoAFavorList) {

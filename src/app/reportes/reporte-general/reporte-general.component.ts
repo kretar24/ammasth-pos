@@ -116,7 +116,7 @@ export class ReporteGeneralComponent implements OnInit {
           this.montoSinpe = payment.amount;
         } else if (payment.doctype === 'Transferencia') {
           this.montoTransferencia = payment.amount;
-        } else if (payment.doctype === 'NC') {
+        } else if (payment.doctype === 'Vale de pago') {
           this.montoNC = payment.amount;
         }
       }
