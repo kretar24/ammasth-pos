@@ -24,6 +24,7 @@ export class ReporteGeneralComponent implements OnInit {
   montoContado: number = 0;
   montoCredito: number = 0;
   montoApartado: number = 0;
+  montoNC: number = 0;
 
   montoEfectivo: number = 0;
   montoTarjeta: number = 0;
@@ -115,6 +116,8 @@ export class ReporteGeneralComponent implements OnInit {
           this.montoSinpe = payment.amount;
         } else if (payment.doctype === 'Transferencia') {
           this.montoTransferencia = payment.amount;
+        } else if (payment.doctype === 'NC') {
+          this.montoNC = payment.amount;
         }
       }
 

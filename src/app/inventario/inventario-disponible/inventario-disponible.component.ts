@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { Router, RouterModule } from '@angular/router';
 import { SupabaseService } from '../../supabase.service';
 import { StorageService } from '../../storage.service';
+import { environment } from '../../../environments/environment';
 
 
 @Component({
@@ -25,6 +26,18 @@ export class InventarioDisponibleComponent implements OnInit {
   movements: any[] = [];
   showCreateMovementModal: boolean = false;
 
+  itemList: any[] = [];
+
+  showIngresoInventarioModal = false;
+  busquedaArticulo: string = '';
+  articulosEncontrados: any[] = [];
+  articuloSeleccionado: any = null;
+  ubicacionIngreso: string = '';
+  cantidadIngreso: number = 1;
+  detalleIngreso: string = '';
+  isProcessingIngreso = false;
+  mostrarErrores = false;
+
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router, private fb: FormBuilder) { 
     this.movimientoForm = this.fb.group({
       tipoMovimiento: ['', Validators.required],
@@ -38,9 +51,12 @@ export class InventarioDisponibleComponent implements OnInit {
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
     await this.loadInventario();
+    await this.loadItems();
   }
-
   
+  async loadItems () {
+    this.itemList = await this.supabase.getItemsByCompany(this.companyId);
+  }
   applyFilters() {
     this.filteredInventario = this.inventario.filter(item => {
       const matchesSearch = !this.searchTerm ||
@@ -52,21 +68,6 @@ export class InventarioDisponibleComponent implements OnInit {
 
          return matchesSearch && matchesUbicacion;
     });
-    // filter(item => {
-    //   // Filtro por término de búsqueda
-    //   const matchesSearch = !this.searchTerm || 
-    //     item.nombre.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-    //     item.codigo.toLowerCase().includes(this.searchTerm.toLowerCase());
-      
-    //   // Filtro por ubicación
-    //   const matchesUbicacion = this.filterUbicacion === 'all' || 
-    //     item.ubicacion.toLowerCase().includes(this.filterUbicacion.toLowerCase());
-      
-    //   // Filtro por estado de stock
-    //   const matchesStock = this.filterStock === 'all' || item.estado === this.filterStock;
-      
-    //   return matchesSearch && matchesUbicacion && matchesStock;
-    // });
   }
   
 
@@ -167,5 +168,102 @@ export class InventarioDisponibleComponent implements OnInit {
       }
     }
 
+  }
+
+  abrirModalIngresoInventario() {
+    this.showIngresoInventarioModal = true;
+    this.limpiarFormularioIngreso();
+  }
+
+  cerrarModalIngresoInventario() {
+    this.showIngresoInventarioModal = false;
+    this.limpiarFormularioIngreso();
+  }
+  
+  limpiarFormularioIngreso() {
+    this.busquedaArticulo = '';
+    this.articulosEncontrados = [];
+    this.articuloSeleccionado = null;
+    this.ubicacionIngreso = '';
+    this.cantidadIngreso = 1;
+    this.detalleIngreso = '';
+    this.mostrarErrores = false;
+  }
+
+  limpiarArticuloSeleccionado() {
+    this.articuloSeleccionado = null;
+    this.busquedaArticulo = '';
+    this.articulosEncontrados = [];
+  }
+
+  async buscarArticulos() {
+    if (!this.busquedaArticulo || this.busquedaArticulo.length < 2) {
+      this.articulosEncontrados = [];
+      return;
+    }
+    
+    try {
+      // Buscar artículos por código o nombre
+      const termino = this.busquedaArticulo.toLowerCase();
+      this.articulosEncontrados = this.itemList.filter(item => 
+        item.itemid.toLowerCase().includes(termino) || 
+        item.itemname.toLowerCase().includes(termino)
+      ).slice(0, 10); // Limitar a 10 resultados
+    } catch (error) {
+      console.error('Error al buscar artículos:', error);
+      this.articulosEncontrados = [];
+    }
+  }
+
+  seleccionarArticulo(articulo: any) {
+    this.articuloSeleccionado = articulo;
+    this.busquedaArticulo = '';
+    this.articulosEncontrados = [];
+  }
+
+  esFormularioValido(): boolean {
+    return !!(
+      this.articuloSeleccionado && 
+      this.ubicacionIngreso && 
+      this.cantidadIngreso && 
+      this.cantidadIngreso > 0
+    );
+  }
+
+  async guardarIngresoInventario() {
+    if (!this.esFormularioValido()) {
+      this.mostrarErrores = true;
+      return;
+    }
+    
+    this.isProcessingIngreso = true;
+    
+    try {
+      const ingresoData = {
+        itemId: this.articuloSeleccionado.itemid,
+        shelfname: this.ubicacionIngreso,
+        quantity: this.cantidadIngreso,
+        notes: this.detalleIngreso || 'Ingreso de inventario'
+      };
+      
+      // Llamar al servicio para guardar el ingreso
+      const result = await this.supabase.createItemMovement(
+        ingresoData.itemId, 
+        environment.ALMACEN, 
+        environment.UBICACION, 
+        this.ubicacionIngreso, 
+        ingresoData.quantity, 
+        this.companyId,
+        this.detalleIngreso
+      );
+      
+      alert('Inventario ingresado correctamente');
+      this.cerrarModalIngresoInventario();
+      await this.loadInventario(); // Recargar el inventario para mostrar los cambios
+    } catch (error) {
+      alert('Error al ingresar inventario');
+    } finally {
+      this.isProcessingIngreso = false;
+    }
   }
 }
