@@ -7,5 +7,6 @@ export const environment = {
     ALMACEN: 'GENERAL',
     UBICACION: 'GENERAL',
     ESTANTE: 'GENERAL', 
-    APARTADO: 'APARTADO'
+    APARTADO: 'APARTADO',
+    CLAVE_AUTORIZACION: 'AUTORIZA_56789'
 };

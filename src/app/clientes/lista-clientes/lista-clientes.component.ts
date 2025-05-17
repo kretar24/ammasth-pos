@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 import { SupabaseService } from '../../supabase.service';
 import { StorageService } from '../../storage.service';
 import JsBarcode from 'jsbarcode';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-lista-clientes',
@@ -51,6 +52,7 @@ selectedTransactionItems: any[] = [];
   transactionDateTo: string = '';
   currentTransactionPage = 1;
   transactionsPerPage = 10;
+  documentNum: string = '';
 
   constructor(private supabase: SupabaseService, private storage: StorageService) { }
 
@@ -195,7 +197,9 @@ selectedTransactionItems: any[] = [];
         documentid: t.invoiceconsecutive,
         totalamount : t.totalamount,
         pendingamount: t.pendingamount,
-        amount: t.applyAmount
+        amount: t.applyAmount,
+        lines: t.itemdetails,
+        doctype: t.doctype,
       }));
 
     this.selectedDocuments = paymentsToApply;
@@ -204,12 +208,17 @@ selectedTransactionItems: any[] = [];
     console.log('Pagos a aplicar:', paymentsToApply);
 
     const consecutive = await this.supabase.getSequenceByCompany('Recibo', this.companyId);
-    const formattedId = String(consecutive).padStart(10, '0');
+    const formattedId = 'RE-' + String(consecutive).padStart(9, '0');
 
     const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedClient.customerid, this.companyId)
     
     for (const payment of paymentsToApply) {
       const resultLine = await this.supabase.createTransactionByCompany(String(payment.transactionId), payment.amount, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
+      if (payment.doctype === 'Apartado' && payment.pendingamount - payment.amount === 0) {
+        for (const line of payment.lines) {
+          const result = await this.supabase.createItemMovementWithoutDestiny(line.itemid, environment.ALMACEN, environment.UBICACION, environment.APARTADO, line.quantity, this.companyId, 'Salida de Apartado');
+        }
+      }
     }
 
     if (this.cashPaymentAmount > 0) {
@@ -361,7 +370,7 @@ selectedTransactionItems: any[] = [];
     this.transactionDateFrom = this.formatDateForInput(lastMonth);
     
     // Cargar las transacciones del cliente
-    this.loadClientTransactions(client.cedula);
+    //this.loadClientTransactions(client.cedula);
   }
 
   // Método para cerrar el modal de transacciones
@@ -377,23 +386,23 @@ selectedTransactionItems: any[] = [];
   filterTransactions() {
     let filtered = [...this.clientTransactions];
     
-    // Filtrar por tipo de documento
+    
     if (this.transactionFilterType !== 'all') {
       filtered = filtered.filter(t => t.documenttype === this.transactionFilterType);
     }
     
-    // Filtrar por fecha desde
-    if (this.transactionDateFrom) {
-      const fromDate = new Date(this.transactionDateFrom);
-      filtered = filtered.filter(t => new Date(t.creationdate) >= fromDate);
-    }
+    // // Filtrar por fecha desde
+    // if (this.transactionDateFrom) {
+    //   const fromDate = new Date(this.transactionDateFrom);
+    //   filtered = filtered.filter(t => new Date(t.creationdate) >= fromDate);
+    // }
     
-    // Filtrar por fecha hasta
-    if (this.transactionDateTo) {
-      const toDate = new Date(this.transactionDateTo);
-      toDate.setHours(23, 59, 59); // Fin del día
-      filtered = filtered.filter(t => new Date(t.creationdate) <= toDate);
-    }
+    // // Filtrar por fecha hasta
+    // if (this.transactionDateTo) {
+    //   const toDate = new Date(this.transactionDateTo);
+    //   toDate.setHours(23, 59, 59); // Fin del día
+    //   filtered = filtered.filter(t => new Date(t.creationdate) <= toDate);
+    // }
     
     this.filteredTransactions = filtered;
     this.currentTransactionPage = 1;

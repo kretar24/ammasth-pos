@@ -98,7 +98,7 @@ export class ApartadosPendientesComponent implements OnInit {
     if (!this.isPaymentValid()) return;
     
     const consecutive = await this.supabase.getSequenceByCompany('Recibo', this.companyId);
-    const formattedId = String(consecutive).padStart(10, '0');
+    const formattedId = 'RE-' + String(consecutive).padStart(9, '0');
 
     const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedApartado.customerid, this.companyId)
 

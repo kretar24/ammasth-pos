@@ -33,6 +33,7 @@ export class NuevaFacturaComponent {
   clientSearchTerm: string = '';
   clients: any[] = [];
   filteredClients: any[] = [];
+  autorizado: boolean = true;
 
   // Products
   itemList: any[] = [];
@@ -78,12 +79,16 @@ export class NuevaFacturaComponent {
   telefono: string = '';
   leyenda: string = '';
   isLoading: boolean = false;
+  isProcessingPayment: boolean = false;
 
   saldoAFavor: number = 0;
   usarSaldoAFavor: boolean = false;
   saldoAplicado: number = 0;
   totalConSaldo: number = 0;
   transSaldoAFavorList: any[] = [];
+
+  mensajeAutorizacion: string = '';
+  claveAutorizacion: string = '';
 
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
@@ -136,6 +141,7 @@ export class NuevaFacturaComponent {
 
   selectClient(client: any): void {
     this.selectedClient = client;
+    this.autorizado = this.selectedClient.montovencido === 0;
     this.closeClientModal();
   }
 
@@ -342,6 +348,8 @@ export class NuevaFacturaComponent {
 
 // Update the isPaymentValid method
 isPaymentValid(): boolean {
+  if (!this.selectedClient) return false;
+  if (!this.autorizado) return false;
   if (!this.usarSaldoAFavor) {
     if (this.selectedClient && this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado) {
       return true;
@@ -381,12 +389,13 @@ async completePayment() {
 
   if (!this.isPaymentValid()) return;
 
-  try {  
+  try {
+    this.isProcessingPayment = true;
     let pendingAmountForThis = 0;
 
     this.invoiceNumber = "";
     const invoice = await this.supabase.getSequenceByCompany("Factura", this.companyId);
-    const formattedId = String(invoice).padStart(10, '0');
+    const formattedId = 'FAC-' + String(invoice).padStart(9, '0');
     this.invoiceNumber = formattedId;
 
     const invoiceType = this.isApartado ? 'Apartado' : 'Factura';
@@ -404,22 +413,19 @@ async completePayment() {
         const lineAmount = item.price * (item.quantity  * (1 - (item.discount/100)));
         const linea = await this.supabase.createInvoiceDetailByCompany(result, item.price, ((item.price * item.quantity) * 0.13), item.discount, lineAmount,  item.quantity, item.itemid, this.companyId);
         if (linea === 'Linea creada correctamente')
-          await this.createMovement(item.itemid, item.quantity, docType);
+          await this.createMovement(item.itemid, item.quantity, docType, formattedId);
       }
     }
     const result2 = await this.supabase.updateSequenceByCompany("Factura", this.companyId);
     if (this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado) || this.isApartado) {
       await this.createPayment(result);
     }
-
+    this.isProcessingPayment = false;
+    await this.showInvoiceReceipt();
     this.closePaymentModal();
   }
   catch (error) {
     console.error('Error al registrar la factura:', error);
-  }
-  finally {
-    this.isLoading = false;
-    await this.showInvoiceReceipt();
   }
   
 }
@@ -438,11 +444,11 @@ calculateDueDate(daysToAdd: number): string {
   return dueDate;
 }
 
-async createMovement (itemid: string, quantity: number, docType: string) {
+async createMovement (itemid: string, quantity: number, docType: string, invoice: string) {
   if (docType === 'Apartado') {
     const result2 = await this.supabase.createItemMovementWithOrigin(itemid, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, environment.ALMACEN, environment.UBICACION, environment.APARTADO, quantity, this.companyId);
   } else {
-    const result = await this.supabase.createItemMovementWithoutDestiny(itemid, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, quantity, this.companyId);
+    const result = await this.supabase.createItemMovementWithoutDestiny(itemid, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, quantity, this.companyId, invoice);
   }
 }
 
@@ -455,7 +461,7 @@ async createPayment(invoiceid: number) {
     montoRecibo = this.cashAmount > this.total? this.total : this.cashAmount;
 
   const paymentSequence = await this.supabase.getSequenceByCompany("Recibo", this.companyId);
-  const formattedId = String(paymentSequence).padStart(10, '0');
+  const formattedId = 'RE-' + String(paymentSequence).padStart(9, '0');
 
   const result = await this.supabase.createPaymentByCompany(montoRecibo, formattedId, this.selectedClient.customerid, this.companyId)
   const resultLine = await this.supabase.createTransactionByCompany(String(invoiceid), montoRecibo, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
@@ -768,4 +774,13 @@ getItemPriceWithoutTax(item: any): number {
     }
   }
   
+  verificarAutorizacion(): void {
+    if (this.claveAutorizacion === environment.CLAVE_AUTORIZACION) {
+      this.autorizado = true;
+      this.mensajeAutorizacion = 'Autorización correcta. Puede continuar con el pago.';
+    } else {
+      this.autorizado = false;
+      this.mensajeAutorizacion = 'Clave incorrecta. Intente nuevamente.';
+    }
+  }
 }
