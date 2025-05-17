@@ -363,10 +363,10 @@
                   <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-300">{{ client.customername }}</td>
                   <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-300">{{ client.customertype }}</td>
                   <td class="px-3 py-2 whitespace-nowrap text-sm" [ngClass]="{
-                    'text-green-400': client.creditlimit <= 0,
-                    'text-yellow-400': client.creditlimit > 0 && client.creditlimit < 1000,
-                    'text-red-400': client.creditlimit >= 1000
-                  }">₡{{ client.creditlimit | number }}</td>
+                    'text-green-400': client.creditlimit - client.montopendiente <= 0,
+                    'text-yellow-400': client.creditlimit - client.montopendiente > 0 && client.creditlimit - client.montopendiente < 1000,
+                    'text-red-400': client.creditlimit - client.montopendiente >= 1000
+                  }">₡{{ client.creditlimit - client.montopendiente | number }}</td>
                   <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-300">{{ client.creditlimitdays }}</td>
                   <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-300">
                     <button class="text-blue-400 hover:text-blue-300 px-2 py-1 rounded-lg">

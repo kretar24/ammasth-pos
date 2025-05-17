@@ -1,5 +1,5 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { SupabaseService } from '../../supabase.service';
@@ -148,20 +148,6 @@ export class NuevaFacturaComponent {
 
   closeProductModal() {
     this.showProductModal = false;
-  }
-
-  addDummyProduct() {
-    const dummyProduct = {
-      id: Math.floor(Math.random() * 1000),
-      code: 'PROD-' + Math.floor(Math.random() * 1000),
-      name: 'Producto de Ejemplo',
-      price: Math.floor(Math.random() * 100) + 10,
-      stock: Math.floor(Math.random() * 50) + 1,
-      quantity: 1,
-      discount: 0
-    };
-    this.items.push(dummyProduct);
-    this.calculateTotals();
   }
 
   getPayableAmount(): number {
@@ -356,7 +342,6 @@ export class NuevaFacturaComponent {
 
 // Update the isPaymentValid method
 isPaymentValid(): boolean {
-  debugger;
   if (!this.usarSaldoAFavor) {
     if (this.selectedClient && this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado) {
       return true;
@@ -393,11 +378,10 @@ isPaymentValid(): boolean {
 }
 
 async completePayment() {
-  this.isLoading = true;
+
   if (!this.isPaymentValid()) return;
 
-  try {
-    
+  try {  
     let pendingAmountForThis = 0;
 
     this.invoiceNumber = "";
@@ -410,7 +394,10 @@ async completePayment() {
 
     pendingAmountForThis = this.total;
 
-    const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, this.total, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId, docType);
+    const daysToAdd = this.isApartado? 45: this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado? this.selectedClient.creditlimitdays: 0;
+    const dueDate = this.calculateDueDate(daysToAdd);
+    debugger;
+    const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, this.total, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId, docType, dueDate);
 
     if (result !== null) {
       for (const item of this.items) {
@@ -435,6 +422,20 @@ async completePayment() {
     await this.showInvoiceReceipt();
   }
   
+}
+
+calculateDueDate(daysToAdd: number): string {
+  // Obtener fecha actual
+  const currentDate = new Date();
+  
+  // Sumar los días
+  currentDate.setDate(currentDate.getDate() + daysToAdd);
+  
+  // Formatear la fecha en formato ISO 8601 con zona horaria (UTC)
+  // Esto es importante para timestamptz en PostgreSQL
+  const dueDate = formatDate(currentDate, 'yyyy-MM-ddTHH:mm:ss.SSS', 'en-US') + 'Z';
+  
+  return dueDate;
 }
 
 async createMovement (itemid: string, quantity: number, docType: string) {

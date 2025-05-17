@@ -1402,7 +1402,7 @@ export class SupabaseService {
     return data;
   }
 
-  async createInvoiceByCompany(customerId: number, subtotal: number, discount: number, tax: number, total: number, invoiceType: string, pendingAmount: number, invoiceConsecutive: string, paymenType: string, companyId: number, docType: string) {
+  async createInvoiceByCompany(customerId: number, subtotal: number, discount: number, tax: number, total: number, invoiceType: string, pendingAmount: number, invoiceConsecutive: string, paymenType: string, companyId: number, docType: string, dueDate: string) {
     const { data, error } = await this.supabase.rpc('create_invoice_by_company', 
       {
         customerid: customerId, 
@@ -1415,7 +1415,8 @@ export class SupabaseService {
         invoiceconsecutive: invoiceConsecutive, 
         paymenttype: paymenType,
         companyid: companyId,
-        doctype: docType
+        doctype: docType,
+        duedate: dueDate
       });
     if (error) {
       console.error('Error al guardar la factura:', error.message);
