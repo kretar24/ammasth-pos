@@ -37,6 +37,7 @@
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Teléfono</th>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Tipo</th>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Límite Crédito</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Crédito disponible</th>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Días Crédito</th>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Acciones</th>
               </tr>
@@ -55,6 +56,7 @@
                   </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ cliente.creditlimit | number:'1.2-2' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ cliente.creditlimit - cliente.montopendiente | number:'1.2-2' }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ cliente.creditlimitdays }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                   <div class="flex space-x-2">
@@ -104,7 +106,7 @@
               </div>
               <div>
                 <p class="text-gray-400">Límite Crédito:</p>
-                <p class="text-gray-300">₡{{ cliente.creditlimit | number:'1.2-2' }}</p>
+                <p class="text-gray-300">₡{{ cliente.creditlimit - cliente.montopendiente | number:'1.2-2' }}</p>
               </div>
               <div>
                 <p class="text-gray-400">Días Crédito:</p>
