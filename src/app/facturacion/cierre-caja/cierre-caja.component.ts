@@ -19,6 +19,7 @@ efectivo: number = 0;
 tarjeta: number = 0;
 sinpe: number = 0;
 transferencia: number = 0;
+gastos: number = 0;
 montoInicial: number = 0;
 
 paymentsList: any[] = [];
@@ -60,13 +61,17 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
         this.montoCredito = sale.amount;
       else if (sale.doctype == 'Factura Contado')
         this.montoContado = sale.amount;
+      else if (sale.doctype == 'Apartado')
+        this.montoApartado = sale.amount;
     }
   }
 
   async loadPayments () {
     this.paymentsList = await this.supabase.getPaymentsForDayByCompany(this.companyId);
+    this.gastos = this.paymentsList[0].expensesamount;
 
     for (const payment of this.paymentsList) {
+
       if (payment.paymenttype == 'Efectivo')
         this.efectivo = payment.amount;
       else if (payment.paymenttype == 'Tarjeta')
@@ -97,12 +102,30 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
   verificarDiferencias() {
     if (this.tipoCierre === 'caja') {
       // Lógica existente para cierre de caja general
-      this.hasDifference = this.efectivo !== this.totalContado;
+      this.hasDifference = (this.efectivo - this.gastos) !== this.totalContado;
     } else {
       // Para caja chica, verificar que el conteo final sea igual al inicial
       this.hasDifference = this.montoInicial !== this.totalContado;
     }
     this.showDifferenceModal = true;
+  }
+
+  cerrarModalDiferencias() {
+    this.showDifferenceModal = false;
+    this.hasDifference = false;
+    this.tipoCierre = '';
+    this.notasCierre = '';
+    this.montoInicial = 0;
+    this.totalContado = 0;
+    this.efectivo = 0;
+    this.tarjeta = 0;
+    this.sinpe = 0;
+    this.transferencia = 0;
+    this.gastos = 0;
+    this.montoCredito = 0;
+    this.montoContado = 0;
+    this.montoApartado = 0;
+    this.resetContadores();
   }
   
   async procesarCierre() {
@@ -111,15 +134,13 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
       alert('Por favor, ingrese una nota explicando la diferencia encontrada.');
       return;
     }
-    
+    this.cerrarModalDiferencias();
     await this.crearCierre();
-
-    this.showDifferenceModal = false;
     this.notasCierre = '';
   }
 
   async crearCierre() {
-    const resultado = await this.supabase.createCashClosureByCompany(this.totalContado, this.efectivo, this.contador50mil, this.contador20mil, this.contador10mil, this.contador5mil, this.contador2mil, this.contador1mil, this.contador500, this.contador100, this.contador50, this.contador25, this.contador10, this.contador5, this.tipoCierre, this.notasCierre, this.companyId);
+    const resultado = await this.supabase.createCashClosureByCompany(this.totalContado, (this.efectivo - this.gastos), this.contador50mil, this.contador20mil, this.contador10mil, this.contador5mil, this.contador2mil, this.contador1mil, this.contador500, this.contador100, this.contador50, this.contador25, this.contador10, this.contador5, this.tipoCierre, this.notasCierre, this.companyId);
     alert(resultado);
     this.imprimirReporte();
   }

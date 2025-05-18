@@ -1766,4 +1766,31 @@ export class SupabaseService {
     }
     return data;
   }
+
+  async getExpensesByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_expenses_by_company', 
+      {
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener informacion de empresa:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async createExpenseByCompany(expenseDescription: string, expenseAmount: number, payWithCash: boolean, companyId: number) {
+    const { data, error } = await this.supabase.rpc('create_expense_by_company', 
+      {
+        expensedescription: expenseDescription,
+        expenseamount: expenseAmount,
+        paywithcash: payWithCash,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener crear la devolucion del producto:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }

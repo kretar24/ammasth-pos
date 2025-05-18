@@ -17,6 +17,7 @@ import { CuentasCobrarOpcionesComponent } from './cuentas-cobrar/cuentas-cobrar-
 import { ApartadosPendientesComponent } from './cuentas-cobrar/apartados-pendientes/apartados-pendientes.component';
 import { CreditosPendientesComponent } from './cuentas-cobrar/creditos-pendientes/creditos-pendientes.component';
 import { ReporteGeneralComponent } from './reportes/reporte-general/reporte-general.component';
+import { GastosVariosComponent } from './gastos/gastos-varios/gastos-varios.component';
 
 
 export const routes: Routes = [
@@ -96,6 +97,11 @@ export const routes: Routes = [
     {
       path: 'reportes-generales',
       component: ReporteGeneralComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'gastos-varios',
+      component: GastosVariosComponent,
       canActivate: [AuthGuard]
     },
     {
