@@ -37,6 +37,7 @@ export class InventarioDisponibleComponent implements OnInit {
   detalleIngreso: string = '';
   isProcessingIngreso = false;
   mostrarErrores = false;
+  isProcessingMovimiento = false;
 
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router, private fb: FormBuilder) { 
     this.movimientoForm = this.fb.group({
@@ -140,6 +141,9 @@ export class InventarioDisponibleComponent implements OnInit {
     if (this.movimientoForm.invalid) {
       return;
     }
+
+    this.isProcessingMovimiento = true;
+
     const formData = this.movimientoForm.value;
 
     const movimientoData = {
@@ -168,7 +172,7 @@ export class InventarioDisponibleComponent implements OnInit {
         alert('Se ha sacado el materia de manera correcta')
       }
     }
-
+    this.isProcessingMovimiento = false;
     this.closeCreateMovementModal();
     await this.loadInventario();
   }
