@@ -165,9 +165,12 @@ export class InventarioDisponibleComponent implements OnInit {
         }
       } else {
         const result = await this.supabase.createItemMovement(movimientoData.itemId, this.selectedItem.warehousename, this.selectedItem.locationname, this.selectedItem.shelfname, movimientoData.cantidad, this.companyId);
+        alert('Se ha sacado el materia de manera correcta')
       }
     }
 
+    this.closeCreateMovementModal();
+    await this.loadInventario();
   }
 
   abrirModalIngresoInventario() {

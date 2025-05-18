@@ -1,7 +1,7 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { SupabaseService } from '../../supabase.service';
 import { StorageService } from '../../storage.service';
 import { environment } from '../../../environments/environment';
@@ -9,7 +9,7 @@ import { environment } from '../../../environments/environment';
 @Component({
   selector: 'app-nueva-factura',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './nueva-factura.component.html'
 })
 export class NuevaFacturaComponent {
@@ -530,14 +530,14 @@ resetForm(): void {
 
   searchProducts(): void {
     if (!this.productSearchTerm) {
-      this.filteredProducts = [...this.products];
+      this.filteredProducts = [...this.itemList];
       return;
     }
   
     const term = this.productSearchTerm.toLowerCase();
-    this.filteredProducts = this.products.filter(product => 
-      product.name.toLowerCase().includes(term) || 
-      product.code.toLowerCase().includes(term)
+    this.filteredProducts = this.itemList.filter(product => 
+      product.itemname.toLowerCase().includes(term) || 
+      product.itemid.toLowerCase().includes(term)
     );
   }
   
