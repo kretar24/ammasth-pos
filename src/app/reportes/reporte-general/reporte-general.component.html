@@ -139,8 +139,9 @@
           </div>
         </div>
         <div class="bg-gray-900 rounded-xl p-6 shadow-xl">
-            <h3 class="text-xl font-semibold text-blue-400 mb-4">Inventario por Categoría</h3>
-            <div class="h-80">
+          <h3 class="text-xl font-semibold text-blue-400 mb-4">Inventario por Categoría</h3>
+          <div class="h-80">
+            <div class="h-full overflow-y-auto pr-2" style="scrollbar-width: thin; scrollbar-color: #4a5568 #2d3748;">
               <div class="space-y-4">
                 <!-- Ejemplo de barras de progreso por categoría -->
                 <div *ngFor="let itemcategory of inventarioPorCategoria">
@@ -155,6 +156,7 @@
               </div>
             </div>
           </div>
+        </div>
       </div>
   
       <!-- Tabla de Top Productos -->
