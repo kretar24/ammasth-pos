@@ -845,7 +845,7 @@
                   <td style="width: 40%;">DESCRIPCIÓN</td>
                   <td style="width: 12%; text-align: right;">CANT</td>
                   <td style="width: 18%; text-align: right;">PRECIO</td>
-                  <td style="width: 10%; text-align: right;">DESC</td>
+                  
                   <td style="width: 20%; text-align: right;">TOTAL</td>
                 </tr>
               </table>
@@ -858,7 +858,7 @@
                   <td style="width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{item.itemname}}</td>
                   <td style="width: 12%; text-align: right;">{{item.quantity}}</td>
                   <td style="width: 18%; text-align: right;">₡{{getItemPriceWithoutTax(item) | number:'1.0-0'}}</td>
-                  <td style="width: 10%; text-align: right;">{{item.discount || 0}}%</td>
+                  
                   <td style="width: 20%; text-align: right;">₡{{getItemTotal(item) | number:'1.0-0'}}</td>
                 </tr>
               </table>

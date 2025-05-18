@@ -646,7 +646,7 @@
                 </select>
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-400 mb-1">Fecha Desde</label>
+                <label class="block text-sm font-medium text-gray-400 mb-1">Documento</label>
                 <input 
                   type="text"
                   placeholder="Digite el numero de factura o recibo"
@@ -691,7 +691,7 @@
                 </tr>
               </thead>
               <tbody class="bg-gray-800 divide-y divide-gray-700">
-                <tr *ngFor="let transaction of allTransactions">
+                <tr *ngFor="let transaction of filteredTransactions">
                   <td class="px-4 py-3 whitespace-nowrap text-sm text-blue-400">{{ transaction.documentnum }}</td>
                   <td class="px-4 py-3 whitespace-nowrap text-sm">
                     <span [ngClass]="{
@@ -738,7 +738,7 @@
           <!-- Paginación -->
           <div class="mt-4 flex justify-between items-center">
             <div class="text-gray-400 text-sm">
-              Mostrando {{ filteredTransactions.length }} de {{ clientTransactions.length }} transacciones
+              Mostrando {{ filteredTransactions.length }} de {{ allTransactions.length }} transacciones
             </div>
             <div class="flex space-x-2">
               <button 
@@ -846,19 +846,15 @@
                 <div class="w-64">
                   <div class="flex justify-between py-1">
                     <span class="text-gray-400">Subtotal:</span>
-                    <span class="text-white">₡{{ calculateSubtotal() | number:'1.2-2' }}</span>
-                  </div>
-                  <div class="flex justify-between py-1" *ngIf="selectedTransaction?.discount > 0">
-                    <span class="text-gray-400">Descuento ({{ selectedTransaction?.discount }}%):</span>
-                    <span class="text-white">-₡{{ calculateDiscount() | number:'1.2-2' }}</span>
+                    <span class="text-white">₡{{ selectedTransaction?.totalamount | number:'1.2-2' }}</span>
                   </div>
                   <div class="flex justify-between py-1">
                     <span class="text-gray-400">IVA (13%):</span>
-                    <span class="text-white">₡{{ calculateTax() | number:'1.2-2' }}</span>
+                    <span class="text-white">₡{{ (selectedTransaction?.totalamount * 0.13) | number:'1.2-2' }}</span>
                   </div>
                   <div class="flex justify-between py-1 border-t border-gray-700 mt-1 pt-1">
                     <span class="text-gray-400 font-medium">Total:</span>
-                    <span class="text-white font-medium">₡{{ selectedTransaction?.originalamount | number:'1.2-2' }}</span>
+                    <span class="text-white font-medium">₡{{ selectedTransaction?.totalamount | number:'1.2-2' }}</span>
                   </div>
                 </div>
               </div>

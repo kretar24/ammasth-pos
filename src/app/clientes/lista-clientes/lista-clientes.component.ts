@@ -170,6 +170,7 @@ selectedTransactionItems: any[] = [];
 
   async loadAlltransactions(customerid: number) {
     this.allTransactions = await this.supabase.getAllTransactionsByCompany(customerid, this.companyId);
+    this.filteredTransactions = this.allTransactions;
   }
 
   // Método para seleccionar/deseleccionar todas las transacciones
@@ -384,11 +385,17 @@ selectedTransactionItems: any[] = [];
 
   // Método para filtrar las transacciones
   filterTransactions() {
-    let filtered = [...this.clientTransactions];
+    let filtered = [...this.allTransactions];
+
+    debugger;
     
-    
+    const docType = this.transactionFilterType === 'contado' ? 'Factura Contado' : this.transactionFilterType === 'credito'? 'Factura Crédito' : this.transactionFilterType === 'apartado'? 'Apartado' : this.transactionFilterType === 'pago' ? 'Recibo' : '';
     if (this.transactionFilterType !== 'all') {
-      filtered = filtered.filter(t => t.documenttype === this.transactionFilterType);
+      filtered = filtered.filter(t => t.doctype === docType);
+    }
+
+    if (this.documentNum !== '') {
+      filtered = filtered.filter(t => t.documentnum.toLowerCase().includes(this.documentNum.toLowerCase()));
     }
     
     // // Filtrar por fecha desde
