@@ -16,6 +16,7 @@ import JsBarcode from 'jsbarcode';
 export class CreacionArticuloComponent  implements OnInit, AfterViewInit {
     articuloForm: FormGroup;
     itemId: string = '';
+    itemPrice: number = 0;
     itemName: string = '';
     imagenPreview: string | ArrayBuffer | null = null;
     itemCategories: any[] = [];
@@ -75,6 +76,7 @@ export class CreacionArticuloComponent  implements OnInit, AfterViewInit {
       
       this.itemId = this.articuloForm.get('codigo')?.value;
       this.itemName = this.articuloForm.get('nombre')?.value;
+      this.itemPrice = this.articuloForm.get('precioUnitario')?.value;
 
       const response = await this.supabase.createItemByCompany({
         id: this.articuloForm.get('codigo')?.value,
@@ -93,8 +95,7 @@ export class CreacionArticuloComponent  implements OnInit, AfterViewInit {
 
     const inventory = await this.supabase.createItemMovement(this.articuloForm.get('codigo')?.value, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, this.articuloForm.get('cantidadDisponible')?.value, this.companyId, 'Ingreso inicial');
     const price = await this.supabase.saveItemPriceByCompany(this.articuloForm.get('codigo')?.value, this.articuloForm.get('precioUnitario')?.value, 3, 0, this.companyId);
-    this.showEtiquetaModal = true
-    // this.generateBarcode(this.itemId);
+    // this.showEtiquetaModalMethod(this.itemId);
     } else {
       // Marcar todos los campos como tocados para mostrar errores
       Object.keys(this.articuloForm.controls).forEach(key => {
@@ -104,97 +105,114 @@ export class CreacionArticuloComponent  implements OnInit, AfterViewInit {
     }
   }
 
+  showEtiquetaModalMethod(itemId: string) {
+    this.showEtiquetaModal = true;
+    // Generar el código de barras después de que el modal esté visible
+    setTimeout(() => {
+      this.generateBarcode(itemId);
+    }, 100);
+  }
+
   closeEtiquetaModal(): void {
     this.showEtiquetaModal = false;
     this.itemId = '';
     this.itemName = '';
+    this.itemPrice = 0;
     this.imagenPreview = null;
     this.articuloForm.reset();
   }
   
-    generateBarcode(codigo: string) {
-      if (this.itemId && this.barcodeElement) {
-        JsBarcode(this.barcodeElement.nativeElement, 
-          codigo, {
-          width: 2,
-          height: 50,
-          fontSize: 14,
-          displayValue: true,
-          margin: 10
-        });
-      }
+  generateBarcode(itemId: string) {
+    if (this.barcodeElement && this.barcodeElement.nativeElement) {
+      JsBarcode(this.barcodeElement.nativeElement, itemId, {
+        format: "CODE128",
+        lineColor: "#000",
+        width: 2,
+        height: 50,
+        displayValue: false
+      });
+    } else {
+      console.error('Elemento de código de barras no encontrado');
     }
+  }
   
-    imprimirEtiqueta(): void {
-      const printContent = document.getElementById('etiquetaParaImprimir');
-      const iframe = this.printFrame.nativeElement;
-      const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
-      
-      // Add print styles
-      const printStyles = `
-        <style>
-          body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-          }
-          .etiqueta {
-            width: 100%;
-            max-width: 300px;
-            margin: 0 auto;
-            padding: 10px;
-            box-sizing: border-box;
-          }
-          .nombre {
-            text-align: center;
-            font-weight: bold;
-            font-size: 14pt;
-            margin-bottom: 10px;
-          }
-          .barcode {
-            text-align: center;
-            margin: 15px 0;
-          }
-          .codigo {
-            text-align: center;
-            font-size: 10pt;
-            color: #333;
-          }
-          @media print {
+  imprimirEtiqueta() {
+    const printContent = document.getElementById('etiquetaParaImprimir');
+    if (!printContent) return;
+    
+    const printFrame = this.printFrame.nativeElement;
+    const printDocument = printFrame.contentDocument || printFrame.contentWindow.document;
+    
+    printDocument.open();
+    printDocument.write(`
+      <html>
+        <head>
+          <title>Etiqueta de Producto</title>
+          <style>
             @page {
-              size: 50mm 30mm;
+              size: 100mm 32mm;
               margin: 0;
             }
             body {
               margin: 0;
+              padding: 0;
+              font-family: Arial, sans-serif;
             }
-          }
-        </style>
-      `;
-      
-      // Set up the iframe document
-      iframeDocument.open();
-      iframeDocument.write(`
-        <html>
-          <head>
-            <title>Etiqueta - ${this.itemName}</title>
-            ${printStyles}
-          </head>
-          <body>
-            <div class="etiqueta">
-              ${printContent?.innerHTML || ''}
-            </div>
-          </body>
-        </html>
-      `);
-      iframeDocument.close();
-      
-      // Wait for images to load before printing
-      setTimeout(() => {
-        iframe.contentWindow.focus();
-        iframe.contentWindow.print();
-      }, 250);
-    }
+            .etiqueta {
+              width: 100mm;
+              height: 32mm;
+              padding: 1mm;
+              box-sizing: border-box;
+              overflow: hidden;
+            }
+            .titulo {
+              text-align: center;
+              margin-bottom: 0.5mm;
+              font-size: 8pt;
+              font-weight: bold;
+              color: #2563eb;
+            }
+            .nombre {
+              text-align: center;
+              margin-bottom: 0.5mm;
+              font-size: 7pt;
+              font-weight: bold;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+            .codigo-barras {
+              display: flex;
+              justify-content: center;
+              margin: 0.5mm 0;
+              height: 12mm;
+            }
+            .codigo-texto {
+              text-align: center;
+              margin-top: 0.5mm;
+              font-size: 6pt;
+              color: #4b5563;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="etiqueta">
+            <div class="titulo">Happy Place</div>
+            <div class="nombre">${this.itemName}</div>
+            <div class="codigo-barras">${printContent.querySelector('svg')?.outerHTML || ''}</div>
+            <div class="codigo-texto">Código: ${this.itemId}</div>
+          </div>
+        </body>
+      </html>
+    `);
+    printDocument.close();
+    
+    // Esperar a que se cargue el contenido
+    setTimeout(() => {
+      printFrame.contentWindow.focus();
+      printFrame.contentWindow.print();
+    }, 250);
+  }
 
   generarCodigoAleatorio() {
     // Generar un número aleatorio de 8 dígitos (entre 0 y 99999999)

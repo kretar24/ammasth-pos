@@ -298,4 +298,178 @@
         </div>
       </div>
     </div>
+    <div *ngIf="showDetailsModal" class="fixed inset-0 z-[9999] overflow-y-auto" style="position: fixed; isolation: isolate;" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <!-- Background overlay -->
+        <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity z-[9998]" style="position: fixed;" aria-hidden="true" (click)="closeDetailsModal()"></div>
+  
+        <!-- Modal panel -->
+        <div class="inline-block align-bottom bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full border border-gray-700 relative z-[9999]">
+          <div class="bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-xl leading-6 font-medium text-blue-400" id="modal-title">
+                Detalles de la Factura
+              </h3>
+              <button 
+                type="button" 
+                class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
+                (click)="closeDetailsModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+  
+            <!-- Información de la Factura -->
+            <div class="bg-gray-900 rounded-lg p-4 mb-6">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-1">Cliente</label>
+                  <div class="text-lg font-medium text-white">
+                    {{selectedApartado?.customername}}
+                  </div>
+                  <div class="text-sm text-gray-400">
+                    Cédula: {{selectedApartado?.cedula}}
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-1">Factura</label>
+                  <div class="text-lg font-medium text-white">
+                    {{selectedApartado?.invoiceconsecutive}}
+                  </div>
+                  <div class="text-sm text-gray-400">
+                    Fecha: {{selectedApartado?.createddatetime | date:'dd/MM/yyyy'}}
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-1">Estado</label>
+                  <div class="flex items-center">
+                    <span [ngClass]="{
+                      'bg-green-900 text-green-200': selectedApartado?.estado_vencimiento === 'Al día',
+                      'bg-red-900 text-red-200': selectedApartado?.estado_vencimiento === 'Vencido',
+                      'bg-yellow-900 text-yellow-200': selectedApartado?.estado_vencimiento === 'Próximo a vencer'
+                    }" class="px-2 py-1 rounded-full text-sm">
+                      {{selectedApartado?.estado_vencimiento}}
+                    </span>
+                  </div>
+                  <div class="text-sm text-gray-400 mt-1">
+                    Vence: {{selectedApartado?.duedate | date:'dd/MM/yyyy'}}
+                  </div>
+                </div>
+              </div>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 border-t border-gray-700 pt-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-1">Monto Original</label>
+                  <div class="text-lg font-medium text-blue-400">
+                    ₡{{selectedApartado?.totalamount | number:'1.2-2'}}
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-1">Monto Pagado</label>
+                  <div class="text-lg font-medium text-green-400">
+                    ₡{{selectedApartado?.totalamount - selectedApartado?.pendingamount | number:'1.2-2'}}
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-1">Monto Pendiente</label>
+                  <div class="text-lg font-medium text-yellow-400">
+                    ₡{{selectedApartado?.pendingamount | number:'1.2-2'}}
+                  </div>
+                </div>
+              </div>
+            </div>
+  
+            <!-- Tabla de Detalles de Artículos -->
+            <div class="bg-gray-900 rounded-lg overflow-hidden">
+              <h4 class="text-lg font-medium text-blue-400 p-4 border-b border-gray-700">Artículos en la Factura</h4>
+              
+              <!-- Vista Desktop -->
+              <div class="hidden md:block overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-700">
+                  <thead class="bg-gray-800">
+                    <tr>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Código</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Descripción</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Cantidad</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Precio Unitario</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Subtotal</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Impuesto</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody class="bg-gray-900 divide-y divide-gray-700">
+                    <tr *ngFor="let item of itemDetails">
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{item.itemid}}</td>
+                      <td class="px-6 py-4 text-sm text-gray-300">{{item.itemname}}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{item.quantity}}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{item.salesprice | number:'1.2-2'}}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{item.subtotal | number:'1.2-2'}}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{(item.subtotal * 0.13) | number:'1.2-2'}}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{item.total | number:'1.2-2'}}</td>
+                    </tr>
+                    
+                    <!-- Estado vacío -->
+                    <tr *ngIf="!itemDetails || itemDetails.length === 0">
+                      <td colspan="7" class="px-6 py-10 text-center text-gray-400">
+                        No hay detalles disponibles para esta factura.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              
+              <!-- Vista Mobile -->
+              <div class="md:hidden">
+                <div *ngFor="let item of itemDetails" class="border-b border-gray-700 p-4">
+                  <div class="flex justify-between items-start mb-2">
+                    <div>
+                      <h3 class="text-white font-medium">{{item.itemname}}</h3>
+                      <p class="text-xs text-gray-400">Código: {{item.itemid}}</p>
+                    </div>
+                    <div class="text-right">
+                      <p class="text-sm text-blue-400">{{item.quantity}} unidades</p>
+                    </div>
+                  </div>
+                  
+                  <div class="grid grid-cols-2 gap-2 mt-3">
+                    <div>
+                      <p class="text-xs text-gray-400">Precio Unitario:</p>
+                      <p class="text-sm text-gray-300">₡{{item.salesprice | number:'1.2-2'}}</p>
+                    </div>
+                    <div>
+                      <p class="text-xs text-gray-400">Subtotal:</p>
+                      <p class="text-sm text-gray-300">₡{{item.subtotal | number:'1.2-2'}}</p>
+                    </div>
+                    <div>
+                      <p class="text-xs text-gray-400">Impuesto:</p>
+                      <p class="text-sm text-gray-300">₡{{item.tax | number:'1.2-2'}}</p>
+                    </div>
+                    <div>
+                      <p class="text-xs text-gray-400">Total:</p>
+                      <p class="text-sm text-green-400 font-medium">₡{{item.total | number:'1.2-2'}}</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Estado vacío para móvil -->
+                <div *ngIf="!itemDetails || itemDetails.length === 0" class="p-8 text-center text-gray-400">
+                  No hay detalles disponibles para esta factura.
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Botones de acción -->
+          <div class="bg-gray-900 px-4 py-3 sm:px-6 flex justify-end">
+            <button 
+              type="button"
+              (click)="closeDetailsModal()" 
+              class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>

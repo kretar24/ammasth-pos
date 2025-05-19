@@ -43,7 +43,7 @@ export class ListaClientesComponent {
   allTransactions: any[] = [];
   showTransactionDetailsModal = false;
   selectedTransaction: any = null;
-selectedTransactionItems: any[] = [];
+  selectedTransactionItems: any[] = [];
 
   showTransactionsModal = false;
   filteredTransactions: any[] = [];
@@ -53,6 +53,9 @@ selectedTransactionItems: any[] = [];
   currentTransactionPage = 1;
   transactionsPerPage = 10;
   documentNum: string = '';
+  diasVencidos: number = 0;
+  interesesAplicados: boolean = false;
+  montoInteres: number = 0;
 
   constructor(private supabase: SupabaseService, private storage: StorageService) { }
 
@@ -111,11 +114,62 @@ selectedTransactionItems: any[] = [];
     alert(result);
   }
 
+  isInvoiceOverdue(invoice: any): boolean {
+    if (!invoice || !invoice.duedate) return false;
+    
+    const fechaVencimiento = new Date(invoice.duedate);
+    const fechaActual = new Date();
+    
+    // Resetear las horas para comparar solo fechas
+    fechaVencimiento.setHours(0, 0, 0, 0);
+    fechaActual.setHours(0, 0, 0, 0);
+    
+    return fechaVencimiento < fechaActual;
+  }
+  
+  // Método para calcular intereses de una factura específica
+  calcularInteresesFactura(invoice: any): number {
+    if (!this.isInvoiceOverdue(invoice)) return 0;
+    
+    const fechaVencimiento = new Date(invoice.duedate);
+    const fechaActual = new Date();
+    
+    // Resetear las horas para comparar solo fechas
+    fechaVencimiento.setHours(0, 0, 0, 0);
+    fechaActual.setHours(0, 0, 0, 0);
+    
+    // Calcular días de diferencia
+    const diferenciaTiempo = fechaActual.getTime() - fechaVencimiento.getTime();
+    const diasVencidos = Math.floor(diferenciaTiempo / (1000 * 3600 * 24));
+    
+    const tasaInteresDiaria = 0.03; // 3% por día
+    const montoBase = invoice.pendingamount;
+    
+    return montoBase * tasaInteresDiaria * diasVencidos;
+  }
+  
+  // Método para aplicar intereses a una factura específica
+  aplicarInteresesFactura(index: number): void {
+    const transaction = this.clientTransactions[index];
+    if (!transaction || transaction.interesesAplicados) return;
+    
+    transaction.interesCalculado = this.calcularInteresesFactura(transaction);
+    transaction.interesesAplicados = true;
+    transaction.interesAPagar = 0;
+    
+    // Actualizar el total del pago
+    this.updateRemainingAmount();
+  }
+
   openPaymentModal(cliente: any) {
     this.selectedClient = cliente;
     this.showPaymentModal = true;
     this.paymentAmount = 0;
     this.remainingAmount = 0;
+      // Resetear valores de intereses
+    this.interesesAplicados = false;
+    this.montoInteres = 0;
+    this.diasVencidos = 0;
     // Aquí deberías cargar las transacciones del cliente desde tu servicio
     this.loadClientTransactions(cliente.customerid);
   }
@@ -129,6 +183,10 @@ selectedTransactionItems: any[] = [];
     this.sinpePaymentAmount = 0;
     this.transferPaymentAmount = 0;
     this.remainingAmount = 0;
+    this.interesesAplicados = false;
+    this.montoInteres = 0;
+    this.diasVencidos = 0;
+
     this.clientTransactions = [];
   }
 
@@ -160,12 +218,23 @@ selectedTransactionItems: any[] = [];
   }
 
   // Método para actualizar el monto restante cuando se modifica manualmente
-  updateRemainingAmount() {
-    const totalApplied = this.clientTransactions
-      .filter(t => t.selected)
-      .reduce((sum, t) => sum + (t.applyAmount || 0), 0);
+  updateRemainingAmount(): void {
+    const totalAplicado = this.clientTransactions.reduce((total, transaction) => {
+      if (transaction.selected) {
+        // Sumar monto principal
+        let montoAplicado = transaction.applyAmount || 0;
+        
+        // Sumar intereses si están aplicados
+        if (transaction.interesesAplicados) {
+          montoAplicado += transaction.interesAPagar || 0;
+        }
+        
+        return total + montoAplicado;
+      }
+      return total;
+    }, 0);
     
-    this.remainingAmount = this.paymentAmount - totalApplied;
+    this.remainingAmount = this.paymentAmount - totalAplicado;
   }
 
   async loadAlltransactions(customerid: number) {

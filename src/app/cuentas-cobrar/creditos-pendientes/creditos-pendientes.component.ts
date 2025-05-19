@@ -26,6 +26,8 @@ export class CreditosPendientesComponent implements OnInit {
   sinpePaymentAmount: number = 0;
   transferPaymentAmount: number = 0;
   paymentAmount: number = 0;
+  showDetailsModal = false;
+  itemDetails: any[] = [];
 
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
@@ -36,7 +38,7 @@ export class CreditosPendientesComponent implements OnInit {
   }
 
   async loadCreditos() {
-    this.creditosList = await this.supabase.getTransactionsByTypeByCompany('Factura', this.companyId);
+    this.creditosList = await this.supabase.getTransactionsByTypeByCompany('Factura Crédito', this.companyId);
     this.filteredCreditos = this.creditosList;
   }
   
@@ -55,10 +57,33 @@ export class CreditosPendientesComponent implements OnInit {
   }
   
   
-  verDetalle(credito: any): void {
-    // Navegar a la página de detalle
-    console.log('Ver detalle de:', credito);
-    // this.router.navigate(['/cuentas-cobrar/creditos/detalle', credito.id]);
+  verDetalle(credito: any) {
+    this.selectedCredit = credito;
+  
+    // Parsear los detalles de los artículos si existen
+    try {
+      if (credito.itemdetails) {
+        // Si itemdetails es un string JSON, parsearlo
+        if (typeof credito.itemdetails === 'string') {
+          this.itemDetails = JSON.parse(credito.itemdetails);
+        } else {
+              // Si ya es un objeto, usarlo directamente
+          this.itemDetails = credito.itemdetails;
+        }
+      } else {
+        this.itemDetails = [];
+      }
+    } catch (error) {
+      console.error('Error al parsear los detalles de los artículos:', error);
+      this.itemDetails = [];
+    }
+    
+    this.showDetailsModal = true; 
+  }
+
+  closeDetailsModal() {
+    this.showDetailsModal = false;
+    this.itemDetails = [];
   }
 
   crearAdelanto(credito: any): void {

@@ -58,9 +58,7 @@ export class CrearClienteComponent implements OnInit {
         this.clientesForm.value.limiteCreditoDias,
         this.clientesForm.value.cedula,
         this.companyId
-      )
-
-      alert(result);
+      );
     }
     alert('Cliente guardado exitosamente');
     this.clientesForm.reset();

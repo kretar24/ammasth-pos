@@ -27,6 +27,8 @@ export class ApartadosPendientesComponent implements OnInit {
   sinpePaymentAmount: number = 0;
   transferPaymentAmount: number = 0;
   paymentAmount: number = 0;
+  showDetailsModal = false;
+  itemDetails: any[] = [];
 
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
@@ -57,9 +59,32 @@ export class ApartadosPendientesComponent implements OnInit {
   }
   
   verDetalle(apartado: any): void {
-    // Navegar a la página de detalle
-    console.log('Ver detalle de:', apartado);
-    // this.router.navigate(['/cuentas-cobrar/apartados/detalle', apartado.id]);
+    this.selectedApartado = apartado;
+  
+    // Parsear los detalles de los artículos si existen
+    try {
+      if (apartado.itemdetails) {
+        // Si itemdetails es un string JSON, parsearlo
+        if (typeof apartado.itemdetails === 'string') {
+          this.itemDetails = JSON.parse(apartado.itemdetails);
+        } else {
+              // Si ya es un objeto, usarlo directamente
+          this.itemDetails = apartado.itemdetails;
+        }
+      } else {
+        this.itemDetails = [];
+      }
+    } catch (error) {
+      console.error('Error al parsear los detalles de los artículos:', error);
+      this.itemDetails = [];
+    }
+    
+    this.showDetailsModal = true; 
+  }
+
+  closeDetailsModal() {
+    this.showDetailsModal = false;
+    this.itemDetails = [];
   }
 
   // Método para abrir el modal de pago

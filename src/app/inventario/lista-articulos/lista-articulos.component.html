@@ -176,20 +176,29 @@
           </div>
           
           <!-- Etiqueta Preview -->
-          <div id="etiquetaParaImprimir" class="border border-gray-300 p-4 bg-white">
-            <div class="text-center mb-2">
-              <h2 class="text-lg font-bold">{{ selectedArticulo?.itemname }}</h2>
-            </div>
-            
-            <!-- Barcode -->
-            <div class="flex justify-center my-4">
-              <svg #barcodeElement></svg>
-            </div>
-            
-            <div class="text-center mt-2">
-              <p class="text-sm text-gray-600">Código: {{ selectedArticulo?.itemid }}</p>
+          <!-- Etiqueta Preview con dimensiones específicas -->
+                    <!-- Etiqueta Preview con dimensiones específicas -->
+          <div class="flex justify-center">
+            <div id="etiquetaParaImprimir" class="border border-gray-300 bg-white" style="width: 100mm; height: 32mm; max-width: 100mm; overflow: hidden; padding: 2mm;">
+              <div class="text-center" style="margin-bottom: 1mm;">
+                <h1 class="font-bold text-blue-600" style="margin: 0; font-size: 10pt;">Happy Place</h1>
+              </div>
+              <div class="text-center" style="margin-bottom: 1mm;">
+                <h2 class="font-bold" style="margin: 0; font-size: 9pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ selectedArticulo?.itemname }}</h2>
+              </div>
+              
+              <!-- Barcode con tamaño ajustado -->
+              <div class="flex justify-center" style="margin: 1mm 0;">
+                <svg #barcodeElement style="max-width: 90mm; height: 14mm;"></svg>
+              </div>
+              
+              <div style="margin-top: 1mm; display: flex; justify-content: space-between; align-items: center; padding: 0 1mm;">
+                <p style="margin: 0; font-size: 8pt; color: #4b5563; display: inline-block;">Código: {{ selectedArticulo?.itemid }}</p>
+                <p style="margin: 0; font-size: 11pt; font-weight: bold; color: #2563eb; display: inline-block;">₡{{ selectedArticulo?.price | number:'1.0-0' }}</p>
+              </div>
             </div>
           </div>
+
         </div>
       </div>
     </div>

@@ -115,74 +115,95 @@ export class ListaArticulosComponent implements OnInit, AfterViewInit {
     }
   }
 
-  imprimirEtiqueta(): void {
+  imprimirEtiqueta() {
     const printContent = document.getElementById('etiquetaParaImprimir');
-    const iframe = this.printFrame.nativeElement;
-    const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+    if (!printContent) return;
     
-    // Add print styles
-    const printStyles = `
-      <style>
-        body {
-          font-family: Arial, sans-serif;
-          margin: 0;
-          padding: 0;
-        }
-        .etiqueta {
-          width: 100%;
-          max-width: 300px;
-          margin: 0 auto;
-          padding: 10px;
-          box-sizing: border-box;
-        }
-        .nombre {
-          text-align: center;
-          font-weight: bold;
-          font-size: 14pt;
-          margin-bottom: 10px;
-        }
-        .barcode {
-          text-align: center;
-          margin: 15px 0;
-        }
-        .codigo {
-          text-align: center;
-          font-size: 10pt;
-          color: #333;
-        }
-        @media print {
-          @page {
-            size: 50mm 30mm;
-            margin: 0;
-          }
-          body {
-            margin: 0;
-          }
-        }
-      </style>
-    `;
+    const printFrame = this.printFrame.nativeElement;
+    const printDocument = printFrame.contentDocument || printFrame.contentWindow.document;
     
-    // Set up the iframe document
-    iframeDocument.open();
-    iframeDocument.write(`
+    printDocument.open();
+    printDocument.write(`
       <html>
         <head>
-          <title>Etiqueta - ${this.selectedArticulo?.itemname}</title>
-          ${printStyles}
+          <title>Etiqueta de Producto</title>
+          <style>
+            @page {
+              size: 100mm 32mm;
+              margin: 0;
+            }
+            body {
+              margin: 0;
+              padding: 0;
+              font-family: Arial, sans-serif;
+            }
+            .etiqueta {
+              width: 100mm;
+              height: 32mm;
+              padding: 2mm;
+              box-sizing: border-box;
+              overflow: hidden;
+            }
+            .titulo {
+              text-align: center;
+              margin-bottom: 1mm;
+              font-size: 10pt;
+              font-weight: bold;
+              color: #2563eb;
+            }
+            .nombre {
+              text-align: center;
+              margin-bottom: 1mm;
+              font-size: 9pt;
+              font-weight: bold;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+            .codigo-barras {
+              display: flex;
+              justify-content: center;
+              margin: 1mm 0;
+              height: 14mm;
+            }
+            .info-container {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-top: 1mm;
+            }
+            .codigo {
+              font-size: 8pt;
+              color: #4b5563;
+              margin: 0;
+            }
+            .precio {
+              font-size: 11pt;
+              font-weight: bold;
+              color: #2563eb;
+              margin: 0;
+            }
+          </style>
         </head>
         <body>
           <div class="etiqueta">
-            ${printContent?.innerHTML || ''}
+            <div class="titulo">Happy Place</div>
+            <div class="nombre">${this.selectedArticulo?.itemname}</div>
+            <div class="codigo-barras">${printContent.querySelector('svg')?.outerHTML || ''}</div>
+            <div class="info-container">
+              <div class="codigo">Código: ${this.selectedArticulo?.itemid}</div>
+              <div class="precio">₡${this.selectedArticulo?.price}</div>
+            </div>
           </div>
         </body>
       </html>
     `);
-    iframeDocument.close();
+    printDocument.close();
     
-    // Wait for images to load before printing
+    // Esperar a que se cargue el contenido
     setTimeout(() => {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
+      printFrame.contentWindow.focus();
+      printFrame.contentWindow.print();
     }, 250);
   }
 // Saves the changes made to the article
