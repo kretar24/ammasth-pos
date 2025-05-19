@@ -8,7 +8,7 @@ import {
   isPlatformServer,
   parseCookieValue,
   setRootDomAdapter
-} from "./chunk-LROHNSQ6.js";
+} from "./chunk-7FNIRXNW.js";
 import {
   APP_BOOTSTRAP_LISTENER,
   APP_ID,
@@ -90,7 +90,7 @@ import {
   ɵɵdefineInjector,
   ɵɵdefineNgModule,
   ɵɵinject
-} from "./chunk-ERTE3AJ3.js";
+} from "./chunk-LHK76JYM.js";
 import {
   __async,
   __objRest,
@@ -1250,7 +1250,7 @@ var BrowserModule = class _BrowserModule {
   }], () => [], null);
 })();
 
-// node_modules/@angular/common/fesm2022/module-CYx9OwZ_.mjs
+// node_modules/@angular/common/fesm2022/module-BHk9jdTn.mjs
 var HttpHandler = class {
 };
 var HttpBackend = class {
@@ -3085,6 +3085,7 @@ var HttpXsrfTokenExtractor = class {
 };
 var HttpXsrfCookieExtractor = class _HttpXsrfCookieExtractor {
   doc;
+  platform;
   cookieName;
   lastCookieString = "";
   lastToken = null;
@@ -3092,12 +3093,13 @@ var HttpXsrfCookieExtractor = class _HttpXsrfCookieExtractor {
    * @internal for testing
    */
   parseCount = 0;
-  constructor(doc, cookieName) {
+  constructor(doc, platform, cookieName) {
     this.doc = doc;
+    this.platform = platform;
     this.cookieName = cookieName;
   }
   getToken() {
-    if (false) {
+    if (this.platform === "server") {
       return null;
     }
     const cookieString = this.doc.cookie || "";
@@ -3109,7 +3111,7 @@ var HttpXsrfCookieExtractor = class _HttpXsrfCookieExtractor {
     return this.lastToken;
   }
   static ɵfac = function HttpXsrfCookieExtractor_Factory(__ngFactoryType__) {
-    return new (__ngFactoryType__ || _HttpXsrfCookieExtractor)(ɵɵinject(DOCUMENT), ɵɵinject(XSRF_COOKIE_NAME));
+    return new (__ngFactoryType__ || _HttpXsrfCookieExtractor)(ɵɵinject(DOCUMENT), ɵɵinject(PLATFORM_ID), ɵɵinject(XSRF_COOKIE_NAME));
   };
   static ɵprov = ɵɵdefineInjectable({
     token: _HttpXsrfCookieExtractor,
@@ -3124,6 +3126,12 @@ var HttpXsrfCookieExtractor = class _HttpXsrfCookieExtractor {
     decorators: [{
       type: Inject,
       args: [DOCUMENT]
+    }]
+  }, {
+    type: void 0,
+    decorators: [{
+      type: Inject,
+      args: [PLATFORM_ID]
     }]
   }, {
     type: void 0,
@@ -4389,7 +4397,7 @@ function provideClientHydration(...features) {
   }
   return makeEnvironmentProviders([typeof ngDevMode !== "undefined" && ngDevMode ? provideZoneJsCompatibilityDetector() : [], withDomHydration(), featuresKind.has(HydrationFeatureKind.NoHttpTransferCache) || hasHttpTransferCacheOptions ? [] : withHttpTransferCache({}), providers]);
 }
-var VERSION = new Version("19.2.11");
+var VERSION = new Version("19.2.9");
 
 export {
   EVENT_MANAGER_PLUGINS,
@@ -4431,14 +4439,38 @@ export {
 /*! Bundled license information:
 
 @angular/platform-browser/fesm2022/dom_renderer-DGKzginR.mjs:
+  (**
+   * @license Angular v19.2.9
+   * (c) 2010-2025 Google LLC. https://angular.io/
+   * License: MIT
+   *)
+
 @angular/platform-browser/fesm2022/browser-X3l5Bmdq.mjs:
-@angular/common/fesm2022/module-CYx9OwZ_.mjs:
+  (**
+   * @license Angular v19.2.9
+   * (c) 2010-2025 Google LLC. https://angular.io/
+   * License: MIT
+   *)
+
+@angular/common/fesm2022/module-BHk9jdTn.mjs:
+  (**
+   * @license Angular v19.2.9
+   * (c) 2010-2025 Google LLC. https://angular.io/
+   * License: MIT
+   *)
+
 @angular/common/fesm2022/http.mjs:
+  (**
+   * @license Angular v19.2.9
+   * (c) 2010-2025 Google LLC. https://angular.io/
+   * License: MIT
+   *)
+
 @angular/platform-browser/fesm2022/platform-browser.mjs:
   (**
-   * @license Angular v19.2.11
+   * @license Angular v19.2.9
    * (c) 2010-2025 Google LLC. https://angular.io/
    * License: MIT
    *)
 */
-//# sourceMappingURL=chunk-KYF2GONC.js.map
+//# sourceMappingURL=chunk-WFTW3MX2.js.map
