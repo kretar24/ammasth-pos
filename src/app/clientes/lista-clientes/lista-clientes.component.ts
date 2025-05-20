@@ -56,6 +56,7 @@ export class ListaClientesComponent {
   diasVencidos: number = 0;
   interesesAplicados: boolean = false;
   montoInteres: number = 0;
+  processingPayment: boolean = false;
 
   constructor(private supabase: SupabaseService, private storage: StorageService) { }
 
@@ -163,7 +164,7 @@ export class ListaClientesComponent {
     if (!transaction || transaction.interesesAplicados) return;
     
     transaction.interestamount = this.calcularInteresesFactura(transaction);
-    const update = await this.supabase.updateInterestByCompany(transaction.custtransid, transaction.interesCalculado, this.companyId);
+    const update = await this.supabase.updateInterestByCompany(transaction.custtransid, transaction.interestamount, this.companyId);
     transaction.interesesAplicados = true;
     transaction.interesAPagar = 0;
     
@@ -196,7 +197,7 @@ export class ListaClientesComponent {
     this.interesesAplicados = false;
     this.montoInteres = 0;
     this.diasVencidos = 0;
-
+    this.paymentNumber = '';
     this.clientTransactions = [];
   }
 
@@ -270,58 +271,78 @@ export class ListaClientesComponent {
 
   // Método para aplicar el pago
   async applyPayment() {
-    const paymentsToApply = this.clientTransactions
-      .filter(t => t.selected && t.applyAmount > 0)
-      .map(t => ({
-        transactionId: t.invoiceid,
-        documentid: t.invoiceconsecutive,
-        totalamount : t.totalamount,
-        pendingamount: t.pendingamount,
-        amount: t.applyAmount,
-        lines: t.itemdetails,
-        doctype: t.doctype,
-      }));
+    if (this.processingPayment) return;
 
-    this.selectedDocuments = paymentsToApply;
+    this.processingPayment = true;
 
-    // Aquí deberías hacer la llamada a tu servicio para guardar los pagos
-    console.log('Pagos a aplicar:', paymentsToApply);
+    try {
+      const paymentsToApply = this.clientTransactions
+        .filter(t => t.selected && t.applyAmount > 0)
+        .map(t => ({
+          transactionId: t.invoiceid,
+          documentid: t.invoiceconsecutive,
+          totalamount : t.totalamount,
+          pendingamount: t.pendingamount,
+          amount: t.applyAmount,
+          lines: t.itemdetails,
+          doctype: t.doctype,
+          interestapplied: t.interesAPagar,
+        }));
 
-    const consecutive = await this.supabase.getSequenceByCompany('Recibo', this.companyId);
-    const formattedId = 'RE-' + String(consecutive).padStart(9, '0');
+      this.selectedDocuments = paymentsToApply;
 
-    const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedClient.customerid, this.companyId)
-    
-    for (const payment of paymentsToApply) {
-      const resultLine = await this.supabase.createTransactionByCompany(String(payment.transactionId), payment.amount, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
-      if (payment.doctype === 'Apartado' && payment.pendingamount - payment.amount === 0) {
-        for (const line of payment.lines) {
-          const result = await this.supabase.createItemMovementWithoutDestiny(line.itemid, environment.ALMACEN, environment.UBICACION, environment.APARTADO, line.quantity, this.companyId, 'Salida de Apartado');
+      // Aquí deberías hacer la llamada a tu servicio para guardar los pagos
+      console.log('Pagos a aplicar:', paymentsToApply);
+
+      const consecutive = await this.supabase.getSequenceByCompany('Recibo', this.companyId);
+      const formattedId = 'RE-' + String(consecutive).padStart(9, '0');
+      this.paymentNumber = formattedId;
+
+      const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedClient.customerid, this.companyId)
+      
+      for (const payment of paymentsToApply) {
+        const resultLine = await this.supabase.createTransactionByCompany(String(payment.transactionId), payment.amount, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
+        if (payment.interestapplied > 0) {
+          const pagoInteres = await this.supabase.createTransactionByCompany(String(payment.transactionId), payment.interestapplied, 0, result, this.selectedClient.customerid, this.companyId, 'Intereses');
+        }
+        
+        if (payment.doctype === 'Apartado' && payment.pendingamount - payment.amount === 0) {
+          for (const line of payment.lines) {
+            const result = await this.supabase.createItemMovementWithoutDestiny(line.itemid, environment.ALMACEN, environment.UBICACION, environment.APARTADO, line.quantity, this.companyId, 'Salida de Apartado');
+          }
         }
       }
+
+      if (this.cashPaymentAmount > 0) {
+        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId);
+      }
+
+      if (this.cardPaymentAmount > 0) {
+        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.cardPaymentAmount, this.companyId);
+      }
+
+      if (this.sinpePaymentAmount > 0) {
+        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.cashPaymentAmount, this.companyId);
+      }
+
+      if (this.transferPaymentAmount > 0) {
+        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.cardPaymentAmount, this.companyId);
+      }
+
+      const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
+      this.generatePaymentReport();
+      // this.closePaymentModal();
+
+      alert('Pago aplicado con éxito');
+    } catch (error) {
+      // Manejo de errores
+      console.error('Error al procesar el pago:', error);
+      alert('Error al procesar el pago. Por favor, inténtalo de nuevo.');
+    } finally {
+      // Asegúrate de que processingPayment vuelva a false incluso si hay errores
+      this.processingPayment = false;
     }
-
-    if (this.cashPaymentAmount > 0) {
-      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId);
-    }
-
-    if (this.cardPaymentAmount > 0) {
-      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.cardPaymentAmount, this.companyId);
-    }
-
-    if (this.sinpePaymentAmount > 0) {
-      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.cashPaymentAmount, this.companyId);
-    }
-
-    if (this.transferPaymentAmount > 0) {
-      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.cardPaymentAmount, this.companyId);
-    }
-
-    const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
-    this.generatePaymentReport();
-    this.closePaymentModal();
-
-    alert('Pago aplicado con éxito');
+    
   }
 
   getTotalPendingAmount(): number {
@@ -352,63 +373,146 @@ export class ListaClientesComponent {
   
   generatePaymentReport() {
     // Generar un número de recibo único
-    this.paymentNumber = 'PAG-' + new Date().getTime().toString().slice(-6);
+    // this.paymentNumber = 'PAG-' + new Date().getTime().toString().slice(-6);
     
     // Mostrar el modal del reporte
     this.showPaymentReportModal = true;
-    
-    // Generar código de barras si es necesario
-    setTimeout(() => {
-      this.generatePaymentBarcode();
-    }, 100);
+  
   }
   
   // Método para cerrar el modal de reporte
   closePaymentReportModal() {
     this.showPaymentReportModal = false;
+    this.closePaymentModal();
   }
   
-  // Método para imprimir el reporte
   printPaymentReport() {
     const printElement = document.getElementById('paymentReportForPrinting');
     if (!printElement) {
       console.error('Payment report element not found');
       return;
     }
-    const printContents = printElement.innerHTML;
-    const originalContents = document.body.innerHTML;
     
-    document.body.innerHTML = `
-      <html>
-        <head>
-          <title>Recibo de Pago</title>
-          <style>
-            body {
-              font-family: 'Courier New', monospace;
-              font-size: 12px;
-              line-height: 1.3;
-              color: #000;
-              background: #fff;
-              width: 80mm;
-              margin: 0 auto;
-              padding: 5mm;
-            }
-            @media print {
-              body {
-                width: 80mm;
-              }
-            }
-          </style>
-        </head>
-        <body>
-          ${printContents}
-        </body>
-      </html>
+    // Crear una ventana emergente para la impresión
+    const printWindow = window.open('', '_blank', 'width=800,height=600');
+    
+    if (!printWindow) {
+      alert('Por favor, permite las ventanas emergentes para imprimir el reporte.');
+      return;
+    }
+    
+    // Estilos mejorados para el reporte
+    const printStyles = `
+      <style>
+        @page {
+          size: 80mm auto;
+          margin: 0mm;
+        }
+        body {
+          font-family: 'Courier New', monospace;
+          font-size: 12px;
+          margin: 0;
+          padding: 5mm;
+          width: 70mm;
+        }
+        .receipt {
+          width: 100%;
+        }
+        .text-center {
+          text-align: center;
+        }
+        .text-right {
+          text-align: right;
+        }
+        .font-bold {
+          font-weight: bold;
+        }
+        .border-t {
+          border-top: 1px solid #000;
+        }
+        .border-b {
+          border-bottom: 1px solid #000;
+        }
+        .my-2 {
+          margin-top: 2mm;
+          margin-bottom: 2mm;
+        }
+        .py-1 {
+          padding-top: 1mm;
+          padding-bottom: 1mm;
+        }
+        .mb-4 {
+          margin-bottom: 4mm;
+        }
+        .mb-1 {
+          margin-bottom: 1mm;
+        }
+        .mt-1 {
+          margin-top: 1mm;
+        }
+        .mt-2 {
+          margin-top: 2mm;
+        }
+        .pt-1 {
+          padding-top: 1mm;
+        }
+        .pt-2 {
+          padding-top: 2mm;
+        }
+        .pb-1 {
+          padding-bottom: 1mm;
+        }
+        .flex {
+          display: flex;
+        }
+        .justify-between {
+          justify-content: space-between;
+        }
+        .truncate {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .text-sm {
+          font-size: 10px;
+        }
+        .text-xs {
+          font-size: 8px;
+        }
+        .text-lg {
+          font-size: 14px;
+        }
+      </style>
     `;
     
-    window.print();
+    // Escribir el contenido en la ventana emergente con los estilos mejorados
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Recibo de Pago ${this.paymentNumber}</title>
+          ${printStyles}
+        </head>
+        <body>
+          <div class="receipt">
+            ${printElement.innerHTML}
+          </div>
+          <script>
+            window.onload = function() {
+              window.print();
+              setTimeout(function() {
+                window.close();
+              }, 500);
+            };
+          </script>
+        </body>
+      </html>
+    `);
     
-    document.body.innerHTML = originalContents;
+    printWindow.document.close();
+    
+    // Cerrar el modal después de abrir la ventana de impresión
+    this.showPaymentReportModal = false;
   }
   
   // Método para generar código de barras para el recibo de pago
@@ -428,7 +532,7 @@ export class ListaClientesComponent {
   
   // Métodos para calcular los totales
   getTotalOriginalAmount() {
-    return this.selectedDocuments.reduce((total, doc) => total + doc.totalamount, 0);
+    return this.selectedDocuments.reduce((total, doc) => total + doc.pendingamount, 0);
   }
   
   getTotalAppliedAmount() {

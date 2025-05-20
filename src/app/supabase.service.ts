@@ -1495,7 +1495,7 @@ export class SupabaseService {
     return data;
   }
 
-  async createTransactionByCompany(docuRef: string, amount: number, pendingAmount: number, origDoc: number, customerid: number, companyId: number, docType: string) {
+  async createTransactionByCompany(docuRef: string, amount: number, pendingAmount: number, origDoc: number, customerid: number, companyId: number, docType: string, interestAmount: number = 0) {
     const { data, error } = await this.supabase.rpc('create_transaction_by_company', 
       {
         docuref: docuRef,
