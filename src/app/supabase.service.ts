@@ -1793,4 +1793,18 @@ export class SupabaseService {
     }
     return data;
   }
+
+  async updateInterestByCompany(custTransId: number, interestAmount: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('update_interest_by_transaction_by_company', 
+      {
+        custtransid: custTransId,
+        interestamount: interestAmount,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener informacion de empresa:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }

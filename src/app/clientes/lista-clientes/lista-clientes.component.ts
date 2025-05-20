@@ -115,14 +115,23 @@ export class ListaClientesComponent {
   }
 
   isInvoiceOverdue(invoice: any): boolean {
+    let fechaUltimoInteres;
     if (!invoice || !invoice.duedate) return false;
     
     const fechaVencimiento = new Date(invoice.duedate);
+    if (invoice.lastdateinterestapplied !== null) {
+      fechaUltimoInteres = new Date(invoice.lastdateinterestapplied);
+    }
     const fechaActual = new Date();
-    
+
     // Resetear las horas para comparar solo fechas
     fechaVencimiento.setHours(0, 0, 0, 0);
     fechaActual.setHours(0, 0, 0, 0);
+
+    if (fechaUltimoInteres !== undefined) {
+      fechaUltimoInteres.setHours(0, 0, 0, 0);
+      if ( fechaActual > fechaUltimoInteres) return true;
+    }
     
     return fechaVencimiento < fechaActual;
   }
@@ -149,11 +158,12 @@ export class ListaClientesComponent {
   }
   
   // Método para aplicar intereses a una factura específica
-  aplicarInteresesFactura(index: number): void {
+  async aplicarInteresesFactura(index: number) {
     const transaction = this.clientTransactions[index];
     if (!transaction || transaction.interesesAplicados) return;
     
     transaction.interesCalculado = this.calcularInteresesFactura(transaction);
+    const update = await this.supabase.updateInterestByCompany(transaction.custtransid, transaction.interesCalculado, this.companyId);
     transaction.interesesAplicados = true;
     transaction.interesAPagar = 0;
     
