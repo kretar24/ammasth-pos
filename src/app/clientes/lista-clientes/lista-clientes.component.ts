@@ -130,7 +130,7 @@ export class ListaClientesComponent {
 
     if (fechaUltimoInteres !== undefined) {
       fechaUltimoInteres.setHours(0, 0, 0, 0);
-      if ( fechaActual > fechaUltimoInteres) return true;
+      if (fechaActual.getTime() === fechaUltimoInteres.getTime()) return false;
     }
     
     return fechaVencimiento < fechaActual;
@@ -162,7 +162,7 @@ export class ListaClientesComponent {
     const transaction = this.clientTransactions[index];
     if (!transaction || transaction.interesesAplicados) return;
     
-    transaction.interesCalculado = this.calcularInteresesFactura(transaction);
+    transaction.interestamount = this.calcularInteresesFactura(transaction);
     const update = await this.supabase.updateInterestByCompany(transaction.custtransid, transaction.interesCalculado, this.companyId);
     transaction.interesesAplicados = true;
     transaction.interesAPagar = 0;
@@ -235,7 +235,7 @@ export class ListaClientesComponent {
         let montoAplicado = transaction.applyAmount || 0;
         
         // Sumar intereses si están aplicados
-        if (transaction.interesesAplicados) {
+        if (transaction.interesesAplicados || transaction.interesAPagar > 0) {
           montoAplicado += transaction.interesAPagar || 0;
         }
         
@@ -329,7 +329,7 @@ export class ListaClientesComponent {
       return 0;
     }
     return this.clientTransactions.reduce((total, transaction) => {
-      return total + (transaction.pendingamount || 0);
+      return total + ((transaction.pendingamount + transaction.interestamount) || 0);
     }, 0);
   }
   

@@ -43,6 +43,7 @@ tipoCierre: string = '';
 
 showDifferenceModal: boolean = false;
 hasDifference: boolean = false;
+mostrarModal: boolean = false;
 
 totalContado: number = 0;
 notasCierre: string = '';
@@ -134,7 +135,6 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
       alert('Por favor, ingrese una nota explicando la diferencia encontrada.');
       return;
     }
-    this.cerrarModalDiferencias();
     await this.crearCierre();
     this.notasCierre = '';
   }
@@ -142,7 +142,8 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
   async crearCierre() {
     const resultado = await this.supabase.createCashClosureByCompany(this.totalContado, (this.efectivo - this.gastos), this.contador50mil, this.contador20mil, this.contador10mil, this.contador5mil, this.contador2mil, this.contador1mil, this.contador500, this.contador100, this.contador50, this.contador25, this.contador10, this.contador5, this.tipoCierre, this.notasCierre, this.companyId);
     alert(resultado);
-    this.imprimirReporte();
+    this.showDifferenceModal = false
+    await this.mostrarVistaPrevia();
   }
 
   async validarTipoCierre() {
@@ -188,51 +189,83 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
   }
 
   imprimirReporte() {
-    // Crear una ventana de impresión
-    const printElement = document.getElementById('reporteImpresion');
-    if (!printElement) {
-      console.error('Print element not found');
+    const contenidoReporte = document.getElementById('reporteImpresion');
+    
+    if (!contenidoReporte) return;
+    
+    // Crear una ventana para imprimir
+    const ventanaImpresion = window.open('', '_blank', 'width=800,height=600');
+    
+    if (!ventanaImpresion) {
+      alert('Por favor, permite las ventanas emergentes para imprimir el reporte.');
       return;
     }
-    const printContents = printElement.innerHTML;
-    const originalContents = document.body.innerHTML;
     
-    // Preparar el documento para impresión
-    document.body.innerHTML = `
+    // Crear el contenido HTML para la ventana de impresión
+    ventanaImpresion.document.write(`
+      <!DOCTYPE html>
       <html>
-        <head>
-          <title>Reporte de Cierre de Caja</title>
-          <style>
+      <head>
+        <title>Reporte de Cierre de Caja</title>
+        <style>
+          body {
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+          }
+          .text-center {
+            text-align: center;
+          }
+          .mb-4 {
+            margin-bottom: 16px;
+          }
+          .mt-2 {
+            margin-top: 8px;
+          }
+          .flex {
+            display: flex;
+          }
+          .justify-between {
+            justify-content: space-between;
+          }
+          .font-bold {
+            font-weight: bold;
+          }
+          @media print {
             body {
-              font-family: 'Courier New', monospace;
-              font-size: 12px;
-              line-height: 1.3;
-              color: #000;
-              background: #fff;
-              width: 80mm;
-              margin: 0 auto;
-              padding: 5mm;
+              padding: 0;
+              margin: 0;
             }
-            .text-center { text-align: center; }
-            .font-bold { font-weight: bold; }
-            .flex { display: flex; }
-            .justify-between { justify-content: space-between; }
-            .mb-2 { margin-bottom: 0.5rem; }
-            .mb-4 { margin-bottom: 1rem; }
-            .mt-2 { margin-top: 0.5rem; }
-            .mt-8 { margin-top: 2rem; }
-          </style>
-        </head>
-        <body>
-          ${printContents}
-        </body>
+          }
+        </style>
+      </head>
+      <body>
+        ${contenidoReporte.innerHTML}
+        <script>
+          window.onload = function() {
+            window.print();
+            setTimeout(function() {
+              window.close();
+            }, 500);
+          };
+        </script>
+      </body>
       </html>
-    `;
+    `);
     
-    // Imprimir
-    window.print();
-    
-    // Restaurar el contenido original
-    document.body.innerHTML = originalContents;
+    ventanaImpresion.document.close();
+    this.cerrarModal();
+    this.cerrarModalDiferencias();
+  }
+
+  // Agregar estos métodos a tu clase
+  mostrarVistaPrevia() {
+    this.mostrarModal = true;
+  }
+
+  cerrarModal() {
+    this.mostrarModal = false;
+    this.cerrarModalDiferencias();
   }
 }
