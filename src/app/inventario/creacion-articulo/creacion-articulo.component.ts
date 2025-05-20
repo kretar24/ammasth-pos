@@ -95,6 +95,7 @@ export class CreacionArticuloComponent  implements OnInit, AfterViewInit {
 
     const inventory = await this.supabase.createItemMovement(this.articuloForm.get('codigo')?.value, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, this.articuloForm.get('cantidadDisponible')?.value, this.companyId, 'Ingreso inicial');
     const price = await this.supabase.saveItemPriceByCompany(this.articuloForm.get('codigo')?.value, this.articuloForm.get('precioUnitario')?.value, 3, 0, this.companyId);
+    this.articuloForm.reset();
     // this.showEtiquetaModalMethod(this.itemId);
     } else {
       // Marcar todos los campos como tocados para mostrar errores
