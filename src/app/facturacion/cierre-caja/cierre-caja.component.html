@@ -228,6 +228,169 @@
         </div>
     </div>
 
+    <div *ngIf="mostrarModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Overlay de fondo -->
+            <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" (click)="cerrarModal()"></div>
+            
+            <!-- Panel del modal -->
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full relative z-[9999]">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+                            Vista Previa del Reporte
+                        </h3>
+                        <button 
+                            type="button" 
+                            class="rounded-full p-1 hover:bg-gray-200 focus:outline-none transition-colors"
+                            (click)="cerrarModal()">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 hover:text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Contenido del reporte -->
+                    <div class="bg-white text-black p-4 border border-gray-300 rounded-lg" style="font-family: 'Courier New', monospace;">
+                        <!-- Encabezado del Reporte -->
+                        <div class="text-center mb-4">
+                            <h2 class="text-xl font-bold">REPORTE DE CIERRE DE CAJA</h2>
+                            <p>{{ currentDate | date:'dd/MM/yyyy HH:mm' }}</p>
+                            <p class="font-bold mt-2">{{ tipoCierre === 'caja' ? 'CIERRE DE CAJA GENERAL' : 'CIERRE DE CAJA CHICA' }}</p>
+                            <p>----------------------------------------</p>
+                        </div>
+                        
+                        <!-- Información de Ventas (solo para cierre general) -->
+                        <div *ngIf="tipoCierre === 'caja'">
+                            <h3 class="font-bold">RESUMEN DE VENTAS</h3>
+                            <div class="flex justify-between">
+                                <span>Ventas de Contado:</span>
+                                <span>₡{{montoContado}}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Ventas de Crédito:</span>
+                                <span>₡{{montoCredito}}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Apartados:</span>
+                                <span>₡{{montoApartado}}</span>
+                            </div>
+                            <div class="flex justify-between font-bold">
+                                <span>Total Ventas:</span>
+                                <span>₡{{montoCredito + montoApartado + montoContado}}</span>
+                            </div>
+                            <p>----------------------------------------</p>
+                            
+                            <h3 class="font-bold">MÉTODOS DE PAGO</h3>
+                            <div class="flex justify-between">
+                                <span>Efectivo:</span>
+                                <span>₡{{(efectivo - gastos)}}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Tarjeta:</span>
+                                <span>₡{{tarjeta}}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>SINPE:</span>
+                                <span>₡{{sinpe}}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Transferencia:</span>
+                                <span>₡{{transferencia}}</span>
+                            </div>
+                            <p>----------------------------------------</p>
+                        </div>
+                        
+                        <!-- Información de Caja Chica -->
+                        <div *ngIf="tipoCierre === 'cajachica'">
+                            <h3 class="font-bold">DETALLE DE CAJA CHICA</h3>
+                            <div class="flex justify-between font-bold">
+                                <span>Monto Inicial:</span>
+                                <span>₡{{montoInicial}}</span>
+                            </div>
+                            <div class="flex justify-between font-bold">
+                                <span>Monto Final:</span>
+                                <span>₡{{totalContado}}</span>
+                            </div>
+                            <div class="flex justify-between font-bold">
+                                <span>Diferencia:</span>
+                                <span>₡{{totalContado - montoInicial}}</span>
+                            </div>
+                            <p>----------------------------------------</p>
+                        </div>
+                        
+                        <!-- Conteo de Efectivo -->
+                        <h3 class="font-bold">CONTEO DE EFECTIVO</h3>
+                        <div class="flex justify-between">
+                            <span>Billetes de ₡50,000:</span>
+                            <span>{{contador50mil}} (₡{{contador50mil * 50000}})</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Billetes de ₡20,000:</span>
+                            <span>{{contador20mil}} (₡{{contador20mil * 20000}})</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Billetes de ₡10,000:</span>
+                            <span>{{contador10mil}} (₡{{contador10mil * 10000}})</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Billetes de ₡5,000:</span>
+                            <span>{{contador5mil}} (₡{{contador5mil * 5000}})</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Billetes de ₡2,000:</span>
+                            <span>{{contador2mil}} (₡{{contador2mil * 2000}})</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Billetes de ₡1,000:</span>
+                            <span>{{contador1mil}} (₡{{contador1mil * 1000}})</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Monedas de ₡500:</span>
+                            <span>{{contador500}} (₡{{contador500 * 500}})</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Monedas de ₡100:</span>
+                            <span>{{contador100}} (₡{{contador100 * 100}})</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Monedas de ₡50:</span>
+                            <span>{{contador50}} (₡{{contador50 * 50}})</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Monedas de ₡25:</span>
+                            <span>{{contador25}} (₡{{contador25 * 25}})</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Monedas de ₡10:</span>
+                            <span>{{contador10}} (₡{{contador10 * 10}})</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Monedas de ₡5:</span>
+                            <span>{{contador5}} (₡{{contador5 * 5}})</span>
+                        </div>
+                        <p>----------------------------------------</p>
+                        
+                        <!-- Total -->
+                        <div class="flex justify-between font-bold">
+                            <span>TOTAL CONTADO:</span>
+                            <span>₡{{totalContado}}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Botones de acción -->
+                    <div class="mt-4 flex justify-end">
+                        <button 
+                            (click)="imprimirReporte()" 
+                            class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                            Imprimir
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="reporteImpresion" class="hidden">
         <div class="bg-white text-black p-4 max-w-md mx-auto" style="font-family: 'Courier New', monospace;">
             <!-- Encabezado del Reporte -->
