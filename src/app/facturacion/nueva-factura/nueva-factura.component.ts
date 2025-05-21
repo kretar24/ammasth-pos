@@ -91,6 +91,18 @@ export class NuevaFacturaComponent {
   claveAutorizacion: string = '';
   diasApartado: number = 0;
 
+  showCreateClientModal: boolean = false;
+  newClient = {
+    cedula: '',
+    nombre: '',
+    direccion: '',
+    telefono: '',
+    tipoCliente: 0,
+    limiteCredito: 0,
+    limiteCreditoDias: 0
+  };
+  tiposClientes: any[] = []; // Deberás cargar esto desde tu API
+
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
   async ngOnInit() {
@@ -103,6 +115,7 @@ export class NuevaFacturaComponent {
     this.diasApartado = this.storage.getItem('diasApartado');
     await this.loadClients();
     await this.loadArticulos();
+    await this.loadTipoClientes();
     this.calculateTotals();
   }
 
@@ -118,6 +131,10 @@ export class NuevaFacturaComponent {
 
   async loadArticulos() {
     this.itemList = await this.supabase.getItemsWithPriceAndInventoryByCompany(3, this.companyId);
+  }
+
+  async loadTipoClientes() {
+    this.tiposClientes = await this.supabase.loadCustomerType(this.companyId);
   }
 
   openClientModal(): void {
@@ -278,7 +295,7 @@ export class NuevaFacturaComponent {
   }
 
   removeItem(item: any): void {
-    this.items = this.items.filter(i => i.id !== item.id);
+    this.items = this.items.filter(i => i.itemid !== item.itemid);
     this.calculateTotals();
   }
 
@@ -818,5 +835,62 @@ getItemPriceWithoutTax(item: any): number {
       this.autorizado = false;
       this.mensajeAutorizacion = 'Clave incorrecta. Intente nuevamente.';
     }
+  }
+
+  openCreateClientModal() {
+    this.showCreateClientModal = true;
+  }
+  
+  closeCreateClientModal() {
+    this.showCreateClientModal = false;
+    // Limpiar los campos
+    this.newClient = {
+      cedula: '',
+      nombre: '',
+      direccion: '',
+      telefono: '',
+      tipoCliente: 0,
+      limiteCredito: 0,
+      limiteCreditoDias: 0
+    };
+  }
+
+  isNewClientValid() {
+    // Validación básica
+    return this.newClient.cedula && this.newClient.nombre && this.newClient.tipoCliente;
+  }
+
+  async saveNewClient() {
+    // Aquí debes implementar la lógica para guardar el cliente
+    // Por ejemplo:
+    const clientData = {
+      cedula: this.newClient.cedula,
+      customername: this.newClient.nombre,
+      address: this.newClient.direccion,
+      phone: this.newClient.telefono,
+      customertype: this.newClient.tipoCliente,
+      creditlimit: this.newClient.limiteCredito,
+      creditdays: this.newClient.limiteCreditoDias,
+      montopendiente: 0, // Cliente nuevo sin deuda
+      status: 'Activo'
+    };
+  
+    const result = await this.supabase.saveCustomerWithCredit(
+        clientData.customername,
+        clientData.customertype,
+        1, 
+        3,
+        clientData.phone,
+        '',
+        clientData.address,
+        clientData.creditlimit,
+        clientData.creditdays,
+        clientData.cedula,
+        this.companyId
+      );
+      
+      alert('Cliente creado exitosamente');
+      await this.loadClients();
+      this.closeCreateClientModal();
   }
 }

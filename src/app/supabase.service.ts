@@ -604,7 +604,7 @@ export class SupabaseService {
                                 address: string,
                                 creditLimit: number, 
                                 creditLimitDays: number, 
-                                cedula: number, 
+                                cedula: string, 
                                 companyId: number) {
     const { data, error } = await this.supabase.rpc('save_customer_with_credit_by_company', {
                                                       custname: custName,
