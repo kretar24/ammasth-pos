@@ -818,109 +818,83 @@
           </div>
         </div>
   
-        <div id="invoiceReceiptForPrinting" class="border border-gray-300 p-4 bg-white text-black" style="width: 80mm; margin: 0 auto; font-family: 'Courier New', monospace; font-size: 12px;">
-          <!-- Store Header -->
-          <div class="text-center mb-4">
-            <h2 class="text-lg font-bold">{{companyName}}</h2>
-            <p>Cédula: {{cedula}}</p>
-            <p>Tel: (506){{telefono}}</p>
-            <p>Grecia, Alajuela</p>
-            <div class="border-t border-b border-gray-300 my-2 py-1">
-              <p>FACTURA #: {{invoiceNumber}}</p>
-              <p>FECHA: {{currentDate | date:'dd/MM/yyyy HH:mm'}}</p>
-              <p *ngIf="selectedClient">CLIENTE: {{selectedClient.customername}}</p>
-              <p *ngIf="selectedClient">CÉDULA: {{selectedClient.cedula}}</p>
+        <div id="invoiceReceiptForPrinting" >
+          <div style="width: 80mm; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.2;">
+            <!-- Encabezado -->
+            <div style="text-align: center; margin-bottom: 10px;">
+              <div style="font-size: 14px; font-weight: bold;">{{companyName}}</div>
+              <div>Cédula: {{cedula}}</div>
+              <div>Tel: {{telefono}}</div>
+              <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
             </div>
-          </div>
-            <!-- Add barcode for invoice -->
-          <div class="flex justify-center my-2">
-            <svg #invoiceBarcodeElement></svg>
-          </div>
-          <!-- Items List - Improved layout -->
-          <div class="mb-4">
-            <!-- Header row with clear borders -->
-            <div class="border-b-2 border-gray-400 pb-1 mb-2 font-bold text-xs">
-              <table style="width: 100%; table-layout: fixed;">
-                <tr>
-                  <td style="width: 50%;">DESCRIPCIÓN</td>
-                  <td style="width: 12%; text-align: right;">CANT</td>
-                  <td style="width: 18%; text-align: right;">PRECIO</td>
-                  
-                  <td style="width: 20%; text-align: right;">TOTAL</td>
-                </tr>
-              </table>
+        
+            <!-- Información de la factura -->
+            <div style="margin-bottom: 10px;">
+              <div>FACTURA #: {{invoiceNumber}}</div>
+              <div>FECHA: {{currentDate | date:'dd/MM/yyyy HH:mm'}}</div>
+              <div>CLIENTE: {{selectedClient?.customername}}</div>
+              <div>CÉDULA: {{selectedClient?.cedula}}</div>
+              <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
             </div>
-            
-            <!-- Items with improved spacing -->
-            <div *ngFor="let item of items" class="mb-2 text-xs">
-              <table style="width: 100%; table-layout: fixed;">
-                <tr>
-                  <td style="width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{item.itemname}}</td>
-                  <td style="width: 12%; text-align: right;">{{item.quantity}}</td>
-                  <td style="width: 18%; text-align: right;">₡{{getItemPriceWithoutTax(item) | number:'1.0-0'}}</td>
-                  
-                  <td style="width: 20%; text-align: right;">₡{{getItemTotal(item) | number:'1.0-0'}}</td>
-                </tr>
-              </table>
-              <!-- Add a light separator between items -->
-              <div class="border-b border-gray-200 mt-1"></div>
+
+            <div class="flex justify-center my-2">
+              <svg #invoiceBarcodeElement></svg>
             </div>
-          </div>
-          
-          <!-- Totals Section - Improved spacing -->
-          <div class="border-t-2 border-gray-400 pt-2 mb-4">
-            <table style="width: 100%;">
-              <tr>
-                <td style="width: 60%; text-align: left;">SUBTOTAL:</td>
-                <td style="width: 40%; text-align: right;">₡{{subtotalWithoutTax | number:'1.0-0'}}</td>
-              </tr>
-              <tr *ngIf="discount > 0">
-                <td style="width: 60%; text-align: left;">DESCUENTO ({{discount}}%):</td>
-                <td style="width: 40%; text-align: right;">-₡{{(subtotalWithoutTax * discount / 100) | number:'1.0-0'}}</td>
-              </tr>
-              <tr>
-                <td style="width: 60%; text-align: left;">IVA (13%):</td>
-                <td style="width: 40%; text-align: right;">₡{{totalTax | number:'1.0-0'}}</td>
-              </tr>
-              <tr class="font-bold border-t border-gray-400 mt-1">
-                <td style="width: 60%; text-align: left; padding-top: 4px;">TOTAL:</td>
-                <td style="width: 40%; text-align: right; padding-top: 4px;">₡{{total | number:'1.0-0'}}</td>
-              </tr>
-            </table>
-            
-            <!-- Payment Method -->
-            <div class="mt-3 border-t border-gray-300 pt-2">
-              <table style="width: 100%;">
-                <tr>
-                  <td style="width: 60%; text-align: left;">MÉTODO DE PAGO:</td>
-                  <td style="width: 40%; text-align: right;">{{paymentMethod === 'efectivo' ? 'EFECTIVO' : 
-                          paymentMethod === 'sinpe' ? 'SINPE' : 
-                          paymentMethod === 'tarjeta' ? 'TARJETA' : ''}}</td>
-                </tr>
-                <tr *ngIf="paymentMethod === 'efectivo'">
-                  <td style="width: 60%; text-align: left;">RECIBIDO:</td>
-                  <td style="width: 40%; text-align: right;">₡{{cashAmount | number:'1.0-0'}}</td>
-                </tr>
-                <tr *ngIf="paymentMethod === 'efectivo'">
-                  <td style="width: 60%; text-align: left;">CAMBIO:</td>
-                  <td style="width: 40%; text-align: right;">₡{{cashChange | number:'1.0-0'}}</td>
-                </tr>
-                <tr *ngIf="paymentMethod === 'sinpe' || paymentMethod === 'tarjeta'">
-                  <td style="width: 60%; text-align: left;">REFERENCIA:</td>
-                  <td style="width: 40%; text-align: right;">{{referenceNumber}}</td>
-                </tr>
-              </table>
+        
+            <!-- Encabezado de detalles -->
+            <div style="display: grid; grid-template-columns: 32mm 10mm 13mm 15mm; margin-bottom: 5px; font-weight: bold;">
+              <div>DESCRIPCIÓN</div>
+              <div style="text-align: center;">CANT</div>
+              <div style="text-align: right;">PRECIO</div>
+              <div style="text-align: right;">TOTAL</div>
             </div>
-          </div>
-          
-          <!-- Notes Section -->
-          <div class="border-t border-gray-300 pt-2 text-center">
-            <p>¡GRACIAS POR SU COMPRA!</p>
-            <p *ngIf="isApartado" class="font-bold">*** APARTADO ***</p>
-            <p *ngIf="selectedClient" class="text-xs mt-2">Cliente: {{selectedClient.customername}}</p>
-            <p *ngIf="selectedClient?.phone" class="text-xs">Tel: {{selectedClient.phone}}</p>
-            <p class="text-xs mt-2">Para consultas o reclamos, favor presentar esta factura.</p>
-            <p class="text-xs">{{leyenda}}</p>
+        
+            <!-- Detalles de productos -->
+            <div style="border-bottom: 1px dashed #000; margin-bottom: 10px;">
+              <div *ngFor="let item of items" style="display: grid; grid-template-columns: 32mm 10mm 13mm 15mm; margin-bottom: 5px;">
+                <div style="white-space: normal; word-wrap: break-word;">{{item.itemname}}</div>
+                <div style="text-align: center;">{{item.quantity}}</div>
+                <div style="text-align: right; padding-right: 2mm;">₡{{item.price | number:'1.0-0'}}</div>
+                <div style="text-align: right;">₡{{getItemTotal(item) | number:'1.0-0'}}</div>
+              </div>
+            </div>
+        
+            <!-- Totales -->
+            <div style="margin-left: auto; width: 35mm;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                <span>SUBTOTAL:</span>
+                <span>₡{{subtotal | number:'1.0-0'}}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                <span>IVA (13%):</span>
+                <span>₡{{totalTax | number:'1.0-0'}}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-weight: bold; margin-top: 5px;">
+                <span>TOTAL:</span>
+                <span>₡{{total | number:'1.0-0'}}</span>
+              </div>
+            </div>
+        
+            <!-- Método de pago -->
+            <div style="margin-top: 10px; text-align: center;">
+              <div>MÉTODO DE PAGO: {{paymentMethod | uppercase}}</div>
+              <div *ngIf="referenceNumber">REF: {{referenceNumber}}</div>
+              <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
+            </div>
+        
+            <!-- Pie de página -->
+            <div style="text-align: center; font-size: 11px; margin-top: 10px;">
+              <div>¡GRACIAS POR SU COMPRA!</div>
+              <div>Cliente: {{selectedClient?.customername}}</div>
+              <div>Tel: {{selectedClient?.phone}}</div>
+              <div>Para consultas o reclamos, favor presentar esta factura.</div>
+              <div>{{leyenda}}</div>
+            </div>
+        
+            <!-- Código de barras -->
+            <div style="text-align: center; margin-top: 10px;">
+              <svg id="barcode"></svg>
+            </div>
           </div>
         </div>
       </div>

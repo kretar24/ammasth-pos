@@ -89,16 +89,18 @@ export class NuevaFacturaComponent {
 
   mensajeAutorizacion: string = '';
   claveAutorizacion: string = '';
+  diasApartado: number = 0;
 
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
     const result = await this.supabase.getCompanyInfo(this.companyId);
-    this.companyName = result[0].companyname || '';
-    this.cedula = result[0].cedula || '';
-    this.telefono = result[0].telefono || '';
-    this.leyenda = result[0].leyendafactura || '';
+    this.companyName = this.storage.getItem('companyName');
+    this.cedula = this.storage.getItem('cedula');
+    this.telefono = this.storage.getItem('telefono');
+    this.leyenda = this.storage.getItem('leyendaFactura');
+    this.diasApartado = this.storage.getItem('diasApartado');
     await this.loadClients();
     await this.loadArticulos();
     this.calculateTotals();
@@ -405,7 +407,7 @@ async completePayment() {
       pendingAmountForThis = this.totalConSaldo;
     }
 
-    const daysToAdd = this.isApartado? 45: this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado? this.selectedClient.creditlimitdays: 0;
+    const daysToAdd = this.isApartado? this.diasApartado: this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado? this.selectedClient.creditlimitdays: 0;
     const dueDate = this.calculateDueDate(daysToAdd);
     const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, this.total, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId, docType, dueDate);
 
@@ -492,13 +494,13 @@ async createPayment(invoiceid: number) {
   }
 }
 
-resetForm(): void {
+async resetForm() {
   this.selectedClient = null;
   this.items = [];
   this.discount = 0;
   this.isApartado = false;
   this.calculateTotals();
-  this.invoiceNumber = 'FAC-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+  await this.loadArticulos();
 }
 
   // Other Methods
@@ -596,9 +598,7 @@ closeInvoiceReceiptModal(): void {
   this.resetForm();
 }
 
-// Print the invoice receipt
 printInvoiceReceipt() {
-
   const printContent = document.getElementById('invoiceReceiptForPrinting');
   const iframe = this.printFrame.nativeElement;
   const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
@@ -630,57 +630,77 @@ printInvoiceReceipt() {
         font-weight: bold;
       }
       .border-t, .border-b {
-        border-top: 1px solid #000;
-        border-bottom: 1px solid #000;
+        border-top: 1px dashed #000;
+        border-bottom: 1px dashed #000;
+        margin: 2mm 0;
       }
-      .my-2 {
-        margin-top: 2mm;
+      /* Estilos mejorados para el detalle de productos */
+      .detail-header {
+        display: grid;
+        grid-template-columns: 35mm 12mm 12mm 11mm;
+        border-bottom: 1px dashed #000;
+        padding: 1mm 0;
+        font-weight: bold;
         margin-bottom: 2mm;
       }
-      .py-1 {
-        padding-top: 1mm;
-        padding-bottom: 1mm;
+      .detail-row {
+        display: grid;
+        grid-template-columns: 35mm 12mm 12mm 11mm;
+        padding: 1mm 0;
+        border-bottom: 1px dotted #000;
       }
-      .mb-4 {
-        margin-bottom: 4mm;
+      .product-name {
+        font-weight: bold;
+        white-space: normal;
+        word-wrap: break-word;
+        padding-right: 1mm;
       }
-      .mb-1 {
-        margin-bottom: 1mm;
+      .product-qty {
+        text-align: center;
       }
-      .mt-1 {
-        margin-top: 1mm;
+      .product-price {
+        text-align: right;
       }
-      .mt-2 {
-        margin-top: 2mm;
+      .product-total {
+        text-align: right;
       }
-      .pt-1 {
-        padding-top: 1mm;
-      }
-      .pt-2 {
+      /* Estilos para los totales */
+      .totals-section {
+        margin-top: 3mm;
+        border-top: 1px dashed #000;
         padding-top: 2mm;
       }
-      .pb-1 {
-        padding-bottom: 1mm;
-      }
-      .flex {
+      .total-row {
         display: flex;
-      }
-      .justify-between {
         justify-content: space-between;
+        padding: 1mm 0;
       }
-      .truncate {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+      .total-label {
+        font-weight: bold;
       }
-      .text-sm {
-        font-size: 10px;
+      .total-amount {
+        text-align: right;
+        min-width: 20mm;
       }
-      .text-xs {
-        font-size: 8px;
+      /* Estilos para el encabezado */
+      .header {
+        text-align: center;
+        margin-bottom: 3mm;
       }
-      .text-lg {
+      .company-name {
         font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 1mm;
+      }
+      .company-info {
+        font-size: 11px;
+        margin-bottom: 1mm;
+      }
+      /* Estilos para el pie de página */
+      .footer {
+        text-align: center;
+        margin-top: 3mm;
+        font-size: 11px;
       }
     </style>
   `;

@@ -17,4 +17,9 @@ export class AuthGuard implements CanActivate {
       return false; // Bloquea acceso
     }
   }
+
+  async logout() {
+    await this.supabase.signOut();
+    this.router.navigate(['/login']);
+  }
 }

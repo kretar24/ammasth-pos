@@ -1,7 +1,17 @@
 <div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-6">
-    <div class="max-w-7xl mx-auto">
-      <h1 class="text-3xl font-bold text-blue-400 mb-8 text-center">Panel de Control</h1>
-      
+  <div class="max-w-7xl mx-auto">
+    <div class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-bold text-blue-400">Panel de Control</h1>
+      <button 
+          (click)="logout()" 
+          class="flex items-center space-x-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white rounded-lg transition-all duration-300"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Cerrar Sesión</span>
+        </button>
+      </div>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <!-- Clientes -->
         <div [routerLink]="['/clientes-opciones']" class="bg-gray-900 rounded-xl p-6 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-blue-500/20">

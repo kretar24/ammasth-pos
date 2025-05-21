@@ -30,7 +30,15 @@ export class LoginComponent {
       console.error(result.error);
       alert('Error al iniciar sesión');
     } else {
-      this.storage.setItem('companyId', await this.supabase.getUserCompany());
+      const companyId = await this.supabase.getUserCompany();
+      const info = await this.supabase.getCompanyInfo(companyId);
+      
+      this.storage.setItem('companyName', info[0].companyname);
+      this.storage.setItem('cedula', info[0].cedula);
+      this.storage.setItem('telefono', info[0].telefono);
+      this.storage.setItem('leyendaFactura', info[0].leyendafactura);
+      this.storage.setItem('diasApartado', info[0].diasapartado);
+      this.storage.setItem('companyId', companyId);
       alert('Ingreso exitoso');
 
       await this.router.navigate(['/dashboard']);

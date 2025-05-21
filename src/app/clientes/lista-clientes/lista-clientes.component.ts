@@ -37,9 +37,6 @@ export class ListaClientesComponent {
 
   showPaymentReportModal = false;
   paymentNumber: string = '';
-  companyName: string = 'AMMASTH POS';
-  cedula: string = '123456789';
-  telefono: string = '8888-8888';
   allTransactions: any[] = [];
   showTransactionDetailsModal = false;
   selectedTransaction: any = null;
@@ -57,10 +54,19 @@ export class ListaClientesComponent {
   interesesAplicados: boolean = false;
   montoInteres: number = 0;
 
+  companyName: string = '';
+  cedula: string = '';
+  telefono: string = '';
+  leyenda: string = '';
+
   constructor(private supabase: SupabaseService, private storage: StorageService) { }
 
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
+    this.companyName = this.storage.getItem('companyName');
+    this.cedula = this.storage.getItem('cedula');
+    this.telefono = this.storage.getItem('telefono');
+    this.leyenda = this.storage.getItem('leyendaFactura');
     await this.loadClientes();
     await this.loadTiposClientes();
   }

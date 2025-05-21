@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
+import { SupabaseService } from '../../supabase.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -10,4 +11,9 @@ import { RouterModule } from '@angular/router';
 })
 export class DashboardComponent {
 
+  constructor(private supabase: SupabaseService, private router: Router) {}
+  async logout() {
+    await this.supabase.signOut();
+    this.router.navigate(['/']);
+  }
 }

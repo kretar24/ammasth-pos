@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { AuthGuard } from './guard/auth.guard.service';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
@@ -8,4 +9,10 @@ import { RouterOutlet } from '@angular/router';
 })
 export class AppComponent {
 title = 'Amma Sales';
+
+constructor(private authService: AuthGuard) {}
+
+  logout() {
+    this.authService.logout();
+  }
 }
