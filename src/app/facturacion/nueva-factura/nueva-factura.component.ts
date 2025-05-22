@@ -727,7 +727,7 @@ printInvoiceReceipt() {
         font-weight: bold;
       }
       .total-amount {
-        text-align: right;
+        text-align: left;
         min-width: 25mm;
       }
       /* Estilos para el encabezado */
@@ -748,7 +748,8 @@ printInvoiceReceipt() {
       .footer {
         text-align: center;
         margin-top: 3mm;
-        font-size: 10px;
+        font-size: 12px;
+        font-weight: bold;
       }
     </style>
   `;
