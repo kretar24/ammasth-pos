@@ -73,7 +73,7 @@ export class InventarioDisponibleComponent implements OnInit {
   
 
   async loadInventario() {
-    this.inventario = await this.supabase.getInventoryByCompany(this.companyId);
+    this.inventario = await this.supabase.getInventoryWithPriceByCompany(this.companyId);
     this.filteredInventario = this.inventario;
   }
 

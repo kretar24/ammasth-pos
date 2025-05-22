@@ -58,6 +58,8 @@ export class NuevaFacturaComponent {
   discount: number = 0;
   tax: number = 0;
   total: number = 0;
+  esDevolucion: boolean = false;
+  numeroFacturaDevolucion: string = '';
 
   // Payment
   showPaymentModal: boolean = false;
@@ -892,5 +894,25 @@ getItemPriceWithoutTax(item: any): number {
       alert('Cliente creado exitosamente');
       await this.loadClients();
       this.closeCreateClientModal();
+  }
+  onDevolucionChange() {
+    if (!this.esDevolucion) {
+      this.numeroFacturaDevolucion = '';
+      // Limpiar datos de devolución si es necesario
+    }
+  }
+  
+  async buscarFactura() {
+    debugger;
+    if (this.numeroFacturaDevolucion) {
+      const facturaDevolucion = await this.supabase.getInvoiceToReturnbyCompany(this.numeroFacturaDevolucion, this.selectedClient.customerid, this.companyId);
+
+      if (facturaDevolucion.length > 0) {
+        
+      } else {
+        alert('No se encontró la factura para devolver.');
+      }
+
+    }
   }
 }

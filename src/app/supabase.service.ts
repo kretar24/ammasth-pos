@@ -313,6 +313,16 @@ export class SupabaseService {
     return data;
   }
 
+  async getInventoryWithPriceByCompany (companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_inventory_with_price_by_company', {companyid: companyId});
+
+    if (error) {
+      console.error('Error al obtener los almacenes:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
   async getInventoryByItemAndDimensionByCompany (itemId: string, dimensionId: number, companyId: number) {
     const { data, error } = await this.supabase.rpc('get_inventory_by_item_and_dimension_by_company', 
       {
@@ -1799,6 +1809,20 @@ export class SupabaseService {
       {
         custtransid: custTransId,
         interestamount: interestAmount,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener informacion de empresa:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getInvoiceToReturnbyCompany(invoiceId: string, customerId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_invoice_to_return_by_company', 
+      {
+        invoiceid: invoiceId,
+        customerid: customerId,
         companyid: companyId
       });
     if (error) {

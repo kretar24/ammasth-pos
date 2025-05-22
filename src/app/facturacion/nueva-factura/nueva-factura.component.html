@@ -52,12 +52,41 @@
             </div>
 
           </div>
+
           <div *ngIf="!selectedClient" class="bg-gray-800 rounded-lg p-6 text-center border border-dashed border-gray-600">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-gray-500 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
             <p class="text-gray-500 text-lg">No se ha seleccionado un cliente</p>
             <p class="text-gray-600 text-sm mt-2">Haga clic en "Seleccionar Cliente" para continuar</p>
+          </div>
+          <div class="mt-4 space-y-4">
+            <!-- Switch para Factura de Devolución -->
+            <div class="flex items-center justify-between">
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" [(ngModel)]="esDevolucion" (change)="onDevolucionChange()" class="sr-only peer">
+                <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                <span class="ml-3 text-sm font-medium text-gray-300">Factura de Devolución</span>
+              </label>
+            </div>
+      
+            <!-- Campo Número de Factura (visible solo cuando esDevolucion es true) -->
+            <div *ngIf="esDevolucion" class="space-y-2">
+              <div class="flex space-x-2">
+                <input 
+                  type="text" 
+                  [(ngModel)]="numeroFacturaDevolucion" 
+                  placeholder="Número de factura a devolver" 
+                  class="flex-1 p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <button 
+                  (click)="buscarFactura()" 
+                  class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
