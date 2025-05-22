@@ -658,10 +658,15 @@ printInvoiceReceipt() {
       }
       body {
         font-family: 'Courier New', monospace;
-        font-size: 14px;
+        font-size: 12px;
         margin: 0;
-        padding: 4mm;
-        width: 70mm;
+        padding: 3mm;
+        width: 74mm;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        color-adjust: exact;
+        font-weight: 600;
+        -webkit-font-smoothing: none;
       }
       .receipt {
         width: 100%;
@@ -673,20 +678,20 @@ printInvoiceReceipt() {
         text-align: right;
       }
       .font-bold {
-        font-weight: bold;
+        font-weight: 700;
       }
       .border-t, .border-b {
         border-top: 1px dashed #000;
         border-bottom: 1px dashed #000;
         margin: 2mm 0;
       }
-      /* Estilos mejorados para el detalle de productos */
+      /* Estilos para el detalle de productos */
       .detail-header {
         display: grid;
         grid-template-columns: 30mm 10mm 15mm 15mm;
         border-bottom: 1px dashed #000;
         padding: 1mm 0;
-        font-weight: bold;
+        font-weight: 700;
         margin-bottom: 2mm;
       }
       .detail-row {
@@ -694,23 +699,6 @@ printInvoiceReceipt() {
         grid-template-columns: 30mm 10mm 15mm 15mm;
         padding: 1mm 0;
         border-bottom: 1px dotted #000;
-      }
-      .product-name {
-        font-weight: bold;
-        white-space: normal;
-        word-wrap: break-word;
-        padding-right: 1mm;
-        font-size: 10px;
-      }
-      .product-qty {
-        text-align: center;
-      }
-      .product-price {
-        text-align: right;
-        padding-right: 2mm;
-      }
-      .product-total {
-        text-align: right;
       }
       /* Estilos para los totales */
       .totals-section {
@@ -720,36 +708,23 @@ printInvoiceReceipt() {
       }
       .total-row {
         display: flex;
-        justify-content: space-between;
+        justify-content: flex-start;
         padding: 1mm 0;
       }
       .total-label {
-        font-weight: bold;
+        font-weight: 700;
+        width: 25mm;
       }
       .total-amount {
-        text-align: left;
-        min-width: 25mm;
-      }
-      /* Estilos para el encabezado */
-      .header {
-        text-align: center;
-        margin-bottom: 3mm;
-      }
-      .company-name {
-        font-size: 13px;
-        font-weight: bold;
-        margin-bottom: 1mm;
-      }
-      .company-info {
-        font-size: 10px;
-        margin-bottom: 1mm;
+        width: 25mm;
+        text-align: right;
       }
       /* Estilos para el pie de página */
       .footer {
         text-align: center;
-        margin-top: 3mm;
-        font-size: 12px;
-        font-weight: bold;
+        margin-top: 5mm;
+        font-size: 13px;
+        font-weight: 700;
       }
     </style>
   `;

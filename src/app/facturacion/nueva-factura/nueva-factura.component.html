@@ -889,8 +889,8 @@
           </div>
         </div>
   
-        <div id="invoiceReceiptForPrinting" >
-          <div style="width: 80mm; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.2;">
+        <div id="invoiceReceiptForPrinting">
+          <div style="width: 70mm; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.2; font-weight: 600;">
             <!-- Encabezado -->
             <div style="text-align: center; margin-bottom: 10px;">
               <div style="font-size: 14px; font-weight: bold;">{{companyName}}</div>
@@ -931,18 +931,18 @@
             </div>
         
             <!-- Totales -->
-            <div style="margin-left: auto; width: 35mm;">
-              <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                <span>SUBTOTAL:</span>
-                <span>₡{{subtotal | number:'1.0-0'}}</span>
+            <div style="width: 100%; margin-top: 10px;">
+              <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
+                <span style="width: 25mm;">SUBTOTAL:</span>
+                <span style="width: 25mm; text-align: right;">₡{{subtotal | number:'1.0-0'}}</span>
               </div>
-              <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                <span>IVA (13%):</span>
-                <span>₡{{totalTax | number:'1.0-0'}}</span>
+              <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
+                <span style="width: 25mm;">IVA (13%):</span>
+                <span style="width: 25mm; text-align: right;">₡{{totalTax | number:'1.0-0'}}</span>
               </div>
-              <div style="display: flex; justify-content: space-between; font-weight: bold; margin-top: 5px;">
-                <span>TOTAL:</span>
-                <span>₡{{total | number:'1.0-0'}}</span>
+              <div style="display: flex; justify-content: flex-start; font-weight: bold; margin-top: 5px; border-top: 1px dashed #000; padding-top: 5px;">
+                <span style="width: 25mm;">TOTAL:</span>
+                <span style="width: 25mm; text-align: right;">₡{{total | number:'1.0-0'}}</span>
               </div>
             </div>
         
@@ -950,6 +950,7 @@
             <div style="margin-top: 10px; text-align: center;">
               <div>MÉTODO DE PAGO: {{paymentMethod | uppercase}}</div>
               <div *ngIf="referenceNumber">REF: {{referenceNumber}}</div>
+              <div *ngIf="isApartado">**APARTADO**</div>
               <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
             </div>
         

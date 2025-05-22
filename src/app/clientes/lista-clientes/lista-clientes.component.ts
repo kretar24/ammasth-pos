@@ -409,86 +409,96 @@ export class ListaClientesComponent {
     
     // Estilos mejorados para el reporte
     const printStyles = `
-      <style>
-        @page {
-          size: 80mm auto;
-          margin: 0mm;
-        }
-        body {
-          font-family: 'Courier New', monospace;
-          font-size: 12px;
-          margin: 0;
-          padding: 5mm;
-          width: 70mm;
-        }
-        .receipt {
-          width: 100%;
-        }
-        .text-center {
-          text-align: center;
-        }
-        .text-right {
-          text-align: right;
-        }
-        .font-bold {
-          font-weight: bold;
-        }
-        .border-t {
-          border-top: 1px solid #000;
-        }
-        .border-b {
-          border-bottom: 1px solid #000;
-        }
-        .my-2 {
-          margin-top: 2mm;
-          margin-bottom: 2mm;
-        }
-        .py-1 {
-          padding-top: 1mm;
-          padding-bottom: 1mm;
-        }
-        .mb-4 {
-          margin-bottom: 4mm;
-        }
-        .mb-1 {
-          margin-bottom: 1mm;
-        }
-        .mt-1 {
-          margin-top: 1mm;
-        }
-        .mt-2 {
-          margin-top: 2mm;
-        }
-        .pt-1 {
-          padding-top: 1mm;
-        }
-        .pt-2 {
-          padding-top: 2mm;
-        }
-        .pb-1 {
-          padding-bottom: 1mm;
-        }
-        .flex {
-          display: flex;
-        }
-        .justify-between {
-          justify-content: space-between;
-        }
-        .truncate {
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        .text-sm {
-          font-size: 10px;
-        }
-        .text-xs {
-          font-size: 8px;
-        }
-        .text-lg {
-          font-size: 14px;
-        }
-      </style>
+          <style>
+      @page {
+        size: 80mm auto;
+        margin: 0mm;
+      }
+      body {
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+        margin: 0;
+        padding: 5mm;
+        width: 70mm;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        color-adjust: exact;
+        font-weight: 600;
+        -webkit-font-smoothing: none;
+      }
+      .receipt {
+        width: 100%;
+      }
+      .text-center {
+        text-align: center;
+      }
+      .text-right {
+        text-align: right;
+      }
+      .font-bold {
+        font-weight: 700;
+      }
+      .border-t {
+        border-top: 1px dashed #000;
+        margin-top: 2mm;
+      }
+      .border-b {
+        border-bottom: 1px dashed #000;
+        margin-bottom: 2mm;
+      }
+      .flex {
+        display: flex;
+        justify-content: flex-start;
+      }
+      .truncate {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        width: 50%;
+      }
+      .amount {
+        width: 50%;
+        text-align: right;
+        font-weight: 600;
+      }
+      .total-row {
+        display: flex;
+        justify-content: flex-start;
+        margin: 2mm 0;
+      }
+      .total-label {
+        width: 50%;
+        font-weight: 700;
+      }
+      .total-amount {
+        width: 50%;
+        text-align: right;
+        font-weight: 700;
+      }
+      .text-sm {
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .text-xs {
+        font-size: 10px;
+        font-weight: 600;
+      }
+      .text-lg {
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .header {
+        text-align: center;
+        margin-bottom: 4mm;
+        font-weight: 700;
+      }
+      .footer {
+        text-align: center;
+        margin-top: 4mm;
+        font-size: 13px;
+        font-weight: 700;
+      }
+    </style>
     `;
     
     // Escribir el contenido en la ventana emergente con los estilos mejorados
