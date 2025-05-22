@@ -575,7 +575,6 @@ export class ListaClientesComponent {
   // Método para filtrar las transacciones
   filterTransactions() {
     let filtered = [...this.allTransactions];
-
     debugger;
     
     const docType = this.transactionFilterType === 'contado' ? 'Factura Contado' : this.transactionFilterType === 'credito'? 'Factura Crédito' : this.transactionFilterType === 'apartado'? 'Apartado' : this.transactionFilterType === 'pago' ? 'Recibo' : '';

@@ -404,7 +404,7 @@ export class SupabaseService {
                                                         locationdestiny: locationname,
                                                         shelfdestiny: shelfname,
                                                         quantity: quantity,
-                                                        companyid: companyId
+                                                        companyid: companyId,
                                                       });
 
     if (error) {

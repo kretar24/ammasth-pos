@@ -103,7 +103,11 @@ export class NuevaFacturaComponent {
     limiteCredito: 0,
     limiteCreditoDias: 0
   };
-  tiposClientes: any[] = []; // Deberás cargar esto desde tu API
+  tiposClientes: any[] = [];
+
+  showDevolucionModal: boolean = false;
+  itemsParaDevolucion: any[] = [];
+  procesandoDevolucion: boolean = false;
 
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
@@ -337,9 +341,30 @@ export class NuevaFacturaComponent {
     this.cashAmount = 0;
     this.cashChange = 0;
     this.referenceNumber = '';
-    this.usarSaldoAFavor = false;
-    
+    this.usarSaldoAFavor = false; 
   }
+
+ async crearDovolucion() {
+    try {
+      this.procesandoDevolucion = true;
+      for (const item of this.items) {
+        const result = await this.supabase.createReturnOrdenByCompany(item.itemid, this.numeroFacturaDevolucion, item.quantity, this.companyId);
+        if (result === 'Se ha hecho la devolución del artículo') {
+          const resultMov = await this.supabase.createItemMovement(item.itemid, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, item.quantity, this.companyId);
+          alert('Se ha realizado la devolución del articulo');
+        } else {
+          alert(result);
+        } 
+      }
+
+      this.resetForm();
+
+    } catch (error) {
+      console.error('Error al crear la devolución:', error);
+    } finally {
+      this.procesandoDevolucion = false;
+    }
+ }
 
   closePaymentModal() {
     this.showPaymentModal = false;
@@ -518,6 +543,8 @@ async resetForm() {
   this.items = [];
   this.discount = 0;
   this.isApartado = false;
+  this.numeroFacturaDevolucion = '';
+  this.esDevolucion = false;
   this.calculateTotals();
   await this.loadArticulos();
 }
@@ -908,11 +935,42 @@ getItemPriceWithoutTax(item: any): number {
       const facturaDevolucion = await this.supabase.getInvoiceToReturnbyCompany(this.numeroFacturaDevolucion, this.selectedClient.customerid, this.companyId);
 
       if (facturaDevolucion.length > 0) {
-        
+        this.itemsParaDevolucion = facturaDevolucion[0].itemdetails;
+        this.openDevolucionModal();
       } else {
         alert('No se encontró la factura para devolver.');
       }
 
     }
+  }
+
+  openDevolucionModal() {
+    this.showDevolucionModal = true;
+  }
+
+  closeDevolucionModal() {
+    this.showDevolucionModal = false;
+    this.itemsParaDevolucion = [];
+  }
+
+  procesarDevolucion() {
+    const itemsSeleccionados = this.itemsParaDevolucion.filter(item => item.seleccionado);
+    
+    for (const item of itemsSeleccionados) {
+      this.items.push({
+        itemid: item.itemid,
+        itemname: item.itemname,
+        price: item.salesprice,
+        stock: item.quantity, 
+        quantity: item.quantity,
+        discount: 0
+      });
+    }
+    
+    // Recalcular totales
+    this.calculateTotals();
+    
+    // Cerrar el modal de devolución
+    this.closeDevolucionModal();
   }
 }

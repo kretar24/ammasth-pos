@@ -4719,10 +4719,10 @@ var resolveFetch4 = (customFetch) => {
 var looksLikeFetchResponse = (maybeResponse) => {
   return typeof maybeResponse === "object" && maybeResponse !== null && "status" in maybeResponse && "ok" in maybeResponse && "json" in maybeResponse && typeof maybeResponse.json === "function";
 };
-var setItemAsync = (storage, key, data) => __async(null, null, function* () {
+var setItemAsync = (storage, key, data) => __async(void 0, null, function* () {
   yield storage.setItem(key, JSON.stringify(data));
 });
-var getItemAsync = (storage, key) => __async(null, null, function* () {
+var getItemAsync = (storage, key) => __async(void 0, null, function* () {
   const value = yield storage.getItem(key);
   if (!value) {
     return null;
@@ -4733,7 +4733,7 @@ var getItemAsync = (storage, key) => __async(null, null, function* () {
     return value;
   }
 });
-var removeItemAsync = (storage, key) => __async(null, null, function* () {
+var removeItemAsync = (storage, key) => __async(void 0, null, function* () {
   yield storage.removeItem(key);
 });
 var Deferred = class _Deferred {
@@ -4779,7 +4779,7 @@ function sleep(time) {
 function retryable(fn, isRetryable) {
   const promise = new Promise((accept, reject) => {
     ;
-    (() => __async(null, null, function* () {
+    (() => __async(this, null, function* () {
       for (let attempt = 0; attempt < Infinity; attempt++) {
         try {
           const result = yield fn(attempt);
@@ -5504,7 +5504,7 @@ function navigatorLock(name, acquireTimeout, fn) {
     } : {
       mode: "exclusive",
       signal: abortController.signal
-    }, (lock) => __async(null, null, function* () {
+    }, (lock) => __async(this, null, function* () {
       if (lock) {
         if (internals.debug) {
           console.log("@supabase/gotrue-js: navigatorLock: acquired", name, lock.name);
