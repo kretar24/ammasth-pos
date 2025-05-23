@@ -628,11 +628,10 @@
             <div class="grid grid-cols-3 gap-3">
               <label class="relative flex items-center justify-center cursor-pointer">
                 <input 
-                  type="radio" 
-                  [(ngModel)]="paymentMethod" 
-                  value="efectivo" 
+                  type="checkbox" 
+                  [(ngModel)]="metodoPagoEfectivo" 
                   class="sr-only peer"
-                  (change)="onPaymentMethodChange()">
+                  (change)="onPaymentMethodChange('efectivo')">
                 <div class="w-full py-3 bg-gray-800 border-2 border-gray-700 rounded-lg peer-checked:border-blue-500 peer-checked:bg-blue-900 flex flex-col items-center justify-center">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-400 peer-checked:text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z" />
@@ -643,11 +642,10 @@
               
               <label class="relative flex items-center justify-center cursor-pointer">
                 <input 
-                  type="radio" 
-                  [(ngModel)]="paymentMethod" 
-                  value="sinpe" 
+                  type="checkbox" 
+                  [(ngModel)]="metodoPagoSinpe" 
                   class="sr-only peer"
-                  (change)="onPaymentMethodChange()">
+                  (change)="onPaymentMethodChange('sinpe')">
                 <div class="w-full py-3 bg-gray-800 border-2 border-gray-700 rounded-lg peer-checked:border-blue-500 peer-checked:bg-blue-900 flex flex-col items-center justify-center">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-400 peer-checked:text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -658,11 +656,10 @@
               
               <label class="relative flex items-center justify-center cursor-pointer">
                 <input 
-                  type="radio" 
-                  [(ngModel)]="paymentMethod" 
-                  value="tarjeta" 
+                  type="checkbox" 
+                  [(ngModel)]="metodoPagoTarjeta" 
                   class="sr-only peer"
-                  (change)="onPaymentMethodChange()">
+                  (change)="onPaymentMethodChange('tarjeta')">
                 <div class="w-full py-3 bg-gray-800 border-2 border-gray-700 rounded-lg peer-checked:border-blue-500 peer-checked:bg-blue-900 flex flex-col items-center justify-center">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-400 peer-checked:text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -670,14 +667,13 @@
                   <span class="mt-1 text-sm text-gray-300">Tarjeta</span>
                 </div>
               </label>
-
+          
               <label class="relative flex items-center justify-center cursor-pointer">
                 <input 
-                  type="radio" 
-                  [(ngModel)]="paymentMethod" 
-                  value="transferencia" 
+                  type="checkbox" 
+                  [(ngModel)]="metodoPagoTransferencia" 
                   class="sr-only peer"
-                  (change)="onPaymentMethodChange()">
+                  (change)="onPaymentMethodChange('transferencia')">
                 <div class="w-full py-3 bg-gray-800 border-2 border-gray-700 rounded-lg peer-checked:border-blue-500 peer-checked:bg-blue-900 flex flex-col items-center justify-center">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-400 peer-checked:text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -688,39 +684,137 @@
             </div>
           </div>
 
-          <div *ngIf="(selectedClient.customertype.toLowerCase() !== 'crédito' || payAsContado || (usarSaldoAFavor && totalConSaldo > 0) )" class="mb-4">
-            <label for="cashAmount" class="block text-sm font-medium text-blue-400 mb-1">Monto Recibido</label>
-            <div class="relative">
-              <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <span class="text-gray-400">₡</span>
+          <div *ngIf="(selectedClient.customertype.toLowerCase() !== 'crédito' || payAsContado || (usarSaldoAFavor && totalConSaldo > 0) ) && (metodoPagoEfectivo || metodoPagoSinpe || metodoPagoTarjeta || metodoPagoTransferencia)" class="mb-4">
+            <div *ngIf="metodoPagoEfectivo" class="mb-3">
+              <label for="montoEfectivo" class="block text-sm font-medium text-blue-400 mb-1">Monto en Efectivo</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                  <span class="text-gray-400">₡</span>
+                </div>
+                <input 
+                  type="number" 
+                  id="montoEfectivo" 
+                  [(ngModel)]="montoEfectivo"
+                  (ngModelChange)="calcularTotalPagos()"
+                  class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 pl-8 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="0.00"
+                  min="0"
+                  step="100">
               </div>
-              <input 
-                type="number" 
-                id="cashAmount" 
-                [(ngModel)]="cashAmount"
-                (ngModelChange)="calculateChange()"
-                class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 pl-8 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="0.00"
-                min="0"
-                step="100">
             </div>
-            
-            <!-- Change validation messages -->
-            <div *ngIf="cashAmount && !isApartado && cashAmount >= total - saldoAplicado" class="mt-3 flex justify-between items-center">
-              <span class="text-gray-400">Cambio:</span>
-              <span class="text-lg font-medium text-green-400">₡{{ cashChange | number }}</span>
+          
+            <div *ngIf="metodoPagoSinpe" class="mb-3">
+              <label for="montoSinpe" class="block text-sm font-medium text-blue-400 mb-1">Monto SINPE</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                  <span class="text-gray-400">₡</span>
+                </div>
+                <input 
+                  type="number" 
+                  id="montoSinpe" 
+                  [(ngModel)]="montoSinpe"
+                  (ngModelChange)="calcularTotalPagos()"
+                  class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 pl-8 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="0.00"
+                  min="0"
+                  step="100">
+              </div>
+              <div class="mt-2">
+                <label for="referenceSinpe" class="block text-sm font-medium text-blue-400 mb-1">Número de Comprobante SINPE</label>
+                <input 
+                  type="text" 
+                  id="referenceSinpe" 
+                  [(ngModel)]="referenceSinpe"
+                  class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Ej: 123456789">
+              </div>
             </div>
-            
-            <div *ngIf="cashAmount && !isApartado && cashAmount < total - saldoAplicado" class="mt-3 text-red-400 text-sm">
-              El monto recibido es menor que el total a pagar
+          
+            <div *ngIf="metodoPagoTarjeta" class="mb-3">
+              <label for="montoTarjeta" class="block text-sm font-medium text-blue-400 mb-1">Monto Tarjeta</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                  <span class="text-gray-400">₡</span>
+                </div>
+                <input 
+                  type="number" 
+                  id="montoTarjeta" 
+                  [(ngModel)]="montoTarjeta"
+                  (ngModelChange)="calcularTotalPagos()"
+                  class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 pl-8 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="0.00"
+                  min="0"
+                  step="100">
+              </div>
+              <div class="mt-2">
+                <label for="referenceTarjeta" class="block text-sm font-medium text-blue-400 mb-1">Número de Autorización</label>
+                <input 
+                  type="text" 
+                  id="referenceTarjeta" 
+                  [(ngModel)]="referenceTarjeta"
+                  class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Ej: AUTH-12345">
+              </div>
             </div>
-            
-            <div *ngIf="cashAmount && isApartado && cashAmount < (total * 0.33)" class="mt-3 text-red-400 text-sm">
-              El monto recibido debe ser al menos el 33% del total (₡{{ (total * 0.33) | number : '1.0-0' }})
+          
+            <div *ngIf="metodoPagoTransferencia" class="mb-3">
+              <label for="montoTransferencia" class="block text-sm font-medium text-blue-400 mb-1">Monto Transferencia</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                  <span class="text-gray-400">₡</span>
+                </div>
+                <input 
+                  type="number" 
+                  id="montoTransferencia" 
+                  [(ngModel)]="montoTransferencia"
+                  (ngModelChange)="calcularTotalPagos()"
+                  class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 pl-8 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="0.00"
+                  min="0"
+                  step="100">
+              </div>
+              <div class="mt-2">
+                <label for="referenceTransferencia" class="block text-sm font-medium text-blue-400 mb-1">Número de Transferencia</label>
+                <input 
+                  type="text" 
+                  id="referenceTransferencia" 
+                  [(ngModel)]="referenceTransferencia"
+                  class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Ej: TR-123456">
+              </div>
             </div>
-            
-            <div *ngIf="cashAmount && isApartado && cashAmount >= (total * 0.33)" class="mt-3 text-green-400 text-sm">
-              Apartado válido - Saldo pendiente: ₡{{ (total - cashAmount) | number : '1.0-0' }}
+            <div class="mt-4 bg-gray-900 p-3 rounded-lg">
+              <div class="text-sm font-medium text-blue-400 mb-2">Resumen de Pagos</div>
+              <div class="space-y-1">
+                <div *ngIf="metodoPagoEfectivo" class="flex justify-between">
+                  <span class="text-gray-400">Efectivo:</span>
+                  <span class="text-white">₡{{ montoEfectivo | number }}</span>
+                </div>
+                <div *ngIf="metodoPagoSinpe" class="flex justify-between">
+                  <span class="text-gray-400">SINPE:</span>
+                  <span class="text-white">₡{{ montoSinpe | number }}</span>
+                </div>
+                <div *ngIf="metodoPagoTarjeta" class="flex justify-between">
+                  <span class="text-gray-400">Tarjeta:</span>
+                  <span class="text-white">₡{{ montoTarjeta | number }}</span>
+                </div>
+                <div *ngIf="metodoPagoTransferencia" class="flex justify-between">
+                  <span class="text-gray-400">Transferencia:</span>
+                  <span class="text-white">₡{{ montoTransferencia | number }}</span>
+                </div>
+                <div class="border-t border-gray-700 my-1 pt-1 flex justify-between font-medium">
+                  <span class="text-gray-300">Total pagado:</span>
+                  <span class="text-green-400">₡{{ cashAmount | number }}</span>
+                </div>
+                <div *ngIf="cashAmount > getPayableAmount()" class="flex justify-between">
+                  <span class="text-gray-300">Cambio:</span>
+                  <span class="text-yellow-400">₡{{ cashChange | number }}</span>
+                </div>
+                <div *ngIf="cashAmount < getPayableAmount()" class="flex justify-between">
+                  <span class="text-gray-300">Pendiente:</span>
+                  <span class="text-red-400">₡{{ getPayableAmount() - cashAmount | number }}</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -732,18 +826,6 @@
             </div>
           </div>
           
-          <!-- Reference Number (Only for SINPE or card) -->
-          <div *ngIf="(paymentMethod === 'sinpe' || paymentMethod === 'tarjeta' || paymentMethod === 'transferencia') && (!selectedClient || selectedClient.customertype.toLowerCase() !== 'crédito' || payAsContado)" class="mb-4">
-            <label for="referenceNumber" class="block text-sm font-medium text-blue-400 mb-1">
-              {{ paymentMethod === 'sinpe' ? 'Número de Comprobante SINPE' : 'Número de Autorización' }}
-            </label>
-            <input 
-              type="text" 
-              id="referenceNumber" 
-              [(ngModel)]="referenceNumber"
-              class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              [placeholder]="paymentMethod === 'sinpe' ? 'Ej: 123456789' : 'Ej: AUTH-12345'">
-          </div>
         </div>
         <div class="bg-gray-900 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
           <button type="button" 

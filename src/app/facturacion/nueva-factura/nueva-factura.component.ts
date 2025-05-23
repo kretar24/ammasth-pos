@@ -109,6 +109,22 @@ export class NuevaFacturaComponent {
   itemsParaDevolucion: any[] = [];
   procesandoDevolucion: boolean = false;
 
+  metodoPagoEfectivo: boolean = false;
+  metodoPagoSinpe: boolean = false;
+  metodoPagoTarjeta: boolean = false;
+  metodoPagoTransferencia: boolean = false;
+
+  // Montos por método de pago
+  montoEfectivo: number = 0;
+  montoSinpe: number = 0;
+  montoTarjeta: number = 0;
+  montoTransferencia: number = 0;
+
+  // Referencias por método de pago
+  referenceSinpe: string = '';
+  referenceTarjeta: string = '';
+  referenceTransferencia: string = '';
+
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
   async ngOnInit() {
@@ -187,6 +203,7 @@ export class NuevaFacturaComponent {
 
   updatePaymentMethod(): void {
     if (this.payAsContado) {
+      this.autorizado = true;
       // Si se marca pagar de contado, resetear el método de pago a efectivo
       this.paymentMethod = 'efectivo';
       // Inicializar el monto en efectivo si no existe
@@ -199,10 +216,10 @@ export class NuevaFacturaComponent {
       this.cashAmount = 0;
       this.cashChange = 0;
       this.isApartado = false;
+      this.autorizado = this.selectedClient.montovencido === 0;;
     }
   }
 
-// Update the onPaymentMethodChange method
   addProductByBarcode() {
     if (!this.barcodeInput) return;
     
@@ -372,12 +389,64 @@ export class NuevaFacturaComponent {
     this.transSaldoAFavorList = [];
     this.saldoAFavor = 0;
     this.saldoAplicado = 0;
+
+    this.montoEfectivo = 0;
+    this.montoSinpe = 0;
+    this.montoTarjeta = 0;
+    this.montoTransferencia = 0;
+    this.referenceSinpe = '';
+    this.referenceTarjeta = '';
+    this.referenceTransferencia = '';
+
+    this.metodoPagoEfectivo = false;
+    this.metodoPagoSinpe = false;
+    this.metodoPagoTarjeta = false;
+    this.metodoPagoTransferencia = false;
+
+    this.payAsContado = false;
   }
 
-  onPaymentMethodChange(): void {
-    this.cashAmount = 0;
-    this.cashChange = 0;
-    this.referenceNumber = '';
+  onPaymentMethodChange(method: string): void {
+    // Resetear el monto correspondiente si se desmarca la opción
+    if (method === 'efectivo' && !this.metodoPagoEfectivo) {
+      this.montoEfectivo = 0;
+    } else if (method === 'sinpe' && !this.metodoPagoSinpe) {
+      this.montoSinpe = 0;
+      this.referenceSinpe = '';
+    } else if (method === 'tarjeta' && !this.metodoPagoTarjeta) {
+      this.montoTarjeta = 0;
+      this.referenceTarjeta = '';
+    } else if (method === 'transferencia' && !this.metodoPagoTransferencia) {
+      this.montoTransferencia = 0;
+      this.referenceTransferencia = '';
+    }
+    
+    // Si se marca una opción y el monto es 0, sugerir un valor
+    const montoRestante = this.getPayableAmount() - this.cashAmount;
+    if (method === 'efectivo' && this.metodoPagoEfectivo && this.montoEfectivo === 0 && montoRestante > 0) {
+      this.montoEfectivo = montoRestante;
+    } else if (method === 'sinpe' && this.metodoPagoSinpe && this.montoSinpe === 0 && montoRestante > 0) {
+      this.montoSinpe = montoRestante;
+    } else if (method === 'tarjeta' && this.metodoPagoTarjeta && this.montoTarjeta === 0 && montoRestante > 0) {
+      this.montoTarjeta = montoRestante;
+    } else if (method === 'transferencia' && this.metodoPagoTransferencia && this.montoTransferencia === 0 && montoRestante > 0) {
+      this.montoTransferencia = montoRestante;
+    }
+    
+    // Actualizar el paymentMethod para mantener compatibilidad con la lógica existente
+    if (this.metodoPagoEfectivo) {
+      this.paymentMethod = 'efectivo';
+    } else if (this.metodoPagoSinpe) {
+      this.paymentMethod = 'sinpe';
+    } else if (this.metodoPagoTarjeta) {
+      this.paymentMethod = 'tarjeta';
+    } else if (this.metodoPagoTransferencia) {
+      this.paymentMethod = 'transferencia';
+    } else {
+      this.paymentMethod = '';
+    }
+    
+    this.calcularTotalPagos();
   }
 
   calculateChange() {
@@ -395,31 +464,29 @@ export class NuevaFacturaComponent {
 isPaymentValid(): boolean {
   if (!this.selectedClient) return false;
   if (!this.autorizado) return false;
+
+  const hayMetodoPago = this.metodoPagoEfectivo || this.metodoPagoSinpe || this.metodoPagoTarjeta || this.metodoPagoTransferencia;
+
   if (!this.usarSaldoAFavor) {
     if (this.selectedClient && this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado) {
       return true;
     }
     
-    if (this.paymentMethod === 'efectivo') {
+    // Verificar que el monto total cubra el pago requerido
+    if (hayMetodoPago) {
+      // Verificar que cada método de pago tenga su referencia si es necesario
+      if (this.metodoPagoSinpe && !this.referenceSinpe) return false;
+      if (this.metodoPagoTarjeta && !this.referenceTarjeta) return false;
+      if (this.metodoPagoTransferencia && !this.referenceTransferencia) return false;
+      
       if (this.isApartado) {
-        // For apartado, payment must be at least 33% of total
+        // Para apartado, el pago debe ser al menos 33% del total
         return this.cashAmount >= (this.total * 0.33);
       } else {
-        // For regular cash payment, must cover the full amount
-        return this.cashAmount >= this.total;
-      }
-    } else if (this.paymentMethod === 'sinpe' || this.paymentMethod === 'tarjeta' || this.paymentMethod === 'transferencia') {
-
-      if ( !this.referenceNumber) return false;
-      if (this.isApartado) {
-        // For apartado, payment must be at least 33% of total
-        return this.cashAmount >= (this.total * 0.33);
-      } else {
-        // For regular cash payment, must cover the full amount
+        // Para pago regular, debe cubrir el monto completo
         return this.cashAmount >= this.total;
       }
     }
- 
   } else {
     if (this.saldoAFavor > this.total) return false;
     if (this.cashAmount === 0 && this.totalConSaldo !== 0) return false;
@@ -428,6 +495,11 @@ isPaymentValid(): boolean {
     return true;
   }
   return false;
+}
+
+calcularTotalPagos(): void {
+  this.cashAmount = this.montoEfectivo + this.montoSinpe + this.montoTarjeta + this.montoTransferencia;
+  this.calculateChange();
 }
 
 async completePayment() {
@@ -504,6 +576,7 @@ async createMovement (itemid: string, quantity: number, docType: string, invoice
 
 
 async createPayment(invoiceid: number) {
+  debugger;
   let montoRecibo = 0;
   if (this.usarSaldoAFavor)
     montoRecibo = this.cashAmount > this.totalConSaldo ? this.totalConSaldo : this.cashAmount;
@@ -519,8 +592,18 @@ async createPayment(invoiceid: number) {
     if (montoRecibo > 0) {
       const resultLine = await this.supabase.createTransactionByCompany(String(invoiceid), montoRecibo, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
       const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
-      const paymentType = this.paymentMethod === 'efectivo' ? 'Efectivo' : this.paymentMethod === 'sinpe' ? 'Sinpe' : this.paymentMethod === 'transferencia' ? 'Transferencia' : 'Tarjeta';
-      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, paymentType, montoRecibo, this.companyId);
+      if (this.montoEfectivo > 0) {
+        await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo, this.companyId);
+      }
+      if (this.montoSinpe > 0) {
+        await this.supabase.createPaymentSplitByCompany(result, 'Sinpe', this.montoSinpe, this.companyId);
+      }
+      if (this.montoTarjeta > 0) {
+        await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.montoTarjeta, this.companyId);
+      }
+      if (this.montoTransferencia > 0) {
+        await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.montoTransferencia, this.companyId);
+      }
     }
 
     const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Vale de pago', this.totalConSaldo, this.companyId);
@@ -528,12 +611,22 @@ async createPayment(invoiceid: number) {
       const update = await this.supabase.updateNCByCompany(trans.custtransid, this.companyId)
     }
   } else {
-    const result = await this.supabase.createPaymentByCompany(this.totalConSaldo, formattedId, this.selectedClient.customerid, this.companyId);
+    const result = await this.supabase.createPaymentByCompany(montoRecibo, formattedId, this.selectedClient.customerid, this.companyId);
     if (montoRecibo > 0) {
       const resultLine = await this.supabase.createTransactionByCompany(String(invoiceid), montoRecibo, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
       const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
-      const paymentType = this.paymentMethod === 'efectivo' ? 'Efectivo' : this.paymentMethod === 'sinpe' ? 'Sinpe' : this.paymentMethod === 'transferencia' ? 'Transferencia' : 'Tarjeta';
-      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, paymentType, montoRecibo, this.companyId);
+      if (this.montoEfectivo > 0) {
+        await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo - this.cashChange, this.companyId);
+      }
+      if (this.montoSinpe > 0) {
+        await this.supabase.createPaymentSplitByCompany(result, 'Sinpe', this.montoSinpe, this.companyId);
+      }
+      if (this.montoTarjeta > 0) {
+        await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.montoTarjeta, this.companyId);
+      }
+      if (this.montoTransferencia > 0) {
+        await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.montoTransferencia, this.companyId);
+      }
     }
   }
 }
@@ -547,6 +640,7 @@ async resetForm() {
   this.esDevolucion = false;
   this.calculateTotals();
   await this.loadArticulos();
+  await this.loadClients();
 }
 
   // Other Methods

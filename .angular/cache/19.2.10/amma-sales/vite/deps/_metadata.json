@@ -1,55 +1,55 @@
 {
-  "hash": "32e19f5d",
-  "configHash": "326fffe1",
-  "lockfileHash": "6d3900da",
-  "browserHash": "2e0acd11",
+  "hash": "9609d0ef",
+  "configHash": "8c091e67",
+  "lockfileHash": "4ee85397",
+  "browserHash": "b802f671",
   "optimized": {
     "@angular/common": {
       "src": "../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
       "file": "@angular_common.js",
-      "fileHash": "f82ae686",
+      "fileHash": "419791c3",
       "needsInterop": false
     },
     "@angular/core": {
       "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "0a266a4c",
+      "fileHash": "cb39d3c5",
       "needsInterop": false
     },
     "@angular/forms": {
       "src": "../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
       "file": "@angular_forms.js",
-      "fileHash": "bb3ef7de",
+      "fileHash": "5a096ae5",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "e6f4be3c",
+      "fileHash": "8f227062",
       "needsInterop": false
     },
     "@angular/router": {
       "src": "../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
       "file": "@angular_router.js",
-      "fileHash": "a5348b83",
+      "fileHash": "90c33b9c",
       "needsInterop": false
     },
     "@supabase/supabase-js": {
       "src": "../../../../../../node_modules/@supabase/supabase-js/dist/module/index.js",
       "file": "@supabase_supabase-js.js",
-      "fileHash": "ca891183",
+      "fileHash": "c548f6dd",
       "needsInterop": false
     },
     "chart.js": {
       "src": "../../../../../../node_modules/chart.js/dist/chart.js",
       "file": "chart__js.js",
-      "fileHash": "27c356aa",
+      "fileHash": "fab1f662",
       "needsInterop": false
     },
     "jsbarcode": {
       "src": "../../../../../../node_modules/jsbarcode/bin/JsBarcode.js",
       "file": "jsbarcode.js",
-      "fileHash": "69b6fa8a",
+      "fileHash": "f727707e",
       "needsInterop": true
     }
   },
@@ -63,14 +63,14 @@
     "chunk-5JB4KNXG": {
       "file": "chunk-5JB4KNXG.js"
     },
-    "chunk-KYF2GONC": {
-      "file": "chunk-KYF2GONC.js"
+    "chunk-WFTW3MX2": {
+      "file": "chunk-WFTW3MX2.js"
     },
-    "chunk-LROHNSQ6": {
-      "file": "chunk-LROHNSQ6.js"
+    "chunk-7FNIRXNW": {
+      "file": "chunk-7FNIRXNW.js"
     },
-    "chunk-ERTE3AJ3": {
-      "file": "chunk-ERTE3AJ3.js"
+    "chunk-LHK76JYM": {
+      "file": "chunk-LHK76JYM.js"
     },
     "chunk-S35DAJRX": {
       "file": "chunk-S35DAJRX.js"
