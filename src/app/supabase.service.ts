@@ -1636,12 +1636,12 @@ export class SupabaseService {
     return data;
   }
 
-  async getTotalSalesForDateByCompany(customerId: number, date: string, companyId: number, range: string) {
-    const fullDate = new Date(`${date}T23:59:59.999Z`);
+  async getTotalSalesForDateByCompany(customerId: number, dateFrom: string, dateTo:string, companyId: number, range: string) {
 
     const { data, error } = await this.supabase.rpc('get_total_sales_for_report_by_company', 
       {
-        datefrom: fullDate.toISOString(),
+        datefrom: dateFrom,
+        dateto: dateTo,
         customerid: customerId,
         range: range,
         companyid: companyId
@@ -1653,12 +1653,12 @@ export class SupabaseService {
     return data;
   }
 
-  async getTotalPaymentForDateByCompany(customerId: number, date: string, companyId: number, range: string) {
-    const fullDate = new Date(`${date}T23:59:59.999Z`);
+  async getTotalPaymentForDateByCompany(customerId: number, dateFrom: string, dateTo: string, companyId: number, range: string) {
 
     const { data, error } = await this.supabase.rpc('get_total_by_payment_by_company', 
       {
-        datefrom: fullDate.toISOString(),
+        datefrom: dateFrom,
+        dateto: dateTo,
         customerid: customerId,
         range: range,
         companyid: companyId
@@ -1827,6 +1827,22 @@ export class SupabaseService {
       });
     if (error) {
       console.error('Error al obtener informacion de empresa:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getTransactionsForDateByTypeByCompany(dateFrom: string, dateTo:string, companyId: number, type: string) {
+
+    const { data, error } = await this.supabase.rpc('get_transactions_by_date_by_type_by_company', 
+      {
+        datefrom: dateFrom,
+        dateto: dateTo,
+        type: type,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las transacciones del dia:', error.message);
       throw error;
     }
     return data;

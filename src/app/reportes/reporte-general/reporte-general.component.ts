@@ -42,6 +42,13 @@ export class ReporteGeneralComponent implements OnInit {
   vistaAgrupada: boolean = false;
   categoriasPrecio: any[] = [];
 
+  fechaInicial: string = new Date().toISOString().split('T')[0];
+  fechaFinal: string = new Date().toISOString().split('T')[0];
+
+  showTransactionsModal: boolean = false;
+  selectedTransactionType: string = '';
+  transactions: any[] = [];
+
   private chart: any;
   
   constructor(private supabase: SupabaseService, private storage: StorageService) {
@@ -71,28 +78,11 @@ export class ReporteGeneralComponent implements OnInit {
       this.totalSalesByType = [];
       this.totalPaymentsByType = [];
 
-      if (this.opcionFecha === 'hoy') {
-        this.selectedDate = new Date().toISOString().split('T')[0];
-      } else if (this.opcionFecha === 'ayer') {
-        const ayer = new Date();
-        ayer.setDate(ayer.getDate() - 1);
-        this.selectedDate = ayer.toISOString().split('T')[0];
-      } else if (this.opcionFecha === 'semana') {
-        const semana = new Date();
-        semana.setDate(semana.getDate() - 7);
-        this.selectedDate = semana.toISOString().split('T')[0];
-      } else if (this.opcionFecha === 'mes') {
-        const mes = new Date();
-        mes.setMonth(mes.getMonth() - 1);
-        this.selectedDate = mes.toISOString().split('T')[0];
-      } else if (this.opcionFecha ==='anio') {
-        const anio = new Date();
-        anio.setFullYear(anio.getFullYear() - 1);
-        this.selectedDate = anio.toISOString().split('T')[0];
-      }
+      const fechaInicialTZ = new Date(this.fechaInicial + 'T00:00:00').toISOString();
+      const fechaFinalTZ = new Date(this.fechaFinal + 'T23:59:59').toISOString();
       
-      this.totalSalesByType = await this.supabase.getTotalSalesForDateByCompany(this.customerId, this.selectedDate, this.companyId, this.opcionFecha);
-      this.totalPaymentsByType = await this.supabase.getTotalPaymentForDateByCompany(this.customerId, this.selectedDate, this.companyId, this.opcionFecha);
+      this.totalSalesByType = await this.supabase.getTotalSalesForDateByCompany(this.customerId, fechaInicialTZ, fechaFinalTZ, this.companyId, this.opcionFecha);
+      this.totalPaymentsByType = await this.supabase.getTotalPaymentForDateByCompany(this.customerId, fechaInicialTZ, fechaFinalTZ, this.companyId, this.opcionFecha);
 
       for (let sale of this.totalSalesByType) {
         if (sale.doctype === 'Factura Contado') {
@@ -248,5 +238,28 @@ export class ReporteGeneralComponent implements OnInit {
   // Función para calcular el total por categorías
   calcularTotalCategorias() {
     return this.categoriasPrecio.reduce((total, categoria) => total + categoria.total, 0).toFixed(2);
+  }
+
+  async showTransactions(type: string) {
+    this.selectedTransactionType = type;
+    const fechaInicialTZ = new Date(this.fechaInicial + 'T00:00:00').toISOString();
+    const fechaFinalTZ = new Date(this.fechaFinal + 'T23:59:59').toISOString();
+    
+    try {
+      this.transactions = await this.supabase.getTransactionsForDateByTypeByCompany(
+        fechaInicialTZ,
+        fechaFinalTZ,
+        this.companyId,
+        type,
+      );
+      this.showTransactionsModal = true;
+    } catch (error) {
+      console.error('Error fetching transactions:', error);
+    }
+  }
+
+  closeModal() {
+    this.showTransactionsModal = false;
+    this.transactions = [];
   }
 }

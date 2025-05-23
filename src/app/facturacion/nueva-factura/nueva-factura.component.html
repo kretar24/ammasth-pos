@@ -978,6 +978,7 @@
               <div style="font-size: 14px; font-weight: bold;">{{companyName}}</div>
               <div>Cédula: {{cedula}}</div>
               <div>Tel: {{telefono}}</div>
+              <div>Melany Vasquez Alpizar</div>
               <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
             </div>
         
@@ -1018,13 +1019,23 @@
                 <span style="width: 25mm;">SUBTOTAL:</span>
                 <span style="width: 25mm; text-align: right;">₡{{subtotal | number:'1.0-0'}}</span>
               </div>
-              <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
+              <!-- <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
                 <span style="width: 25mm;">IVA (13%):</span>
                 <span style="width: 25mm; text-align: right;">₡{{totalTax | number:'1.0-0'}}</span>
-              </div>
+              </div> -->
               <div style="display: flex; justify-content: flex-start; font-weight: bold; margin-top: 5px; border-top: 1px dashed #000; padding-top: 5px;">
                 <span style="width: 25mm;">TOTAL:</span>
                 <span style="width: 25mm; text-align: right;">₡{{total | number:'1.0-0'}}</span>
+              </div>
+              <div *ngIf="isApartado" style="margin-top: 10px; border-top: 1px dashed #000; padding-top: 5px;">
+                <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
+                  <span style="width: 25mm;">ABONADO:</span>
+                  <span style="width: 25mm; text-align: right;">₡{{cashAmount | number:'1.0-0'}}</span>
+                </div>
+                <div style="display: flex; justify-content: flex-start; font-weight: bold;">
+                  <span style="width: 25mm;">PENDIENTE:</span>
+                  <span style="width: 25mm; text-align: right;">₡{{total - cashAmount | number:'1.0-0'}}</span>
+                </div>
               </div>
             </div>
         
