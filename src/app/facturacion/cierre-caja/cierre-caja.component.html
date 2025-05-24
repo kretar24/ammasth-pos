@@ -525,11 +525,6 @@
                 <span>₡{{totalContado}}</span>
             </div>
             
-            <div *ngIf="tipoCierre === 'cajachica'" class="font-bold flex justify-between mt-2">
-                <span>DIFERENCIA:</span>
-                <span>₡{{(efectivo - gastos) - totalContado}}</span>
-            </div>
-            
             <div class="mt-8">
                 <p>Notas: {{notasCierre || 'Sin notas adicionales'}}</p>
             </div>

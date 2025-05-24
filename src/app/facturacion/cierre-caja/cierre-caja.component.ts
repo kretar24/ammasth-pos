@@ -227,8 +227,11 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
           body {
             font-family: 'Courier New', monospace;
             padding: 20px;
-            max-width: 800px;
+            max-width: 700px;
             margin: 0 auto;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #000000;
           }
           .text-center {
             text-align: center;
@@ -250,8 +253,12 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
           }
           @media print {
             body {
-              padding: 0;
-              margin: 0;
+              padding: 0 30px; /* Añadir margen izquierdo y derecho de 30px */
+              margin: 0 auto;
+              width: 90%; /* Reducir el ancho para evitar cortes */
+              font-size: 0.8rem; /* Letra más pequeña */
+              font-weight: 500; /* Letra más oscura */
+              color: #000000; /* Negro sólido para mejor contraste */
             }
           }
         </style>
