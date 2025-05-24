@@ -771,10 +771,10 @@ export class ListaClientesComponent implements OnInit{
   // Método para generar el código de barras del documento
   generateTransactionBarcode() {
     const barcodeElement = document.getElementById('transactionBarcode');
-    if (barcodeElement && this.selectedTransaction?.documentid) {
+    if (barcodeElement && this.selectedTransaction?.documentnum) {
       // Usar la misma biblioteca de códigos de barras que se usa en el resto de la aplicación
       import('jsbarcode').then(JsBarcode => {
-        JsBarcode.default(barcodeElement, this.selectedTransaction.documentid, {
+        JsBarcode.default(barcodeElement, this.selectedTransaction.documentnum, {
           format: "CODE128",
           width: 1.5,
           height: 40,
