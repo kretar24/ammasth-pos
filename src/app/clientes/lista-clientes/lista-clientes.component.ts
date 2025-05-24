@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SupabaseService } from '../../supabase.service';
@@ -13,7 +13,10 @@ import { environment } from '../../../environments/environment';
   templateUrl: './lista-clientes.component.html',
   styleUrl: './lista-clientes.component.scss'
 })
-export class ListaClientesComponent {
+export class ListaClientesComponent implements OnInit{
+
+  showTransactionReportModal: boolean = false;
+  @ViewChild('printFrame') printFrame!: ElementRef;
   clientes: any[] = [];
   filteredClientes: any[] = [];
   searchTerm: string = '';
@@ -750,5 +753,151 @@ export class ListaClientesComponent {
     const discount = this.calculateDiscount();
     
     return (subtotal - discount) * 0.13; // 13% de IVA
+  }
+
+  printTransactionReport() {
+    this.showTransactionReportModal = true;
+    // Esperar a que el DOM se actualice
+    setTimeout(() => {
+      this.generateTransactionBarcode();
+    }, 100);
+  }
+  
+  // Método para cerrar el modal de reimpresión
+  closeTransactionReportModal() {
+    this.showTransactionReportModal = false;
+  }
+  
+  // Método para generar el código de barras del documento
+  generateTransactionBarcode() {
+    const barcodeElement = document.getElementById('transactionBarcode');
+    if (barcodeElement && this.selectedTransaction?.documentid) {
+      // Usar la misma biblioteca de códigos de barras que se usa en el resto de la aplicación
+      import('jsbarcode').then(JsBarcode => {
+        JsBarcode.default(barcodeElement, this.selectedTransaction.documentid, {
+          format: "CODE128",
+          width: 1.5,
+          height: 40,
+          displayValue: true,
+          fontSize: 10,
+          margin: 5
+        });
+      });
+    }
+  }
+  
+  // Método para imprimir el contenido del reporte
+  printTransactionReportContent() {
+    const printElement = document.getElementById('transactionReportForPrinting');
+    if (!printElement) {
+      console.error('Transaction report element not found');
+      return;
+    }
+    
+    const iframe = this.printFrame.nativeElement;
+    const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+    
+    // Agregar estilos de impresión
+    const printStyles = `
+      <style>
+        @page {
+          size: 80mm auto;
+          margin: 0mm;
+        }
+        body {
+          font-family: 'Courier New', monospace;
+          font-size: 12px;
+          margin: 0;
+          padding: 3mm;
+          width: 74mm;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+          color-adjust: exact;
+          font-weight: 600;
+          -webkit-font-smoothing: none;
+        }
+        .receipt {
+          width: 100%;
+        }
+        .text-center {
+          text-align: center;
+        }
+        .text-right {
+          text-align: right;
+        }
+        .font-bold {
+          font-weight: 700;
+        }
+        .border-t, .border-b {
+          border-top: 1px dashed #000;
+          border-bottom: 1px dashed #000;
+          margin: 2mm 0;
+        }
+        /* Estilos para el detalle de productos */
+        .detail-header {
+          display: grid;
+          grid-template-columns: 30mm 10mm 15mm 15mm;
+          border-bottom: 1px dashed #000;
+          padding: 1mm 0;
+          font-weight: 700;
+          margin-bottom: 2mm;
+        }
+        .detail-row {
+          display: grid;
+          grid-template-columns: 30mm 10mm 15mm 15mm;
+          padding: 1mm 0;
+          border-bottom: 1px dotted #000;
+        }
+        /* Estilos para los totales */
+        .totals-section {
+          margin-top: 3mm;
+          border-top: 1px dashed #000;
+          padding-top: 2mm;
+        }
+        .total-row {
+          display: flex;
+          justify-content: flex-start;
+          padding: 1mm 0;
+        }
+        .total-label {
+          font-weight: 700;
+          width: 25mm;
+        }
+        .total-amount {
+          width: 25mm;
+          text-align: right;
+        }
+        /* Estilos para el pie de página */
+        .footer {
+          text-align: center;
+          margin-top: 5mm;
+          font-size: 13px;
+          font-weight: 700;
+        }
+      </style>
+    `;
+    
+    // Configurar el documento del iframe
+    iframeDocument.open();
+    iframeDocument.write(`
+      <html>
+        <head>
+          <title>Documento #${this.selectedTransaction?.documentid}</title>
+          ${printStyles}
+        </head>
+        <body>
+          <div class="receipt">
+            ${printElement?.innerHTML || ''}
+          </div>
+        </body>
+      </html>
+    `);
+    iframeDocument.close();
+    
+    // Esperar a que el contenido se cargue antes de imprimir
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    }, 250);
   }
 }
