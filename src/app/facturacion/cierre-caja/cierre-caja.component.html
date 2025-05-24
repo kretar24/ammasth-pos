@@ -75,19 +75,19 @@
                 <div class="space-y-4">
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
                         <span class="text-gray-400">Efectivo</span>
-                        <span class="text-blue-400 font-bold">₡{{efectivo}}</span>
+                        <span class="text-blue-400 font-bold">₡{{efectivo}} ({{cantEfectivo}})</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
                         <span class="text-gray-400">Tarjeta</span>
-                        <span class="text-blue-400 font-bold">₡{{tarjeta}}</span>
+                        <span class="text-blue-400 font-bold">₡{{tarjeta}} ({{cantTarjeta}})</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
                         <span class="text-gray-400">SINPE</span>
-                        <span class="text-blue-400 font-bold">₡{{sinpe}}</span>
+                        <span class="text-blue-400 font-bold">₡{{sinpe}} ({{cantSinpe}})</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
                         <span class="text-gray-400">Transferencia</span>
-                        <span class="text-blue-400 font-bold">₡{{transferencia}}</span>
+                        <span class="text-blue-400 font-bold">₡{{transferencia}} ({{cantTransferencia}})</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
                         <span class="text-gray-400">Gastos del día</span>
@@ -262,13 +262,31 @@
                         
                         <!-- Información de Ventas (solo para cierre general) -->
                         <div *ngIf="tipoCierre === 'caja'">
+                            <h3 class="font-bold">MÉTODOS DE PAGO</h3>
+                            <div class="flex justify-between">
+                                <span>Efectivo:</span>
+                                <span>₡{{(efectivo - gastos)}} ({{cantEfectivo}})</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Tarjeta:</span>
+                                <span>₡{{tarjeta}} ({{cantTarjeta}})</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>SINPE:</span>
+                                <span>₡{{sinpe}} ({{cantSinpe}})</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Transferencia:</span>
+                                <span>₡{{transferencia}} ({{cantTransferencia}})</span>
+                            </div>
+                            <p>----------------------------------------</p>
                             <h3 class="font-bold">RESUMEN DE VENTAS</h3>
                             <div class="flex justify-between">
-                                <span>Ventas de Contado:</span>
+                                <span>Contado:</span>
                                 <span>₡{{montoContado}}</span>
                             </div>
                             <div class="flex justify-between">
-                                <span>Ventas de Crédito:</span>
+                                <span>Crédito:</span>
                                 <span>₡{{montoCredito}}</span>
                             </div>
                             <div class="flex justify-between">
@@ -279,26 +297,6 @@
                                 <span>Total Ventas:</span>
                                 <span>₡{{montoCredito + montoApartado + montoContado}}</span>
                             </div>
-                            <p>----------------------------------------</p>
-                            
-                            <h3 class="font-bold">MÉTODOS DE PAGO</h3>
-                            <div class="flex justify-between">
-                                <span>Efectivo:</span>
-                                <span>₡{{(efectivo - gastos)}}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span>Tarjeta:</span>
-                                <span>₡{{tarjeta}}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span>SINPE:</span>
-                                <span>₡{{sinpe}}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span>Transferencia:</span>
-                                <span>₡{{transferencia}}</span>
-                            </div>
-                            <p>----------------------------------------</p>
                         </div>
                         
                         <!-- Información de Caja Chica -->
@@ -319,6 +317,7 @@
                             <p>----------------------------------------</p>
                         </div>
                         
+                    <div *ngIf="tipoCierre === 'cajachica'">
                         <!-- Conteo de Efectivo -->
                         <h3 class="font-bold">CONTEO DE EFECTIVO</h3>
                         <div class="flex justify-between">
@@ -370,9 +369,9 @@
                             <span>{{contador5}} (₡{{contador5 * 5}})</span>
                         </div>
                         <p>----------------------------------------</p>
-                        
+                    </div>
                         <!-- Total -->
-                        <div class="flex justify-between font-bold">
+                        <div *ngIf="tipoCierre === 'cajachica'" class="flex justify-between font-bold">
                             <span>TOTAL CONTADO:</span>
                             <span>₡{{totalContado}}</span>
                         </div>
@@ -392,7 +391,7 @@
     </div>
 
     <div id="reporteImpresion" class="hidden">
-        <div class="bg-white text-black p-4 max-w-md mx-auto" style="font-family: 'Courier New', monospace;">
+        <div class="bg-white text-black p-4 border border-gray-300 rounded-lg mx-4" style="font-family: 'Courier New', monospace; font-size: 0.9rem; color: #1a1a1a;">
             <!-- Encabezado del Reporte -->
             <div class="text-center mb-4">
                 <h2 class="text-xl font-bold">REPORTE DE CIERRE DE CAJA</h2>
@@ -403,6 +402,24 @@
             
             <!-- Información de Ventas (solo para cierre general) -->
             <div *ngIf="tipoCierre === 'caja'">
+                <h3 class="font-bold">MÉTODOS DE PAGO</h3>
+                <div class="flex justify-between">
+                    <span>Efectivo:</span>
+                    <span>₡{{(efectivo - gastos)}} ({{cantEfectivo}})</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Tarjeta:</span>
+                    <span>₡{{tarjeta}} ({{cantTarjeta}})</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>SINPE:</span>
+                    <span>₡{{sinpe}} ({{cantSinpe}})</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Transferencia:</span>
+                    <span>₡{{transferencia}} ({{cantTransferencia}})</span>
+                </div>
+                <p>----------------------------------------</p>
                 <h3 class="font-bold">RESUMEN DE VENTAS</h3>
                 <div class="flex justify-between">
                     <span>Ventas de Contado:</span>
@@ -419,25 +436,6 @@
                 <div class="flex justify-between font-bold">
                     <span>Total Ventas:</span>
                     <span>₡{{montoCredito + montoApartado + montoContado}}</span>
-                </div>
-                <p>----------------------------------------</p>
-                
-                <h3 class="font-bold">MÉTODOS DE PAGO</h3>
-                <div class="flex justify-between">
-                    <span>Efectivo:</span>
-                    <span>₡{{(efectivo - gastos)}}</span>
-                </div>
-                <div class="flex justify-between">
-                    <span>Tarjeta:</span>
-                    <span>₡{{tarjeta}}</span>
-                </div>
-                <div class="flex justify-between">
-                    <span>SINPE:</span>
-                    <span>₡{{sinpe}}</span>
-                </div>
-                <div class="flex justify-between">
-                    <span>Transferencia:</span>
-                    <span>₡{{transferencia}}</span>
                 </div>
                 <p>----------------------------------------</p>
             </div>
@@ -461,36 +459,38 @@
             </div>
             
             <!-- Conteo de Efectivo -->
-            <h3 class="font-bold">CONTEO DE EFECTIVO</h3>
-            <div class="mb-2">
-                <h4 class="font-bold">Billetes:</h4>
-                <div *ngIf="contador50mil > 0" class="flex justify-between">
-                    <span>₡50,000 x {{contador50mil}}:</span>
-                    <span>₡{{contador50mil * 50000}}</span>
-                </div>
-                <div *ngIf="contador20mil > 0" class="flex justify-between">
-                    <span>₡20,000 x {{contador20mil}}:</span>
-                    <span>₡{{contador20mil * 20000}}</span>
-                </div>
-                <div *ngIf="contador10mil > 0" class="flex justify-between">
-                    <span>₡10,000 x {{contador10mil}}:</span>
-                    <span>₡{{contador10mil * 10000}}</span>
-                </div>
-                <div *ngIf="contador5mil > 0" class="flex justify-between">
-                    <span>₡5,000 x {{contador5mil}}:</span>
-                    <span>₡{{contador5mil * 5000}}</span>
-                </div>
-                <div *ngIf="contador2mil > 0" class="flex justify-between">
-                    <span>₡2,000 x {{contador2mil}}:</span>
-                    <span>₡{{contador2mil * 2000}}</span>
-                </div>
-                <div *ngIf="contador1mil > 0" class="flex justify-between">
-                    <span>₡1,000 x {{contador1mil}}:</span>
-                    <span>₡{{contador1mil * 1000}}</span>
+            <div *ngIf="tipoCierre === 'cajachica'">
+                <h3 class="font-bold">CONTEO DE EFECTIVO</h3>
+                <div class="mb-2">
+                    <h4 class="font-bold">Billetes:</h4>
+                    <div *ngIf="contador50mil > 0" class="flex justify-between">
+                        <span>₡50,000 x {{contador50mil}}:</span>
+                        <span>₡{{contador50mil * 50000}}</span>
+                    </div>
+                    <div *ngIf="contador20mil > 0" class="flex justify-between">
+                        <span>₡20,000 x {{contador20mil}}:</span>
+                        <span>₡{{contador20mil * 20000}}</span>
+                    </div>
+                    <div *ngIf="contador10mil > 0" class="flex justify-between">
+                        <span>₡10,000 x {{contador10mil}}:</span>
+                        <span>₡{{contador10mil * 10000}}</span>
+                    </div>
+                    <div *ngIf="contador5mil > 0" class="flex justify-between">
+                        <span>₡5,000 x {{contador5mil}}:</span>
+                        <span>₡{{contador5mil * 5000}}</span>
+                    </div>
+                    <div *ngIf="contador2mil > 0" class="flex justify-between">
+                        <span>₡2,000 x {{contador2mil}}:</span>
+                        <span>₡{{contador2mil * 2000}}</span>
+                    </div>
+                    <div *ngIf="contador1mil > 0" class="flex justify-between">
+                        <span>₡1,000 x {{contador1mil}}:</span>
+                        <span>₡{{contador1mil * 1000}}</span>
+                    </div>
                 </div>
             </div>
             
-            <div>
+            <div *ngIf="tipoCierre === 'cajachica'">
                 <h4 class="font-bold">Monedas:</h4>
                 <div *ngIf="contador500 > 0" class="flex justify-between">
                     <span>₡500 x {{contador500}}:</span>
@@ -520,12 +520,12 @@
             <p>----------------------------------------</p>
             
             <!-- Total y Firma -->
-            <div class="font-bold flex justify-between">
+            <div *ngIf="tipoCierre === 'cajachica'" class="font-bold flex justify-between">
                 <span>TOTAL EFECTIVO:</span>
                 <span>₡{{totalContado}}</span>
             </div>
             
-            <div *ngIf="tipoCierre === 'caja'" class="font-bold flex justify-between mt-2">
+            <div *ngIf="tipoCierre === 'cajachica'" class="font-bold flex justify-between mt-2">
                 <span>DIFERENCIA:</span>
                 <span>₡{{(efectivo - gastos) - totalContado}}</span>
             </div>

@@ -12,13 +12,17 @@ import { Router, RouterModule } from '@angular/router';
   styleUrl: './cierre-caja.component.scss'
 })
 export class CierreCajaComponent {
-currentDate: string | number | Date | undefined;
+currentDate: Date = new Date();
 companyId: number = 0;
 salesList: any[] = [];
 efectivo: number = 0;
+cantEfectivo: number = 0;
 tarjeta: number = 0;
+cantTarjeta: number = 0;
 sinpe: number = 0;
+cantSinpe: number = 0;
 transferencia: number = 0;
+cantTransferencia: number = 0;
 gastos: number = 0;
 montoInicial: number = 0;
 
@@ -73,14 +77,22 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
 
     for (const payment of this.paymentsList) {
 
-      if (payment.paymenttype == 'Efectivo')
+      if (payment.paymenttype == 'Efectivo') {
         this.efectivo = payment.amount;
-      else if (payment.paymenttype == 'Tarjeta')
+        this.cantEfectivo = payment.canttrans;
+      }
+      else if (payment.paymenttype == 'Tarjeta') {
         this.tarjeta = payment.amount;
-      else if (payment.paymenttype == 'SINPE')
+        this.cantTarjeta = payment.canttrans;
+      }
+      else if (payment.paymenttype == 'SINPE') {
         this.sinpe = payment.amount;
-      else if (payment.paymenttype == 'Transferencia')
+        this.cantSinpe = payment.canttrans;
+      }
+      else if (payment.paymenttype == 'Transferencia') {
         this.transferencia = payment.amount;
+        this.cantTransferencia = payment.canttrans;
+      }
     }
   }
 
@@ -101,11 +113,11 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
   }
 
   verificarDiferencias() {
-    if (this.tipoCierre === 'caja') {
-      // Lógica existente para cierre de caja general
-      this.hasDifference = (this.efectivo - this.gastos) !== this.totalContado;
-    } else {
-      // Para caja chica, verificar que el conteo final sea igual al inicial
+    if (this.tipoCierre === 'cajachica') {
+    //   // Lógica existente para cierre de caja general
+    //   this.hasDifference = (this.efectivo - this.gastos) !== this.totalContado;
+    // } else {
+    //   // Para caja chica, verificar que el conteo final sea igual al inicial
       this.hasDifference = this.montoInicial !== this.totalContado;
     }
     this.showDifferenceModal = true;
@@ -119,9 +131,13 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
     this.montoInicial = 0;
     this.totalContado = 0;
     this.efectivo = 0;
+    this.cantEfectivo = 0;
     this.tarjeta = 0;
+    this.cantTarjeta = 0;
     this.sinpe = 0;
+    this.cantSinpe = 0;
     this.transferencia = 0;
+    this.cantTransferencia = 0;
     this.gastos = 0;
     this.montoCredito = 0;
     this.montoContado = 0;

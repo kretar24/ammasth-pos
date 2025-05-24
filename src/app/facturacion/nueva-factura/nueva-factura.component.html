@@ -972,7 +972,7 @@
         </div>
   
         <div id="invoiceReceiptForPrinting">
-          <div style="width: 70mm; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.2; font-weight: 600;">
+          <div style="width: 70mm; padding-left: 3mm; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.2; font-weight: 600;">
             <!-- Encabezado -->
             <div style="text-align: center; margin-bottom: 10px;">
               <div style="font-size: 14px; font-weight: bold;">{{companyName}}</div>
@@ -1015,10 +1015,10 @@
         
             <!-- Totales -->
             <div style="width: 100%; margin-top: 10px;">
-              <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
+              <!-- <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
                 <span style="width: 25mm;">SUBTOTAL:</span>
                 <span style="width: 25mm; text-align: right;">₡{{subtotal | number:'1.0-0'}}</span>
-              </div>
+              </div> -->
               <!-- <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
                 <span style="width: 25mm;">IVA (13%):</span>
                 <span style="width: 25mm; text-align: right;">₡{{totalTax | number:'1.0-0'}}</span>
