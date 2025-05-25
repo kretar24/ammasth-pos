@@ -226,24 +226,25 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
         <style>
           body {
             font-family: 'Courier New', monospace;
-            padding: 20px;
-            max-width: 700px;
+            padding: 10px;
+            max-width: 600px;
             margin: 0 auto;
-            font-size: 0.8rem;
-            font-weight: 500;
+            font-size: 0.7rem;
+            font-weight: 600;
             color: #000000;
           }
           .text-center {
             text-align: center;
           }
           .mb-4 {
-            margin-bottom: 16px;
+            margin-bottom: 8px;
           }
           .mt-2 {
-            margin-top: 8px;
+            margin-top: 4px;
           }
           .flex {
             display: flex;
+            gap: 4px;
           }
           .justify-between {
             justify-content: space-between;
@@ -253,12 +254,15 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
           }
           @media print {
             body {
-              padding: 0 30px; /* Añadir margen izquierdo y derecho de 30px */
+              padding: 0 15px;
               margin: 0 auto;
-              width: 90%; /* Reducir el ancho para evitar cortes */
-              font-size: 0.8rem; /* Letra más pequeña */
-              font-weight: 500; /* Letra más oscura */
-              color: #000000; /* Negro sólido para mejor contraste */
+              width: 95%;
+              font-size: 0.6rem;
+              font-weight: 700;
+              color: #000000;
+            }
+            .flex {
+              gap: 2px;
             }
           }
         </style>

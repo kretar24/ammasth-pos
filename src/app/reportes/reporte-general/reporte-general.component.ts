@@ -77,7 +77,6 @@ export class ReporteGeneralComponent implements OnInit {
 
       this.totalSalesByType = [];
       this.totalPaymentsByType = [];
-      debugger
 
       const fechaInicialTZ = new Date(this.fechaInicial + 'T00:00:00').toISOString();
       const fechaFinalTZ = new Date(this.fechaFinal + 'T23:59:59').toISOString();
