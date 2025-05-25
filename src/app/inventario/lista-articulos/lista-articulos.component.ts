@@ -129,17 +129,24 @@ export class ListaArticulosComponent implements OnInit, AfterViewInit {
           <title>Etiqueta de Producto</title>
           <style>
             @page {
-              size: 100mm 32mm;
+              size: 30mm 45mm; /* Cambiado el orden para rotar la orientación */
               margin: 0;
             }
             body {
               margin: 0;
               padding: 0;
               font-family: Arial, sans-serif;
+              transform: rotate(90deg);
+              transform-origin: top left;
+              width: 30mm;
+              height: 45mm;
+              position: absolute;
+              top: 0;
+              left: 30mm;
             }
             .etiqueta {
-              width: 100mm;
-              height: 32mm;
+              width: 30mm;
+              height: 45mm;
               padding: 2mm;
               box-sizing: border-box;
               overflow: hidden;
