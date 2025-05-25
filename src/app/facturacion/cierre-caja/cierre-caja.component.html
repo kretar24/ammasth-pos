@@ -403,37 +403,37 @@
             <!-- Información de Ventas (solo para cierre general) -->
             <div *ngIf="tipoCierre === 'caja'">
                 <h3 class="font-bold">MÉTODOS DE PAGO</h3>
-                <div class="flex justify-between" style="max-width: 300px">
+                <div class="flex justify-between" style="max-width: 200px">
                     <span>Efectivo:</span>
                     <span>₡{{(efectivo - gastos)}} ({{cantEfectivo}})</span>
                 </div>
-                <div class="flex justify-between" style="max-width: 300px">
+                <div class="flex justify-between" style="max-width: 200px">
                     <span>Tarjeta:</span>
                     <span>₡{{tarjeta}} ({{cantTarjeta}})</span>
                 </div>
-                <div class="flex justify-between" style="max-width: 300px">
+                <div class="flex justify-between" style="max-width: 200px">
                     <span>SINPE:</span>
                     <span>₡{{sinpe}} ({{cantSinpe}})</span>
                 </div>
-                <div class="flex justify-between" style="max-width: 300px">
+                <div class="flex justify-between" style="max-width: 200px">
                     <span>Transferencia:</span>
                     <span>₡{{transferencia}} ({{cantTransferencia}})</span>
                 </div>
                 <p>-------------------------------------</p>
                 <h3 class="font-bold">RESUMEN DE VENTAS</h3>
-                <div class="flex justify-between" style="max-width: 300px">
+                <div class="flex justify-between" style="max-width: 200px">
                     <span>Ventas de Contado:</span>
                     <span>₡{{montoContado}}</span>
                 </div>
-                <div class="flex justify-between" style="max-width: 300px">
+                <div class="flex justify-between" style="max-width: 200px">
                     <span>Ventas de Crédito:</span>
                     <span>₡{{montoCredito}}</span>
                 </div>
-                <div class="flex justify-between" style="max-width: 300px">
+                <div class="flex justify-between" style="max-width: 200px">
                     <span>Apartados:</span>
                     <span>₡{{montoApartado}}</span>
                 </div>
-                <div class="flex justify-between font-bold" style="max-width: 300px">
+                <div class="flex justify-between font-bold" style="max-width: 200px">
                     <span>Total Ventas:</span>
                     <span>₡{{montoCredito + montoApartado + montoContado}}</span>
                 </div>
