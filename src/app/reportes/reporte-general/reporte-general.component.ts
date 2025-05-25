@@ -77,6 +77,7 @@ export class ReporteGeneralComponent implements OnInit {
 
       this.totalSalesByType = [];
       this.totalPaymentsByType = [];
+      debugger
 
       const fechaInicialTZ = new Date(this.fechaInicial + 'T00:00:00').toISOString();
       const fechaFinalTZ = new Date(this.fechaFinal + 'T23:59:59').toISOString();
@@ -102,7 +103,7 @@ export class ReporteGeneralComponent implements OnInit {
           this.montoEfectivo = payment.amount;
         } else if (payment.doctype === 'Tarjeta') {
           this.montoTarjeta = payment.amount;
-        } else if (payment.doctype === 'Sinpe') {
+        } else if (payment.doctype === 'SINPE') {
           this.montoSinpe = payment.amount;
         } else if (payment.doctype === 'Transferencia') {
           this.montoTransferencia = payment.amount;

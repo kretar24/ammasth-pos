@@ -42,7 +42,7 @@
           <div class="flex items-center justify-between">
             <div>
               <p class="text-gray-400 text-sm">Ventas Totales</p>
-              <h3 class="text-2xl font-bold text-blue-400 mt-1">₡{{totalSales}}</h3>
+              <h3 class="text-2xl font-bold text-blue-400 mt-1">₡{{totalSales | number }}</h3>
               <!-- <p class="text-green-400 text-sm mt-2">+15% vs mes anterior</p> -->
             </div>
             <div class="p-3 bg-blue-900/50 rounded-lg">
@@ -59,9 +59,9 @@
             <div>
               <p class="text-gray-400 text-sm">Ventas por Tipo</p>
               <div class="mt-2">
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Factura Contado')">Contado: <span class="text-green-400">₡{{montoContado}}</span></p>
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Factura Crédito')">Crédito: <span class="text-yellow-400">₡{{montoCredito}}</span></p>
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Apartado')">Apartado: <span class="text-blue-400">₡{{montoApartado}}</span></p>
+                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Factura Contado')">Contado: <span class="text-green-400">₡{{montoContado | number }}</span></p>
+                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Factura Crédito')">Crédito: <span class="text-yellow-400">₡{{montoCredito | number }}</span></p>
+                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Apartado')">Apartado: <span class="text-blue-400">₡{{montoApartado | number }}</span></p>
               </div>
             </div>
             <div class="p-3 bg-green-900/50 rounded-lg">
@@ -78,11 +78,11 @@
             <div>
               <p class="text-gray-400 text-sm">Montos por método de pago</p>
               <div class="mt-2">
-                <p class="text-sm text-gray-400">Efectivo: <span class="text-purple-400">₡{{montoEfectivo}}</span></p>
-                <p class="text-sm text-gray-400">SINPE: <span class="text-pink-400">₡{{montoSinpe}}</span></p>
-                <p class="text-sm text-gray-400">Tarjeta: <span class="text-indigo-400">₡{{montoTarjeta}}</span></p>
-                <p class="text-sm text-gray-400">Transferencia: <span class="text-indigo-200">₡{{montoTransferencia}}</span></p>
-                <p class="text-sm text-gray-400">Vales de pago: <span class="text-indigo-200">₡{{montoNC}}</span></p>
+                <p class="text-sm text-gray-400">Efectivo: <span class="text-purple-400">₡{{montoEfectivo | number }}</span></p>
+                <p class="text-sm text-gray-400">SINPE: <span class="text-pink-400">₡{{montoSinpe | number }}</span></p>
+                <p class="text-sm text-gray-400">Tarjeta: <span class="text-indigo-400">₡{{montoTarjeta | number }}</span></p>
+                <p class="text-sm text-gray-400">Transferencia: <span class="text-indigo-200">₡{{montoTransferencia | number }}</span></p>
+                <p class="text-sm text-gray-400">Vales de pago: <span class="text-indigo-200">₡{{montoNC | number }}</span></p>
               </div>
             </div>
             <div class="p-3 bg-purple-900/50 rounded-lg">
@@ -186,6 +186,8 @@
                 <tr>
                   <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Artículo</th>
                   <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Categoría</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Disponible</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Precio Unitario</th>
                   <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Precio</th>
                 </tr>
               </thead>
@@ -193,6 +195,8 @@
                 <tr *ngFor="let item of inventWithPriceAndCategory" class="hover:bg-gray-800 transition-colors duration-150">
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.itemname }}</td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.category }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.invent }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ item.total | number }}</td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-green-400">₡{{ item.total * item.invent | number }}</td>
                 </tr>
               </tbody>

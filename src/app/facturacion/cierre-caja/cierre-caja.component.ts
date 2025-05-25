@@ -85,9 +85,9 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
         this.tarjeta = payment.amount;
         this.cantTarjeta = payment.canttrans;
       }
-      else if (payment.paymenttype == 'SINPE') {
-        this.sinpe = payment.amount;
-        this.cantSinpe = payment.canttrans;
+      else if (payment.paymenttype == 'SINPE' || payment.paymenttype == 'Sinpe') {
+        this.sinpe += payment.amount;
+        this.cantSinpe += payment.canttrans;
       }
       else if (payment.paymenttype == 'Transferencia') {
         this.transferencia = payment.amount;

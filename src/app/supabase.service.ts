@@ -1637,7 +1637,6 @@ export class SupabaseService {
   }
 
   async getTotalSalesForDateByCompany(customerId: number, dateFrom: string, dateTo:string, companyId: number, range: string) {
-
     const { data, error } = await this.supabase.rpc('get_total_sales_for_report_by_company', 
       {
         datefrom: dateFrom,

@@ -596,7 +596,7 @@ async createPayment(invoiceid: number) {
         await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo, this.companyId);
       }
       if (this.montoSinpe > 0) {
-        await this.supabase.createPaymentSplitByCompany(result, 'Sinpe', this.montoSinpe, this.companyId);
+        await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.montoSinpe, this.companyId);
       }
       if (this.montoTarjeta > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.montoTarjeta, this.companyId);
@@ -619,7 +619,7 @@ async createPayment(invoiceid: number) {
         await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo - this.cashChange, this.companyId);
       }
       if (this.montoSinpe > 0) {
-        await this.supabase.createPaymentSplitByCompany(result, 'Sinpe', this.montoSinpe, this.companyId);
+        await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.montoSinpe, this.companyId);
       }
       if (this.montoTarjeta > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.montoTarjeta, this.companyId);
