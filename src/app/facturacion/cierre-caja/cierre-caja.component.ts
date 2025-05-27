@@ -266,11 +266,34 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
             }
           }
         </style>
+        <script>
+          // Función para formatear números con separadores de miles
+          function formatNumber(num) {
+            return new Intl.NumberFormat('es-CR').format(num);
+          }
+          
+          // Función para reemplazar números en el contenido
+          function applyNumberFormatting() {
+            const elements = document.querySelectorAll('span');
+            elements.forEach(el => {
+              const text = el.innerText;
+              if (text.startsWith('₡') && !text.includes(',')) {
+                const numPart = text.substring(1).trim();
+                if (!isNaN(numPart) && numPart !== '') {
+                  el.innerText = '₡' + formatNumber(parseInt(numPart));
+                }
+              }
+            });
+          }
+        </script>
       </head>
       <body>
         ${contenidoReporte.innerHTML}
         <script>
           window.onload = function() {
+            // Aplicar formato a los números
+            applyNumberFormatting();
+            // Imprimir después de formatear
             window.print();
             setTimeout(function() {
               window.close();
