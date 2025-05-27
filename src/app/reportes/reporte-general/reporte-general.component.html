@@ -253,8 +253,8 @@
                     <td class="px-4 py-2 whitespace-nowrap">{{transaction.documento}}</td>
                     <td class="px-4 py-2 whitespace-nowrap">{{transaction.fecha_creacion | date:'short'}}</td>
                     <td class="px-4 py-2 whitespace-nowrap">{{transaction.fecha_vencimiento | date:'short'}}</td>
-                    <td class="px-4 py-2 whitespace-nowrap">₡{{transaction.monto_original}}</td>
-                    <td class="px-4 py-2 whitespace-nowrap">₡{{transaction.monto_pendiente}}</td>
+                    <td class="px-4 py-2 whitespace-nowrap">₡{{transaction.monto_original  | number}}</td>
+                    <td class="px-4 py-2 whitespace-nowrap">₡{{transaction.monto_pendiente  | number}}</td>
                   </tr>
                 </tbody>
               </table>
