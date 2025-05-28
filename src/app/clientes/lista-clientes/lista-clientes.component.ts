@@ -331,11 +331,11 @@ export class ListaClientesComponent implements OnInit{
       }
 
       if (this.sinpePaymentAmount > 0) {
-        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.cashPaymentAmount, this.companyId);
+        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.sinpePaymentAmount, this.companyId);
       }
 
       if (this.transferPaymentAmount > 0) {
-        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.cardPaymentAmount, this.companyId);
+        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.transferPaymentAmount, this.companyId);
       }
 
       const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
