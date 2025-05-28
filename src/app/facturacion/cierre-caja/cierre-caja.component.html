@@ -443,15 +443,15 @@
             <!-- Información de Caja Chica -->
             <div *ngIf="tipoCierre === 'cajachica'">
                 <h3 class="font-bold">DETALLE DE CAJA CHICA</h3>
-                <div class="flex justify-between font-bold">
+                <div class="flex justify-between font-bold" style="max-width: 200px">
                     <span>Monto Inicial:</span>
                     <span>₡{{montoInicial | number:'1.0-0'}}</span>
                 </div>
-                <div class="flex justify-between font-bold">
+                <div class="flex justify-between font-bold" style="max-width: 200px">
                     <span>Monto Final:</span>
                     <span>₡{{totalContado | number:'1.0-0'}}</span>
                 </div>
-                <div class="flex justify-between font-bold">
+                <div class="flex justify-between font-bold" style="max-width: 200px">
                     <span>Diferencia:</span>
                     <span>₡{{(totalContado - montoInicial) | number:'1.0-0'}}</span>
                 </div>
@@ -521,7 +521,7 @@
 
             
             <!-- Total y Firma -->
-            <div *ngIf="tipoCierre === 'cajachica'" class="font-bold flex justify-between">
+            <div *ngIf="tipoCierre === 'cajachica'" class="font-bold flex justify-between" style="max-width: 200px">
                 <span>TOTAL EFECTIVO:</span>
                 <span>₡{{totalContado | number:'1.0-0'}}</span>
             </div>
