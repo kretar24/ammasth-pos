@@ -972,7 +972,7 @@
         </div>
   
         <div id="invoiceReceiptForPrinting">
-          <div class="receipt-copy"  style="width: 70mm; padding-left: 3mm; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.2; font-weight: 600;">
+          <div style="width: 70mm; padding-left: 3mm; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.2; font-weight: 600;">
             <!-- Encabezado -->
             <div style="text-align: center; margin-bottom: 10px;">
               <div style="font-size: 14px; font-weight: bold;">{{companyName}}</div>
@@ -992,7 +992,7 @@
             </div>
 
             <div class="flex justify-center my-2">
-              <svg class="invoice-barcode"></svg>
+              <svg #invoiceBarcodeElement></svg>
             </div>
         
             <!-- Encabezado de detalles -->
@@ -1057,103 +1057,8 @@
             </div>
         
             <!-- Código de barras -->
-            <!-- <div style="text-align: center; margin-top: 10px;">
-              <svg class="invoice-barcode"></svg>
-            </div> -->
-            <div style="text-align: center; margin-top: 10px; font-weight: bold;">
-              --- ORIGINAL ---
-            </div>
-          </div>
-          <div class="receipt-copy"  style="width: 70mm; padding-left: 3mm; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.2; font-weight: 600;">
-            <!-- Encabezado -->
-            <div style="text-align: center; margin-bottom: 10px;">
-              <div style="font-size: 14px; font-weight: bold;">{{companyName}}</div>
-              <div>Cédula: {{cedula}}</div>
-              <div>Tel: {{telefono}}</div>
-              <div>Melany Vasquez Alpizar</div>
-              <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
-            </div>
-        
-            <!-- Información de la factura -->
-            <div style="margin-bottom: 10px;">
-              <div>FACTURA #: {{invoiceNumber}}</div>
-              <div>FECHA: {{currentDate | date:'dd/MM/yyyy HH:mm'}}</div>
-              <div>CLIENTE: {{selectedClient?.customername}}</div>
-              <div>CÉDULA: {{selectedClient?.cedula}}</div>
-              <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
-            </div>
-
-            <div class="flex justify-center my-2">
-              <svg class="invoice-barcode"></svg>
-            </div>
-        
-            <!-- Encabezado de detalles -->
-            <div style="display: grid; grid-template-columns: 32mm 10mm 13mm 15mm; margin-bottom: 5px; font-weight: bold;">
-              <div>DESCRIPCIÓN</div>
-              <div style="text-align: center;">CANT</div>
-              <div style="text-align: right;">PRECIO</div>
-              <div style="text-align: right;">TOTAL</div>
-            </div>
-        
-            <!-- Detalles de productos -->
-            <div style="border-bottom: 1px dashed #000; margin-bottom: 10px;">
-              <div *ngFor="let item of items" style="display: grid; grid-template-columns: 32mm 10mm 13mm 15mm; margin-bottom: 5px;">
-                <div style="white-space: normal; word-wrap: break-word;">{{item.itemname}}</div>
-                <div style="text-align: center;">{{item.quantity}}</div>
-                <div style="text-align: right; padding-right: 2mm;">₡{{item.price | number:'1.0-0'}}</div>
-                <div style="text-align: right;">₡{{getItemTotal(item) | number:'1.0-0'}}</div>
-              </div>
-            </div>
-        
-            <!-- Totales -->
-            <div style="width: 100%; margin-top: 10px;">
-              <!-- <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
-                <span style="width: 25mm;">SUBTOTAL:</span>
-                <span style="width: 25mm; text-align: right;">₡{{subtotal | number:'1.0-0'}}</span>
-              </div> -->
-              <!-- <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
-                <span style="width: 25mm;">IVA (13%):</span>
-                <span style="width: 25mm; text-align: right;">₡{{totalTax | number:'1.0-0'}}</span>
-              </div> -->
-              <div style="display: flex; justify-content: flex-start; font-weight: bold; margin-top: 5px; border-top: 1px dashed #000; padding-top: 5px;">
-                <span style="width: 25mm;">TOTAL:</span>
-                <span style="width: 25mm; text-align: right;">₡{{total | number:'1.0-0'}}</span>
-              </div>
-              <div *ngIf="isApartado" style="margin-top: 10px; border-top: 1px dashed #000; padding-top: 5px;">
-                <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
-                  <span style="width: 25mm;">ABONADO:</span>
-                  <span style="width: 25mm; text-align: right;">₡{{cashAmount | number:'1.0-0'}}</span>
-                </div>
-                <div style="display: flex; justify-content: flex-start; font-weight: bold;">
-                  <span style="width: 25mm;">PENDIENTE:</span>
-                  <span style="width: 25mm; text-align: right;">₡{{total - cashAmount | number:'1.0-0'}}</span>
-                </div>
-              </div>
-            </div>
-        
-            <!-- Método de pago -->
-            <div style="margin-top: 10px; text-align: center;">
-              <div>MÉTODO DE PAGO: {{paymentMethod | uppercase}}</div>
-              <div *ngIf="referenceNumber">REF: {{referenceNumber}}</div>
-              <div *ngIf="isApartado">**APARTADO**</div>
-              <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
-            </div>
-        
-            <!-- Pie de página -->
-            <div style="text-align: center; font-size: 11px; margin-top: 10px;">
-              <div>¡GRACIAS POR SU COMPRA!</div>
-              <div>Cliente: {{selectedClient?.customername}}</div>
-              <div>Tel: {{selectedClient?.phone}}</div>
-              <div>Para consultas o reclamos, favor presentar esta factura.</div>
-              <div>{{leyenda}}</div>
-            </div>
-        
-            <!-- Código de barras -->
-            <!-- <div style="text-align: center; margin-top: 10px;">
-              <svg class="invoice-barcode"></svg>
-            </div> -->
-            <div style="text-align: center; margin-top: 10px; font-weight: bold;">
-              --- COPIA CLIENTE ---
+            <div style="text-align: center; margin-top: 10px;">
+              <svg id="barcode"></svg>
             </div>
           </div>
         </div>

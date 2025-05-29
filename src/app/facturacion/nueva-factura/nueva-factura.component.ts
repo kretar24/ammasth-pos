@@ -16,8 +16,8 @@ export class NuevaFacturaComponent {
   @ViewChild('barcodeField')
   barcodeField!: ElementRef;
 
-  // @ViewChild('invoiceBarcodeElement')
-  // invoiceBarcodeElement!: ElementRef;
+  @ViewChild('invoiceBarcodeElement')
+  invoiceBarcodeElement!: ElementRef;
 
   showInvoiceReceiptModal: boolean = false;
   @ViewChild('printFrame')
@@ -139,14 +139,6 @@ export class NuevaFacturaComponent {
     await this.loadArticulos();
     await this.loadTipoClientes();
     this.calculateTotals();
-  }
-
-  ngAfterViewInit() {
-    // ... existing code ...
-    const barcodeElements = document.querySelectorAll('.invoice-barcode');
-    barcodeElements.forEach(element => {
-      this.generateInvoiceBarcode();
-    });
   }
 
   async loadSaldoAFavor() {
@@ -754,6 +746,7 @@ printInvoiceReceipt() {
   // Add print styles
   const printStyles = `
     <style>
+<<<<<<< HEAD
           @page {
       size: 80mm 150mm;  /* Establecer un tamaño fijo para cada página */
       margin: 0;
@@ -781,6 +774,24 @@ printInvoiceReceipt() {
     .receipt-copy:last-child {
       page-break-after: avoid;
     }
+=======
+      @page {
+        size: 80mm auto;
+        margin: 0mm;
+      }
+      body {
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+        margin: 0;
+        padding: 3mm;
+        width: 74mm;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        color-adjust: exact;
+        font-weight: 600;
+        -webkit-font-smoothing: none;
+      }
+>>>>>>> parent of 515e5d4 (cambio para copia)
       .receipt {
         width: 100%;
       }
@@ -898,18 +909,17 @@ getItemPriceWithoutTax(item: any): number {
   }
 
   generateInvoiceBarcode(): void {
-    if (this.invoiceNumber) {
+    if (this.invoiceBarcodeElement && this.invoiceNumber) {
+      // Use the same barcode library you're using elsewhere in your app
+      // This example assumes you're using JsBarcode
       import('jsbarcode').then(JsBarcode => {
-        const barcodeElements = document.querySelectorAll('.invoice-barcode');
-        barcodeElements.forEach(element => {
-          JsBarcode.default(element, this.invoiceNumber, {
-            format: "CODE128",
-            width: 1.5,
-            height: 40,
-            displayValue: true,
-            fontSize: 10,
-            margin: 5
-          });
+        JsBarcode.default(this.invoiceBarcodeElement.nativeElement, this.invoiceNumber, {
+          format: "CODE128",
+          width: 1.5,
+          height: 40,
+          displayValue: true,
+          fontSize: 10,
+          margin: 5
         });
       });
     }
