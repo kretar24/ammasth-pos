@@ -754,28 +754,33 @@ printInvoiceReceipt() {
   // Add print styles
   const printStyles = `
     <style>
-      @page {
-        size: 80mm auto;
-        margin: 0mm;
-      }
-      body {
-        font-family: 'Courier New', monospace;
-        font-size: 12px;
-        margin: 0;
-        padding: 3mm;
-        width: 74mm;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        color-adjust: exact;
-        font-weight: 600;
-        -webkit-font-smoothing: none;
-      }
-      .receipt-copy {
-        page-break-after: always;
-      }
-      .receipt-copy:last-child {
-        page-break-after: avoid;
-      }
+          @page {
+      size: 80mm 150mm;  /* Establecer un tamaño fijo para cada página */
+      margin: 0;
+    }
+    body {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      margin: 0;
+      padding: 3mm;
+      width: 74mm;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      color-adjust: exact;
+      font-weight: 600;
+      -webkit-font-smoothing: none;
+    }
+    .receipt-copy {
+      height: 150mm;  /* Altura fija igual al tamaño de página */
+      page-break-after: always !important;
+      page-break-inside: avoid !important;
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+    .receipt-copy:last-child {
+      page-break-after: avoid;
+    }
       .receipt {
         width: 100%;
       }
