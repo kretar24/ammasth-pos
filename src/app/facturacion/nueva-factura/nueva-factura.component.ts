@@ -791,6 +791,9 @@ printInvoiceReceipt() {
         font-weight: 600;
         -webkit-font-smoothing: none;
       }
+<<<<<<< HEAD
+>>>>>>> parent of 515e5d4 (cambio para copia)
+=======
 >>>>>>> parent of 515e5d4 (cambio para copia)
       .receipt {
         width: 100%;
