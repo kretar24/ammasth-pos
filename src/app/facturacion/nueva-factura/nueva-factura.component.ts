@@ -16,8 +16,8 @@ export class NuevaFacturaComponent {
   @ViewChild('barcodeField')
   barcodeField!: ElementRef;
 
-  @ViewChild('invoiceBarcodeElement')
-  invoiceBarcodeElement!: ElementRef;
+  // @ViewChild('invoiceBarcodeElement')
+  // invoiceBarcodeElement!: ElementRef;
 
   showInvoiceReceiptModal: boolean = false;
   @ViewChild('printFrame')
@@ -139,6 +139,14 @@ export class NuevaFacturaComponent {
     await this.loadArticulos();
     await this.loadTipoClientes();
     this.calculateTotals();
+  }
+
+  ngAfterViewInit() {
+    // ... existing code ...
+    const barcodeElements = document.querySelectorAll('.invoice-barcode');
+    barcodeElements.forEach(element => {
+      this.generateInvoiceBarcode();
+    });
   }
 
   async loadSaldoAFavor() {
@@ -762,6 +770,12 @@ printInvoiceReceipt() {
         font-weight: 600;
         -webkit-font-smoothing: none;
       }
+      .receipt-copy {
+        page-break-after: always;
+      }
+      .receipt-copy:last-child {
+        page-break-after: avoid;
+      }
       .receipt {
         width: 100%;
       }
@@ -879,17 +893,18 @@ getItemPriceWithoutTax(item: any): number {
   }
 
   generateInvoiceBarcode(): void {
-    if (this.invoiceBarcodeElement && this.invoiceNumber) {
-      // Use the same barcode library you're using elsewhere in your app
-      // This example assumes you're using JsBarcode
+    if (this.invoiceNumber) {
       import('jsbarcode').then(JsBarcode => {
-        JsBarcode.default(this.invoiceBarcodeElement.nativeElement, this.invoiceNumber, {
-          format: "CODE128",
-          width: 1.5,
-          height: 40,
-          displayValue: true,
-          fontSize: 10,
-          margin: 5
+        const barcodeElements = document.querySelectorAll('.invoice-barcode');
+        barcodeElements.forEach(element => {
+          JsBarcode.default(element, this.invoiceNumber, {
+            format: "CODE128",
+            width: 1.5,
+            height: 40,
+            displayValue: true,
+            fontSize: 10,
+            margin: 5
+          });
         });
       });
     }

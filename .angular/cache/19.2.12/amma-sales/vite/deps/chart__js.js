@@ -15027,13 +15027,6 @@ export {
    *)
 
 chart.js/dist/chunks/helpers.dataset.js:
-  (*!
-   * Chart.js v4.4.9
-   * https://www.chartjs.org
-   * (c) 2025 Chart.js Contributors
-   * Released under the MIT License
-   *)
-
 chart.js/dist/chart.js:
   (*!
    * Chart.js v4.4.9
