@@ -618,7 +618,7 @@ export class ListaClientesComponent implements OnInit{
 
   // Método para verificar si se puede imprimir una copia de factura
   canPrintInvoiceCopy(transaction: any): boolean {
-    return ['factura-contado', 'factura-credito', 'apartado'].includes(transaction.documenttype);
+    return ['Recibo'].includes(transaction.doctype);
   }
 
   // Método para imprimir una copia de factura
