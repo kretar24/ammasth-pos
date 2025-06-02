@@ -746,7 +746,6 @@ printInvoiceReceipt() {
   // Add print styles
   const printStyles = `
     <style>
-<<<<<<< HEAD
           @page {
       size: 80mm 150mm;  /* Establecer un tamaño fijo para cada página */
       margin: 0;
@@ -774,7 +773,6 @@ printInvoiceReceipt() {
     .receipt-copy:last-child {
       page-break-after: avoid;
     }
-=======
       @page {
         size: 80mm auto;
         margin: 0mm;
@@ -791,10 +789,6 @@ printInvoiceReceipt() {
         font-weight: 600;
         -webkit-font-smoothing: none;
       }
-<<<<<<< HEAD
->>>>>>> parent of 515e5d4 (cambio para copia)
-=======
->>>>>>> parent of 515e5d4 (cambio para copia)
       .receipt {
         width: 100%;
       }

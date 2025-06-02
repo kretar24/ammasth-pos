@@ -530,8 +530,6 @@ export class ListaClientesComponent implements OnInit{
     
     printWindow.document.close();
     
-    // Cerrar el modal después de abrir la ventana de impresión
-    this.showPaymentReportModal = false;
   }
   
   // Método para generar código de barras para el recibo de pago
