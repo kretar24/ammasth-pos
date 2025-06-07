@@ -606,7 +606,7 @@ async createPayment(invoiceid: number) {
       }
     }
 
-    const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Vale de pago', this.totalConSaldo, this.companyId);
+    const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Vale de pago', this.saldoAplicado, this.companyId);
     for (const trans of this.transSaldoAFavorList) {
       const update = await this.supabase.updateNCByCompany(trans.custtransid, this.companyId)
     }
