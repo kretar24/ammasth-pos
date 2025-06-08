@@ -870,9 +870,27 @@ printInvoiceReceipt() {
   // Wait for content to load before printing
   setTimeout(() => {
     iframe.contentWindow.focus();
+    
+    // Función para manejar el evento afterprint
+    const handleAfterPrint = () => {
+      // Remover el listener para evitar bucles infinitos
+      iframe.contentWindow.removeEventListener('afterprint', handleAfterPrint);
+      
+      // Ejecutar la segunda impresión después de un breve delay
+      setTimeout(() => {
+        iframe.contentWindow.print();
+      }, 300);
+    };
+    
+    // Agregar listener para detectar cuando termine la primera impresión
+    iframe.contentWindow.addEventListener('afterprint', handleAfterPrint);
+    
+    // Primera impresión
     iframe.contentWindow.print();
+    
   }, 250);
 }
+
 
 getItemPriceWithoutTax(item: any): number {
   // The current price includes 13% tax, so we need to remove it
