@@ -402,111 +402,112 @@ export class ListaClientesComponent implements OnInit{
       return;
     }
     
-    // Crear una ventana emergente para la impresión
-    const printWindow = window.open('', '_blank', 'width=800,height=600');
-    
-    if (!printWindow) {
-      alert('Por favor, permite las ventanas emergentes para imprimir el reporte.');
+    // Crear iframe en lugar de ventana emergente para mejor control
+    const iframe = this.printFrame?.nativeElement;
+    if (!iframe) {
+      console.error('Print frame not found');
       return;
     }
     
+    const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+    
     // Estilos mejorados para el reporte
     const printStyles = `
-          <style>
-      @page {
-        size: 80mm auto;
-        margin: 0mm;
-      }
-      body {
-        font-family: 'Courier New', monospace;
-        font-size: 12px;
-        margin: 0;
-        padding: 5mm;
-        width: 70mm;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        color-adjust: exact;
-        font-weight: 600;
-        -webkit-font-smoothing: none;
-      }
-      .receipt {
-        width: 100%;
-      }
-      .text-center {
-        text-align: center;
-      }
-      .text-right {
-        text-align: right;
-      }
-      .font-bold {
-        font-weight: 700;
-      }
-      .border-t {
-        border-top: 1px dashed #000;
-        margin-top: 2mm;
-      }
-      .border-b {
-        border-bottom: 1px dashed #000;
-        margin-bottom: 2mm;
-      }
-      .flex {
-        display: flex;
-        justify-content: flex-start;
-      }
-      .truncate {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        width: 50%;
-      }
-      .amount {
-        width: 50%;
-        text-align: right;
-        font-weight: 600;
-      }
-      .total-row {
-        display: flex;
-        justify-content: flex-start;
-        margin: 2mm 0;
-      }
-      .total-label {
-        width: 50%;
-        font-weight: 700;
-      }
-      .total-amount {
-        width: 50%;
-        text-align: right;
-        font-weight: 700;
-      }
-      .text-sm {
-        font-size: 11px;
-        font-weight: 600;
-      }
-      .text-xs {
-        font-size: 10px;
-        font-weight: 600;
-      }
-      .text-lg {
-        font-size: 13px;
-        font-weight: 700;
-      }
-      .header {
-        text-align: center;
-        margin-bottom: 4mm;
-        font-weight: 700;
-      }
-      .footer {
-        text-align: center;
-        margin-top: 4mm;
-        font-size: 13px;
-        font-weight: 700;
-      }
-    </style>
+      <style>
+        @page {
+          size: 80mm auto;
+          margin: 0mm;
+        }
+        body {
+          font-family: 'Courier New', monospace;
+          font-size: 12px;
+          margin: 0;
+          padding: 5mm;
+          width: 70mm;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+          color-adjust: exact;
+          font-weight: 600;
+          -webkit-font-smoothing: none;
+        }
+        .receipt {
+          width: 100%;
+        }
+        .text-center {
+          text-align: center;
+        }
+        .text-right {
+          text-align: right;
+        }
+        .font-bold {
+          font-weight: 700;
+        }
+        .border-t {
+          border-top: 1px dashed #000;
+          margin-top: 2mm;
+        }
+        .border-b {
+          border-bottom: 1px dashed #000;
+          margin-bottom: 2mm;
+        }
+        .flex {
+          display: flex;
+          justify-content: flex-start;
+        }
+        .truncate {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          width: 50%;
+        }
+        .amount {
+          width: 50%;
+          text-align: right;
+          font-weight: 600;
+        }
+        .total-row {
+          display: flex;
+          justify-content: flex-start;
+          margin: 2mm 0;
+        }
+        .total-label {
+          width: 50%;
+          font-weight: 700;
+        }
+        .total-amount {
+          width: 50%;
+          text-align: right;
+          font-weight: 700;
+        }
+        .text-sm {
+          font-size: 11px;
+          font-weight: 600;
+        }
+        .text-xs {
+          font-size: 10px;
+          font-weight: 600;
+        }
+        .text-lg {
+          font-size: 13px;
+          font-weight: 700;
+        }
+        .header {
+          text-align: center;
+          margin-bottom: 4mm;
+          font-weight: 700;
+        }
+        .footer {
+          text-align: center;
+          margin-top: 4mm;
+          font-size: 13px;
+          font-weight: 700;
+        }
+      </style>
     `;
     
-    // Escribir el contenido en la ventana emergente con los estilos mejorados
-    printWindow.document.write(`
-      <!DOCTYPE html>
+    // Set up the iframe document
+    iframeDocument.open();
+    iframeDocument.write(`
       <html>
         <head>
           <title>Recibo de Pago ${this.paymentNumber}</title>
@@ -514,22 +515,35 @@ export class ListaClientesComponent implements OnInit{
         </head>
         <body>
           <div class="receipt">
-            ${printElement.innerHTML}
+            ${printElement?.innerHTML || ''}
           </div>
-          <script>
-            window.onload = function() {
-              window.print();
-              setTimeout(function() {
-                window.close();
-              }, 500);
-            };
-          </script>
         </body>
       </html>
     `);
+    iframeDocument.close();
     
-    printWindow.document.close();
-    
+    // Wait for content to load before printing
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      
+      // Función para manejar el evento afterprint
+      const handleAfterPrint = () => {
+        // Remover el listener para evitar bucles infinitos
+        iframe.contentWindow.removeEventListener('afterprint', handleAfterPrint);
+        
+        // Ejecutar la segunda impresión después de un breve delay
+        setTimeout(() => {
+          iframe.contentWindow.print();
+        }, 300);
+      };
+      
+      // Agregar listener para detectar cuando termine la primera impresión
+      iframe.contentWindow.addEventListener('afterprint', handleAfterPrint);
+      
+      // Primera impresión
+      iframe.contentWindow.print();
+      
+    }, 250);
   }
   
   // Método para generar código de barras para el recibo de pago
