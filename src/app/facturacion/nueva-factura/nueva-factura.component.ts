@@ -536,9 +536,7 @@ async completePayment() {
       }
     }
     const result2 = await this.supabase.updateSequenceByCompany("Factura", this.companyId);
-    if (this.saldoAFavor > 0 && this.usarSaldoAFavor) {
-      await this.createPayment(result);
-    }
+
     if (this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado) || this.isApartado) {
       await this.createPayment(result);
     }
@@ -576,7 +574,6 @@ async createMovement (itemid: string, quantity: number, docType: string, invoice
 
 
 async createPayment(invoiceid: number) {
-  debugger;
   let montoRecibo = 0;
   if (this.usarSaldoAFavor)
     montoRecibo = this.cashAmount > this.totalConSaldo ? this.totalConSaldo : this.cashAmount;
