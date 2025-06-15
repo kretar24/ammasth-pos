@@ -246,12 +246,21 @@ export class ReporteGeneralComponent implements OnInit {
     const fechaFinalTZ = new Date(this.fechaFinal + 'T23:59:59').toISOString();
     
     try {
-      this.transactions = await this.supabase.getTransactionsForDateByTypeByCompany(
-        fechaInicialTZ,
-        fechaFinalTZ,
-        this.companyId,
-        type,
-      );
+      if (type === 'Efectivo' || type === 'Tarjeta' || type === 'SINPE' || type === 'Transferencia') {
+        this.transactions = await this.supabase.getTransactionsForDateByPaymentByCompany(
+          fechaInicialTZ,
+          fechaFinalTZ,
+          this.companyId,
+          type,
+        ); 
+      } else {
+        this.transactions = await this.supabase.getTransactionsForDateByTypeByCompany(
+          fechaInicialTZ,
+          fechaFinalTZ,
+          this.companyId,
+          type,
+        ); 
+      }
       this.showTransactionsModal = true;
     } catch (error) {
       console.error('Error fetching transactions:', error);

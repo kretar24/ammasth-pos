@@ -1846,4 +1846,20 @@ export class SupabaseService {
     }
     return data;
   }
+
+  async getTransactionsForDateByPaymentByCompany(dateFrom: string, dateTo:string, companyId: number, type: string) {
+
+    const { data, error } = await this.supabase.rpc('get_transactions_by_date_by_payment_by_company', 
+      {
+        datefrom: dateFrom,
+        dateto: dateTo,
+        type: type,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las transacciones del dia:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }
