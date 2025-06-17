@@ -628,6 +628,10 @@
                       <span style="width: 50%; font-weight: 700;">Saldo actual:</span>
                       <span style="width: 50%; text-align: right; font-weight: 700;">₡{{ doc.pendingamount - doc.amount | number:'1.0-0' }}</span>
                     </div>
+                    <div class="flex" style="justify-content: flex-start;">
+                      <span style="width: 50%; font-weight: 700;">Saldo global:</span>
+                      <span style="width: 50%; text-align: right; font-weight: 700;">₡{{ getTotalPendingAmount() - doc.amount | number:'1.0-0' }}</span>
+                    </div>
                   </div>
                 </div>
               </div>
