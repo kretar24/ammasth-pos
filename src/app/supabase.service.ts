@@ -1682,12 +1682,12 @@ export class SupabaseService {
     return data;
   }
 
-  async getTotalSalesByCategoryByCompany(customerId: number, date: string, companyId: number, range: string) {
-    const fullDate = new Date(`${date}T23:59:59.999Z`);
+  async getTotalSalesByCategoryByCompany(customerId: number, dateFrom: string, dateTo: string, companyId: number, range: string) {
 
     const { data, error } = await this.supabase.rpc('get_sales_total_by_category_by_company', 
       {
-        datefrom: fullDate.toISOString(),
+        datefrom: dateFrom,
+        dateto: dateTo,
         customerid: customerId,
         range: range,
         companyid: companyId

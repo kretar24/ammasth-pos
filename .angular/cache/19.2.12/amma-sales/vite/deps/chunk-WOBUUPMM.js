@@ -14967,54 +14967,64 @@ var scales = Object.freeze({
   TimeSeriesScale
 });
 var registerables = [controllers, elements, plugins, scales];
+
 export {
+  isNullOrUndef,
+  isObject,
+  valueOrDefault,
+  callback,
+  each,
+  merge,
+  Ticks,
+  defaults,
+  toPadding,
+  toFont,
+  resolve,
+  animator,
   Animation,
   Animations,
-  ArcElement,
+  DatasetController,
   BarController,
-  BarElement,
+  BubbleController,
+  DoughnutController,
+  LineController,
+  PolarAreaController,
+  PieController,
+  RadarController,
+  ScatterController,
+  controllers,
+  adapters,
+  Interaction,
+  layouts,
   BasePlatform,
   BasicPlatform,
-  BubbleController,
-  CategoryScale,
-  Chart,
-  plugin_colors as Colors,
-  DatasetController,
-  plugin_decimation as Decimation,
   DomPlatform,
-  DoughnutController,
+  _detectPlatform,
   Element,
-  index as Filler,
-  Interaction,
-  plugin_legend as Legend,
-  LineController,
+  Scale,
+  registry,
+  Chart,
+  ArcElement,
   LineElement,
+  PointElement,
+  BarElement,
+  elements,
+  plugin_colors,
+  plugin_decimation,
+  index,
+  plugin_legend,
+  plugin_title,
+  plugin_subtitle,
+  plugin_tooltip,
+  plugins,
+  CategoryScale,
   LinearScale,
   LogarithmicScale,
-  PieController,
-  PointElement,
-  PolarAreaController,
-  RadarController,
   RadialLinearScale,
-  Scale,
-  ScatterController,
-  plugin_subtitle as SubTitle,
-  Ticks,
   TimeScale,
   TimeSeriesScale,
-  plugin_title as Title,
-  plugin_tooltip as Tooltip,
-  adapters as _adapters,
-  _detectPlatform,
-  animator,
-  controllers,
-  defaults,
-  elements,
-  layouts,
-  plugins,
-  registerables,
-  registry,
-  scales
+  scales,
+  registerables
 };
 /*! Bundled license information:
 
@@ -15027,13 +15037,6 @@ export {
    *)
 
 chart.js/dist/chunks/helpers.dataset.js:
-  (*!
-   * Chart.js v4.4.9
-   * https://www.chartjs.org
-   * (c) 2025 Chart.js Contributors
-   * Released under the MIT License
-   *)
-
 chart.js/dist/chart.js:
   (*!
    * Chart.js v4.4.9
@@ -15042,4 +15045,4 @@ chart.js/dist/chart.js:
    * Released under the MIT License
    *)
 */
-//# sourceMappingURL=chart__js.js.map
+//# sourceMappingURL=chunk-WOBUUPMM.js.map

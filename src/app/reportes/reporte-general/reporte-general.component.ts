@@ -5,6 +5,7 @@ import { SupabaseService } from '../../supabase.service';
 import { StorageService } from '../../storage.service';
 import { Routes } from '@angular/router';
 import { Chart, registerables } from 'chart.js';
+import ChartDataLabels from 'chartjs-plugin-datalabels';
 
 @Component({
   selector: 'app-reporte-general',
@@ -42,8 +43,8 @@ export class ReporteGeneralComponent implements OnInit {
   vistaAgrupada: boolean = false;
   categoriasPrecio: any[] = [];
 
-  fechaInicial: string = new Date().toISOString().split('T')[0];
-  fechaFinal: string = new Date().toISOString().split('T')[0];
+  fechaInicial: string = "";//new Date().toISOString().split('T')[0];
+  fechaFinal: string = "";//new Date().toISOString().split('T')[0];
 
   showTransactionsModal: boolean = false;
   selectedTransactionType: string = '';
@@ -52,10 +53,14 @@ export class ReporteGeneralComponent implements OnInit {
   private chart: any;
   
   constructor(private supabase: SupabaseService, private storage: StorageService) {
-    Chart.register(...registerables);
+    Chart.register(...registerables, ChartDataLabels);
   }
 
   async ngOnInit() {
+    const options = { timeZone: 'America/Managua' }; // Managua usa GMT-6 todo el año
+    this.fechaInicial = new Date().toLocaleDateString('en-CA', options); // Formato YYYY-MM-DD
+    this.fechaFinal = new Date().toLocaleDateString('en-CA', options);
+
     this.companyId = this.storage.getItem('companyId');
     await this.loadInventario();
     await this.filtrarInformacion();
@@ -112,7 +117,7 @@ export class ReporteGeneralComponent implements OnInit {
         }
       }
 
-      this.ventasPorCategoria = await this.supabase.getTotalSalesByCategoryByCompany(this.customerId, this.selectedDate, this.companyId, this.opcionFecha);
+      this.ventasPorCategoria = await this.supabase.getTotalSalesByCategoryByCompany(this.customerId, fechaInicialTZ, fechaFinalTZ, this.companyId, this.opcionFecha);
       this.crearGraficoVentasPorCategoria();
     }	
     catch (error)
@@ -148,7 +153,8 @@ export class ReporteGeneralComponent implements OnInit {
     this.chart = new Chart(ctx, {
       type: 'pie',
       data: {
-        labels: this.ventasPorCategoria.map(item => item.itemcategory),
+        // Modificar las etiquetas para incluir el monto
+        labels: this.ventasPorCategoria.map(item => `${item.itemcategory}\n₡${item.amount.toLocaleString()}`),
         datasets: [{
           data: this.ventasPorCategoria.map(item => item.amount),
           backgroundColor: [
@@ -177,22 +183,40 @@ export class ReporteGeneralComponent implements OnInit {
           legend: {
             position: 'right',
             labels: {
-              color: '#9CA3AF' // text-gray-400
+              color: '#9CA3AF', // text-gray-400
+              // Ajustar el padding para mejor legibilidad
+              padding: 10,
+              font: {
+                size: 12
+              }
             }
           },
           tooltip: {
             callbacks: {
               label: function(tooltipItem: any) {
-                const label = tooltipItem.dataset.label || '';
-                const value = tooltipItem.dataset.raw;
-                return `${label}: ₡${value.toLocaleString()}`;
+                const category = tooltipItem.label.split('\n')[0];
+                const value = tooltipItem.parsed;
+                const percentage = ((value / tooltipItem.dataset.data.reduce((a: number, b: number) => a + b, 0)) * 100).toFixed(1);
+                return `${category}: ₡${value.toLocaleString()} (${percentage}%)`;
               }
+            }
+          },
+          // Agregar etiquetas dentro del gráfico
+          datalabels: {
+            color: '#FFFFFF',
+            font: {
+              weight: 'bold',
+              size: 12
+            },
+            formatter: (value: number, ctx: any) => {
+              const percentage = ((value / ctx.dataset.data.reduce((a: number, b: number) => a + b, 0)) * 100).toFixed(1);
+              return `₡${value.toLocaleString()}\n${percentage}%`;
             }
           }
         }
       }
     });
-  }
+}
 
   toggleVistaAgrupada() {
     this.vistaAgrupada = !this.vistaAgrupada;
