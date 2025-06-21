@@ -1081,10 +1081,10 @@
             <div style="text-align: center; font-size: 11px; margin-top: 10px;">
               <div>¡GRACIAS POR SU COMPRA!</div>
               <div>Cliente: {{selectedClient?.customername}}</div>
-              <div>Tel: {{selectedClient?.phone}}</div>
+              <div *ngIf="isApartado || selectedClient.customertype.toLowerCase() === 'crédito'">Tel: {{selectedClient?.phone}}</div>
               <div>Estimado cliente, para realizar cambios tendrá un plazo de 30 días presentado la factura original y las etiquetas de la prenda.</div>
-              <div *ngIf="isApartado">Apartados NO aplican para cambio.</div>
-              <div *ngIf="isApartado || (selectedClient.customertype.toLowerCase() === 'crédito' && !payAsContado)">Factura de Crédito o Apartado, luego de su vencimiento aplica un 6% de interés diario del saldo actual.</div>
+              <!-- <div *ngIf="isApartado">Apartados NO aplican para cambio.</div>
+              <div *ngIf="isApartado || (selectedClient.customertype.toLowerCase() === 'crédito' && !payAsContado)">Factura de Crédito o Apartado, luego de su vencimiento aplica un 6% de interés diario del saldo actual.</div> -->
               <div>{{leyenda}}</div>
             </div>
         
