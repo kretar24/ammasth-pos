@@ -600,8 +600,6 @@ export class ListaClientesComponent implements OnInit{
   // Método para filtrar las transacciones
   filterTransactions() {
     let filtered = [...this.allTransactions];
-    debugger;
-    
     const docType = this.transactionFilterType === 'contado' ? 'Factura Contado' : this.transactionFilterType === 'credito'? 'Factura Crédito' : this.transactionFilterType === 'apartado'? 'Apartado' : this.transactionFilterType === 'pago' ? 'Recibo' : '';
     if (this.transactionFilterType !== 'all') {
       filtered = filtered.filter(t => t.doctype === docType);
@@ -610,19 +608,6 @@ export class ListaClientesComponent implements OnInit{
     if (this.documentNum !== '') {
       filtered = filtered.filter(t => t.documentnum.toLowerCase().includes(this.documentNum.toLowerCase()));
     }
-    
-    // // Filtrar por fecha desde
-    // if (this.transactionDateFrom) {
-    //   const fromDate = new Date(this.transactionDateFrom);
-    //   filtered = filtered.filter(t => new Date(t.creationdate) >= fromDate);
-    // }
-    
-    // // Filtrar por fecha hasta
-    // if (this.transactionDateTo) {
-    //   const toDate = new Date(this.transactionDateTo);
-    //   toDate.setHours(23, 59, 59); // Fin del día
-    //   filtered = filtered.filter(t => new Date(t.creationdate) <= toDate);
-    // }
     
     this.filteredTransactions = filtered;
     this.currentTransactionPage = 1;
@@ -635,10 +620,7 @@ export class ListaClientesComponent implements OnInit{
 
   // Método para imprimir una copia de factura
   printInvoiceCopy(transaction: any) {
-    // Aquí implementarías la lógica para imprimir la copia de la factura
-    console.log('Imprimiendo copia de factura:', transaction.documentid);
-    // Podrías redirigir a la página de factura con un parámetro para indicar que es una copia
-    // o abrir un modal similar al de factura pero en modo copia
+
   }
 
   // Métodos para la paginación

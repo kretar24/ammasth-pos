@@ -1,6 +1,6 @@
 import {
   Title
-} from "./chunk-KYF2GONC.js";
+} from "./chunk-3YK3ID5P.js";
 import {
   DOCUMENT,
   HashLocationStrategy,
@@ -9,7 +9,7 @@ import {
   LocationStrategy,
   PathLocationStrategy,
   ViewportScroller
-} from "./chunk-LROHNSQ6.js";
+} from "./chunk-H6YB7H5I.js";
 import {
   APP_BOOTSTRAP_LISTENER,
   ApplicationRef,
@@ -108,7 +108,7 @@ import {
   ɵɵloadQuery,
   ɵɵqueryRefresh,
   ɵɵsanitizeUrlOrResourceUrl
-} from "./chunk-ERTE3AJ3.js";
+} from "./chunk-6GRDM2VT.js";
 import {
   __spreadProps,
   __spreadValues
@@ -5892,7 +5892,7 @@ function mapToCanDeactivate(providers) {
 function mapToResolve(provider) {
   return (...params) => inject(provider).resolve(...params);
 }
-var VERSION = new Version("19.2.11");
+var VERSION = new Version("19.2.14");
 export {
   ActivatedRoute,
   ActivatedRouteSnapshot,
@@ -5979,7 +5979,7 @@ export {
 @angular/router/fesm2022/router_module-DTJgGWLd.mjs:
 @angular/router/fesm2022/router.mjs:
   (**
-   * @license Angular v19.2.11
+   * @license Angular v19.2.14
    * (c) 2010-2025 Google LLC. https://angular.io/
    * License: MIT
    *)
