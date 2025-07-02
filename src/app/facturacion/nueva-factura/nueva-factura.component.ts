@@ -481,7 +481,7 @@ isPaymentValid(): boolean {
       
       if (this.isApartado) {
         // Para apartado, el pago debe ser al menos 33% del total
-        return this.cashAmount >= (this.total * 0.33);
+        return this.cashAmount >= (this.total * 0.33) || (this.cashAmount < (this.total * 0.33) && this.autorizado);
       } else {
         // Para pago regular, debe cubrir el monto completo
         return this.cashAmount >= this.total;
