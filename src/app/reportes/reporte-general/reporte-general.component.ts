@@ -83,6 +83,8 @@ export class ReporteGeneralComponent implements OnInit {
       this.montoSinpe = 0;
       this.montoTransferencia = 0;
       this.montoNC = 0;
+      this.sumaAbonosApartados = 0;
+      this.sumaAbonosCreditos = 0;
 
       this.totalSalesByType = [];
       this.totalPaymentsByType = [];
