@@ -97,10 +97,12 @@
         <div class="bg-gray-900 rounded-xl p-6 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-orange-500/20">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-gray-400 text-sm">Abonos por Tipo de Documento</p>
+              <p class="text-gray-400 text-sm">Ingresos por Tipo de Documento</p>
               <div class="mt-2">
                 <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300">Apartado: <span class="text-orange-400">₡{{sumaAbonosApartados | number }}</span></p>
                 <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300">Crédito: <span class="text-cyan-400">₡{{sumaAbonosCreditos | number }}</span></p>
+                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300">Contado: <span class="text-cyan-400">₡{{montoContado | number }}</span></p>
+                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300">Total: <span class="text-cyan-400">₡{{montoContado + sumaAbonosApartados +  sumaAbonosCreditos | number }}</span></p>
               </div>
             </div>
             <div class="p-3 bg-orange-900/50 rounded-lg">
