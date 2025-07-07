@@ -198,7 +198,7 @@ export class NuevaFacturaComponent {
   }
 
   getPayableAmount(): number {
-    return this.isApartado ? this.total * 0.33 : this.total;
+    return this.isApartado ? this.total * 0.33 : this.usarSaldoAFavor ? this.totalConSaldo : this.total;
   }
 
   updatePaymentMethod(): void {
@@ -525,7 +525,7 @@ async completePayment() {
 
     const daysToAdd = this.isApartado? this.diasApartado: this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado? this.selectedClient.creditlimitdays: 0;
     const dueDate = this.calculateDueDate(daysToAdd);
-    const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, this.total, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId, docType, dueDate);
+    const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, pendingAmountForThis, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId, docType, dueDate);
 
     if (result !== null) {
       for (const item of this.items) {

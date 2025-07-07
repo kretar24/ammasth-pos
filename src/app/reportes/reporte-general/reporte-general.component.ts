@@ -50,6 +50,9 @@ export class ReporteGeneralComponent implements OnInit {
   selectedTransactionType: string = '';
   transactions: any[] = [];
 
+  sumaAbonosApartados: number = 0;
+  sumaAbonosCreditos: number = 0;
+
   private chart: any;
   
   constructor(private supabase: SupabaseService, private storage: StorageService) {
@@ -89,6 +92,11 @@ export class ReporteGeneralComponent implements OnInit {
       
       this.totalSalesByType = await this.supabase.getTotalSalesForDateByCompany(this.customerId, fechaInicialTZ, fechaFinalTZ, this.companyId, this.opcionFecha);
       this.totalPaymentsByType = await this.supabase.getTotalPaymentForDateByCompany(this.customerId, fechaInicialTZ, fechaFinalTZ, this.companyId, this.opcionFecha);
+
+      const apartados = await this.supabase.getTotalAbonosForDateByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId, 'Apartado');
+      this.sumaAbonosApartados = apartados[0].amount;
+      const creditos = await this.supabase.getTotalAbonosForDateByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId, 'Factura Crédito');
+      this.sumaAbonosCreditos = creditos[0].amount;
 
       for (let sale of this.totalSalesByType) {
         if (sale.doctype === 'Factura Contado') {

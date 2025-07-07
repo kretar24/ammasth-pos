@@ -834,7 +834,8 @@
                 </div>
                 <div class="border-t border-gray-700 my-1 pt-1 flex justify-between font-medium">
                   <span class="text-gray-300">Total pagado:</span>
-                  <span class="text-green-400">₡{{ cashAmount | number }}</span>
+                  <span class="text-green-400" *ngIf="!aplicarSaldoAFavor">₡{{ cashAmount | number }}</span>
+                  <span class="text-green-400" *ngIf="aplicarSaldoAFavor">₡{{ totalConSaldo | number }}</span>
                 </div>
                 <div *ngIf="cashAmount > getPayableAmount()" class="flex justify-between">
                   <span class="text-gray-300">Cambio:</span>
@@ -1055,7 +1056,8 @@
               </div> -->
               <div style="display: flex; justify-content: flex-start; font-weight: bold; margin-top: 5px; border-top: 1px dashed #000; padding-top: 5px;">
                 <span style="width: 25mm;">TOTAL:</span>
-                <span style="width: 25mm; text-align: right;">₡{{total | number:'1.0-0'}}</span>
+                <span style="width: 25mm; text-align: right;" *ngIf="!usarSaldoAFavor">₡{{total | number:'1.0-0'}}</span>
+                <span style="width: 25mm; text-align: right;" *ngIf="usarSaldoAFavor">₡{{totalConSaldo | number:'1.0-0'}}</span>
               </div>
               <div *ngIf="isApartado" style="margin-top: 10px; border-top: 1px dashed #000; padding-top: 5px;">
                 <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
