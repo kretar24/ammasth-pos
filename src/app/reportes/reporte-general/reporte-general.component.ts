@@ -281,7 +281,7 @@ export class ReporteGeneralComponent implements OnInit {
     const fechaFinalTZ = new Date(this.fechaFinal + 'T23:59:59').toISOString();
     
     try {
-      if (type === 'Efectivo' || type === 'Tarjeta' || type === 'SINPE' || type === 'Transferencia') {
+      if (type === 'Efectivo' || type === 'Tarjeta' || type === 'SINPE' || type === 'Transferencia' || type === 'Vale de pago') {
         this.transactions = await this.supabase.getTransactionsForDateByPaymentByCompany(
           fechaInicialTZ,
           fechaFinalTZ,
