@@ -557,11 +557,10 @@ calculateDueDate(daysToAdd: number): string {
   // Sumar los días
   currentDate.setDate(currentDate.getDate() + daysToAdd);
   
-  // Formatear la fecha en formato ISO 8601 con zona horaria (UTC)
-  // Esto es importante para timestamptz en PostgreSQL
-  const dueDate = formatDate(currentDate, 'yyyy-MM-ddTHH:mm:ss.SSS', 'en-US') + 'Z';
+  // Ajustar manualmente para zona horaria de Managua (GMT-6)
+  const managauDate = new Date(currentDate.getTime() - (6 * 60 * 60 * 1000));
   
-  return dueDate;
+  return managauDate.toISOString();
 }
 
 async createMovement (itemid: string, quantity: number, docType: string, invoice: string) {
