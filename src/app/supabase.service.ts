@@ -1551,13 +1551,14 @@ export class SupabaseService {
     return data;
   }
 
-  async createPaymentSplitByCompany(paymentId: number, paymentType: string, amount: number, companyId: number) {
+  async createPaymentSplitByCompany(paymentId: number, paymentType: string, amount: number, companyId: number, paymentReference: string) {
     const { data, error } = await this.supabase.rpc('create_payment_split_by_company', 
       {
         paymentid: paymentId,
         paymenttype: paymentType,
         amount: amount,
-        companyid: companyId
+        companyid: companyId,
+        paymentreference: paymentReference
       });
     if (error) {
       console.error('Error al guardar el metodo de pago:', error.message);
@@ -1874,6 +1875,18 @@ export class SupabaseService {
       });
     if (error) {
       console.error('Error al obtener las transacciones del dia:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getBanksByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_banks_by_company', 
+      {
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener informacion de bancos:', error.message);
       throw error;
     }
     return data;

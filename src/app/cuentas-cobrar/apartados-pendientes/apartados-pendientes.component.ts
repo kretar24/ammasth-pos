@@ -130,11 +130,11 @@ export class ApartadosPendientesComponent implements OnInit {
     const resultLine = await this.supabase.createTransactionByCompany(String(this.selectedApartado.invoiceid), this.paymentAmount, 0, result, this.selectedApartado.customerid, this.companyId, 'Recibo');
 
     if (this.cashPaymentAmount > 0) {
-      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId);
+      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId, '');
     }
 
     if (this.cardPaymentAmount > 0) {
-      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.cardPaymentAmount, this.companyId);
+      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.cardPaymentAmount, this.companyId, '');
     }
 
     const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);

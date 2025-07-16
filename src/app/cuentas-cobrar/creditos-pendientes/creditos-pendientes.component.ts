@@ -128,11 +128,11 @@ export class CreditosPendientesComponent implements OnInit {
     const resultLine = await this.supabase.createTransactionByCompany(String(this.selectedCredit.invoiceid), this.paymentAmount, 0, result, this.selectedCredit.customerid, this.companyId, 'Recibo');
 
     if (this.cashPaymentAmount > 0) {
-      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId);
+      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId, '');
     }
 
     if (this.cardPaymentAmount > 0) {
-      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.cardPaymentAmount, this.companyId);
+      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.cardPaymentAmount, this.companyId, '');
     }
 
     const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);

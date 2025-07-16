@@ -63,6 +63,10 @@ export class ListaClientesComponent implements OnInit{
   telefono: string = '';
   leyenda: string = '';
 
+  bankNameList: any[] = [];
+  bankName: string = '';
+  referenceTarjeta: string = '';
+
   constructor(private supabase: SupabaseService, private storage: StorageService) { }
 
   async ngOnInit() {
@@ -73,10 +77,16 @@ export class ListaClientesComponent implements OnInit{
     this.leyenda = this.storage.getItem('leyendaFactura');
     await this.loadClientes();
     await this.loadTiposClientes();
+    await this.loadBanks();
   }
 
   async loadTiposClientes() {
     this.tiposClientes = await this.supabase.loadCustomerType(this.companyId)
+  }
+
+  async loadBanks() {
+    this.bankNameList = await this.supabase.getBanksByCompany(this.companyId);
+    this.referenceTarjeta = this.bankNameList[0]?.bankname || '';
   }
 
   applyFilters() {
@@ -323,19 +333,19 @@ export class ListaClientesComponent implements OnInit{
       }
 
       if (this.cashPaymentAmount > 0) {
-        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId);
+        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId, '');
       }
 
       if (this.cardPaymentAmount > 0) {
-        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.cardPaymentAmount, this.companyId);
+        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.cardPaymentAmount, this.companyId, this.referenceTarjeta);
       }
 
       if (this.sinpePaymentAmount > 0) {
-        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.sinpePaymentAmount, this.companyId);
+        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.sinpePaymentAmount, this.companyId, '');
       }
 
       if (this.transferPaymentAmount > 0) {
-        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.transferPaymentAmount, this.companyId);
+        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.transferPaymentAmount, this.companyId, '');
       }
 
       const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);

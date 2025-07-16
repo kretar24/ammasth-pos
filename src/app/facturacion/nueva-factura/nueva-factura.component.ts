@@ -125,6 +125,9 @@ export class NuevaFacturaComponent {
   referenceTarjeta: string = '';
   referenceTransferencia: string = '';
 
+  bankNameList: any[] = [];
+  bankName: string = '';
+
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
   async ngOnInit() {
@@ -138,6 +141,7 @@ export class NuevaFacturaComponent {
     await this.loadClients();
     await this.loadArticulos();
     await this.loadTipoClientes();
+    await this.loadBanks();
     this.calculateTotals();
   }
 
@@ -149,6 +153,11 @@ export class NuevaFacturaComponent {
   async loadClients() {
     this.clients = await this.supabase.loadCustomerWithCredit(this.companyId);
     this.filteredClients = this.clients;
+  }
+
+  async loadBanks() {
+    this.bankNameList = await this.supabase.getBanksByCompany(this.companyId);
+    this.referenceTarjeta = this.bankNameList[0]?.bankname || '';
   }
 
   async loadArticulos() {
@@ -415,7 +424,6 @@ export class NuevaFacturaComponent {
       this.referenceSinpe = '';
     } else if (method === 'tarjeta' && !this.metodoPagoTarjeta) {
       this.montoTarjeta = 0;
-      this.referenceTarjeta = '';
     } else if (method === 'transferencia' && !this.metodoPagoTransferencia) {
       this.montoTransferencia = 0;
       this.referenceTransferencia = '';
@@ -589,20 +597,20 @@ async createPayment(invoiceid: number) {
       const resultLine = await this.supabase.createTransactionByCompany(String(invoiceid), montoRecibo, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
       const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
       if (this.montoEfectivo > 0) {
-        await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo, this.companyId);
+        await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo, this.companyId, '');
       }
       if (this.montoSinpe > 0) {
-        await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.montoSinpe, this.companyId);
+        await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.montoSinpe, this.companyId, '');
       }
       if (this.montoTarjeta > 0) {
-        await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.montoTarjeta, this.companyId);
+        await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.montoTarjeta, this.companyId, this.referenceTarjeta);
       }
       if (this.montoTransferencia > 0) {
-        await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.montoTransferencia, this.companyId);
+        await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.montoTransferencia, this.companyId, '');
       }
     }
 
-    const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Vale de pago', this.saldoAplicado, this.companyId);
+    const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Vale de pago', this.saldoAplicado, this.companyId, '');
     for (const trans of this.transSaldoAFavorList) {
       const update = await this.supabase.updateNCByCompany(trans.custtransid, this.companyId)
     }
@@ -612,16 +620,16 @@ async createPayment(invoiceid: number) {
       const resultLine = await this.supabase.createTransactionByCompany(String(invoiceid), montoRecibo, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
       const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
       if (this.montoEfectivo > 0) {
-        await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo - this.cashChange, this.companyId);
+        await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo - this.cashChange, this.companyId, '');
       }
       if (this.montoSinpe > 0) {
-        await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.montoSinpe, this.companyId);
+        await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.montoSinpe, this.companyId, '');
       }
       if (this.montoTarjeta > 0) {
-        await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.montoTarjeta, this.companyId);
+        await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.montoTarjeta, this.companyId, this.referenceTarjeta);
       }
       if (this.montoTransferencia > 0) {
-        await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.montoTransferencia, this.companyId);
+        await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.montoTransferencia, this.companyId, '');
       }
     }
   }

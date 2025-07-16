@@ -353,6 +353,15 @@
                       class="w-full pl-8 p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
                       min="0">
                   </div>
+                  
+                  <!-- Select agregado debajo -->
+                  <div class="mt-2">
+                    <select 
+                      [(ngModel)]="referenceTarjeta"
+                      class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500">
+                      <option *ngFor="let bank of bankNameList" [value]="bank.bankname">{{ bank.bankname }}</option>
+                    </select>
+                  </div>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-400 mb-1">SINPE</label>
