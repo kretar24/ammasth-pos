@@ -171,18 +171,19 @@ export class ListaClientesComponent implements OnInit{
     const diferenciaTiempo = fechaActual.getTime() - fechaVencimiento.getTime();
     const diasVencidos = Math.floor(diferenciaTiempo / (1000 * 3600 * 24));
     
-    const tasaInteresDiaria = 0.03; // 3% por día
+    const tasaInteresMensual = 0.035; // 3.5% mensual
     const montoBase = invoice.pendingamount;
     
-    return montoBase * tasaInteresDiaria * diasVencidos;
-  }
+    // Fórmula: 3.5% del pendingamount * días vencidos / 30
+    return montoBase * tasaInteresMensual * (diasVencidos / 30);
+}
   
   // Método para aplicar intereses a una factura específica
   async aplicarInteresesFactura(index: number) {
     const transaction = this.clientTransactions[index];
     if (!transaction || transaction.interesesAplicados) return;
     
-    transaction.interestamount = this.calcularInteresesFactura(transaction);
+    transaction.interestamount += this.calcularInteresesFactura(transaction);
     const update = await this.supabase.updateInterestByCompany(transaction.custtransid, transaction.interestamount, this.companyId);
     transaction.interesesAplicados = true;
     transaction.interesAPagar = 0;
