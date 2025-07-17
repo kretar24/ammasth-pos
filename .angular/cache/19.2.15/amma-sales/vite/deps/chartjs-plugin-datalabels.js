@@ -12,7 +12,7 @@ import {
   toFont,
   toPadding,
   valueOrDefault
-} from "./chunk-WOBUUPMM.js";
+} from "./chunk-S7COOOOB.js";
 import "./chunk-S35DAJRX.js";
 
 // node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.esm.js
@@ -1106,7 +1106,7 @@ export {
 
 chart.js/dist/helpers.js:
   (*!
-   * Chart.js v4.4.9
+   * Chart.js v4.5.0
    * https://www.chartjs.org
    * (c) 2025 Chart.js Contributors
    * Released under the MIT License

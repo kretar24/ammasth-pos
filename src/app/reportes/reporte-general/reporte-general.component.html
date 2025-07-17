@@ -80,7 +80,41 @@
               <div class="mt-2">
                 <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Efectivo')">Efectivo: <span class="text-purple-400">₡{{montoEfectivo | number }}</span></p>
                 <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('SINPE')">SINPE: <span class="text-pink-400">₡{{montoSinpe | number }}</span></p>
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Tarjeta')">Tarjeta: <span class="text-indigo-400">₡{{montoTarjeta | number }}</span></p>
+                <div class="relative">
+                  <!-- Elemento principal con hover -->
+                  <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" 
+                     (click)="showTransactions('Tarjeta')"
+                     (mouseenter)="showTooltip = true"
+                     (mouseleave)="showTooltip = false">
+                    Tarjeta: <span class="text-indigo-400">₡{{montoTarjeta | number }}</span>
+                  </p>
+                
+                  <!-- Tooltip que aparece en hover -->
+                  <div *ngIf="showTooltip" 
+                       class="absolute z-10 bg-gray-800 text-white text-xs rounded-lg p-3 shadow-lg border border-gray-600 min-w-48 top-full left-0 mt-1">
+                    
+                    <!-- Flecha del tooltip -->
+                    <div class="absolute -top-1 left-4 w-2 h-2 bg-gray-800 border-l border-t border-gray-600 transform rotate-45"></div>
+                    
+                    <!-- Contenido del tooltip -->
+                    <div class="space-y-2">
+                      <div class="font-medium text-gray-200 border-b border-gray-600 pb-1">
+                        Detalles por Tarjeta
+                      </div>
+                      
+                      <div *ngFor="let card of amountByCard" class="flex justify-between items-center">
+                        <span class="text-gray-300">{{card.doctype}}:</span>
+                        <span class="text-indigo-400 font-medium">₡{{card.amount | number}}</span>
+                      </div>
+                      
+                      <!-- Línea de total (opcional) -->
+                      <div class="border-t border-gray-600 pt-2 flex justify-between items-center font-medium">
+                        <span class="text-gray-200">Total:</span>
+                        <span class="text-indigo-400">₡{{montoTarjeta | number}}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
                 <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Transferencia')">Transferencia: <span class="text-indigo-200">₡{{montoTransferencia | number }}</span></p>
                 <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Vale de pago')">Vales de pago: <span class="text-indigo-200">₡{{montoNC | number }}</span></p>
               </div>

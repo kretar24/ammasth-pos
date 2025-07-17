@@ -53,6 +53,9 @@ export class ReporteGeneralComponent implements OnInit {
   sumaAbonosApartados: number = 0;
   sumaAbonosCreditos: number = 0;
 
+  amountByCard: any[] = [];
+  showTooltip: boolean = false;
+
   private chart: any;
   
   constructor(private supabase: SupabaseService, private storage: StorageService) {
@@ -118,6 +121,11 @@ export class ReporteGeneralComponent implements OnInit {
           this.montoEfectivo = payment.amount;
         } else if (payment.doctype === 'Tarjeta') {
           this.montoTarjeta = payment.amount;
+          this.amountByCard = await this.supabase.getTotalPaymentForCardByDateByCompany(
+            fechaInicialTZ,
+            fechaFinalTZ,
+            this.companyId,
+          );
         } else if (payment.doctype === 'SINPE') {
           this.montoSinpe = payment.amount;
         } else if (payment.doctype === 'Transferencia') {

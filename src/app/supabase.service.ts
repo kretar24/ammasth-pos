@@ -1891,4 +1891,20 @@ export class SupabaseService {
     }
     return data;
   }
+
+  async getTotalPaymentForCardByDateByCompany(dateFrom: string, dateTo: string, companyId: number) {
+
+    const { data, error } = await this.supabase.rpc('get_total_by_card_by_bank_by_company', 
+      {
+        datefrom: dateFrom,
+        dateto: dateTo,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las transacciones del dia:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
 }
