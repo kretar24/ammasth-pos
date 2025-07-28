@@ -1076,6 +1076,7 @@
               <div>MÉTODO DE PAGO: {{paymentMethod | uppercase}}</div>
               <div *ngIf="referenceNumber">REF: {{referenceNumber}}</div>
               <div *ngIf="isApartado">**APARTADO**</div>
+              <div *ngIf="isApartado || selectedClient.customertype.toLowerCase() === 'crédito'">Fecha vencimiento: {{dueDateGlobal | date:'dd/MM/yyyy'}}</div>
               <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
             </div>
         

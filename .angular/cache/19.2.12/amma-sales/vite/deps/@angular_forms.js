@@ -1,6 +1,6 @@
 import {
   getDOM
-} from "./chunk-H6YB7H5I.js";
+} from "./chunk-LROHNSQ6.js";
 import {
   ChangeDetectorRef,
   Directive,
@@ -45,7 +45,7 @@ import {
   ɵɵdirectiveInject,
   ɵɵgetInheritedFactory,
   ɵɵlistener
-} from "./chunk-6GRDM2VT.js";
+} from "./chunk-ERTE3AJ3.js";
 import {
   __spreadProps,
   __spreadValues
@@ -6702,7 +6702,7 @@ var UntypedFormBuilder = class _UntypedFormBuilder extends FormBuilder {
     }]
   }], null, null);
 })();
-var VERSION = new Version("19.2.14");
+var VERSION = new Version("19.2.11");
 var FormsModule = class _FormsModule {
   /**
    * @description
@@ -6855,7 +6855,7 @@ export {
 
 @angular/forms/fesm2022/forms.mjs:
   (**
-   * @license Angular v19.2.14
+   * @license Angular v19.2.11
    * (c) 2010-2025 Google LLC. https://angular.io/
    * License: MIT
    *)

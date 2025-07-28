@@ -25,6 +25,7 @@ export class NuevaFacturaComponent {
 
   // Date and Invoice Number
   currentDate: Date = new Date();
+  dueDateGlobal: string = '';
   invoiceNumber: string = 'FAC-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
 
   // Client
@@ -533,6 +534,7 @@ async completePayment() {
 
     const daysToAdd = this.isApartado? this.diasApartado: this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado? this.selectedClient.creditlimitdays: 0;
     const dueDate = this.calculateDueDate(daysToAdd);
+    this.dueDateGlobal = dueDate;
     const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, pendingAmountForThis, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId, docType, dueDate);
 
     if (result !== null) {
@@ -561,9 +563,9 @@ async completePayment() {
 calculateDueDate(daysToAdd: number): string {
   // Obtener fecha actual
   const currentDate = new Date();
-  
+  const days = Number(daysToAdd);
   // Sumar los días
-  currentDate.setDate(currentDate.getDate() + daysToAdd);
+  currentDate.setDate(currentDate.getDate() + days);
   
   // Ajustar manualmente para zona horaria de Managua (GMT-6)
   const managauDate = new Date(currentDate.getTime() - (6 * 60 * 60 * 1000));

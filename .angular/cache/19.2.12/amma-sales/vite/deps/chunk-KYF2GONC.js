@@ -8,7 +8,7 @@ import {
   isPlatformServer,
   parseCookieValue,
   setRootDomAdapter
-} from "./chunk-H6YB7H5I.js";
+} from "./chunk-LROHNSQ6.js";
 import {
   APP_BOOTSTRAP_LISTENER,
   APP_ID,
@@ -16,7 +16,6 @@ import {
   ApplicationRef,
   CSP_NONCE,
   Console,
-  DestroyRef,
   ENVIRONMENT_INITIALIZER,
   EnvironmentInjector,
   ErrorHandler,
@@ -91,7 +90,7 @@ import {
   ɵɵdefineInjector,
   ɵɵdefineNgModule,
   ɵɵinject
-} from "./chunk-6GRDM2VT.js";
+} from "./chunk-ERTE3AJ3.js";
 import {
   __async,
   __objRest,
@@ -809,7 +808,7 @@ var EmulatedEncapsulationDomRenderer2 = class extends NoneEncapsulationDomRender
   }
 };
 
-// node_modules/@angular/platform-browser/fesm2022/browser-D-u-fknz.mjs
+// node_modules/@angular/platform-browser/fesm2022/browser-X3l5Bmdq.mjs
 var BrowserDomAdapter = class _BrowserDomAdapter extends DomAdapter {
   supportsDOMEvents = true;
   static makeCurrent() {
@@ -872,7 +871,7 @@ var BrowserDomAdapter = class _BrowserDomAdapter extends DomAdapter {
 };
 var baseElement = null;
 function getBaseElementHref() {
-  baseElement = baseElement || document.head.querySelector("base");
+  baseElement = baseElement || document.querySelector("base");
   return baseElement ? baseElement.getAttribute("href") : null;
 }
 function relativePath(url) {
@@ -1251,7 +1250,7 @@ var BrowserModule = class _BrowserModule {
   }], () => [], null);
 })();
 
-// node_modules/@angular/common/fesm2022/module-z3bvLlVg.mjs
+// node_modules/@angular/common/fesm2022/module-CYx9OwZ_.mjs
 var HttpHandler = class {
 };
 var HttpBackend = class {
@@ -2432,13 +2431,6 @@ var FetchBackend = class _FetchBackend {
     optional: true
   })?.fetch ?? ((...args) => globalThis.fetch(...args));
   ngZone = inject(NgZone);
-  destroyRef = inject(DestroyRef);
-  destroyed = false;
-  constructor() {
-    this.destroyRef.onDestroy(() => {
-      this.destroyed = true;
-    });
-  }
   handle(request) {
     return new Observable((observer) => {
       const aborter = new AbortController();
@@ -2492,14 +2484,8 @@ var FetchBackend = class _FetchBackend {
         let decoder;
         let partialText;
         const reqZone = typeof Zone !== "undefined" && Zone.current;
-        let canceled = false;
         yield this.ngZone.runOutsideAngular(() => __async(this, null, function* () {
           while (true) {
-            if (this.destroyed) {
-              yield reader.cancel();
-              canceled = true;
-              break;
-            }
             const {
               done,
               value
@@ -2523,10 +2509,6 @@ var FetchBackend = class _FetchBackend {
             }
           }
         }));
-        if (canceled) {
-          observer.complete();
-          return;
-        }
         const chunksAll = this.concatChunks(chunks, receivedLength);
         try {
           const contentType = response.headers.get(CONTENT_TYPE_HEADER) ?? "";
@@ -2621,7 +2603,7 @@ var FetchBackend = class _FetchBackend {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(FetchBackend, [{
     type: Injectable
-  }], () => [], null);
+  }], null, null);
 })();
 var FetchFactory = class {
 };
@@ -3496,7 +3478,6 @@ var HttpResourceImpl = class extends ResourceImpl {
           send({
             error
           });
-          abortSignal.removeEventListener("abort", onAbort);
         },
         complete: () => {
           if (resolve) {
@@ -4408,7 +4389,7 @@ function provideClientHydration(...features) {
   }
   return makeEnvironmentProviders([typeof ngDevMode !== "undefined" && ngDevMode ? provideZoneJsCompatibilityDetector() : [], withDomHydration(), featuresKind.has(HydrationFeatureKind.NoHttpTransferCache) || hasHttpTransferCacheOptions ? [] : withHttpTransferCache({}), providers]);
 }
-var VERSION = new Version("19.2.14");
+var VERSION = new Version("19.2.11");
 
 export {
   EVENT_MANAGER_PLUGINS,
@@ -4450,14 +4431,14 @@ export {
 /*! Bundled license information:
 
 @angular/platform-browser/fesm2022/dom_renderer-DGKzginR.mjs:
-@angular/platform-browser/fesm2022/browser-D-u-fknz.mjs:
-@angular/common/fesm2022/module-z3bvLlVg.mjs:
+@angular/platform-browser/fesm2022/browser-X3l5Bmdq.mjs:
+@angular/common/fesm2022/module-CYx9OwZ_.mjs:
 @angular/common/fesm2022/http.mjs:
 @angular/platform-browser/fesm2022/platform-browser.mjs:
   (**
-   * @license Angular v19.2.14
+   * @license Angular v19.2.11
    * (c) 2010-2025 Google LLC. https://angular.io/
    * License: MIT
    *)
 */
-//# sourceMappingURL=chunk-3YK3ID5P.js.map
+//# sourceMappingURL=chunk-KYF2GONC.js.map
