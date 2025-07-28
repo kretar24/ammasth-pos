@@ -1907,4 +1907,18 @@ export class SupabaseService {
     return data;
   }
 
+    async saveHTMLReportForPaymentByCompany(html: string, paymentId: string, companyId: number) {
+
+    const { data, error } = await this.supabase.rpc('save_html_report_for_payment_by_company', 
+      {
+        html: html,
+        paymentid: paymentId,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener las transacciones del dia:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }

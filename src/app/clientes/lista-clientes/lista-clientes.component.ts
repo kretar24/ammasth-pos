@@ -421,8 +421,7 @@ export class ListaClientesComponent implements OnInit{
     }
     
     const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
-    
-    // Estilos mejorados para el reporte
+
     const printStyles = `
       <style>
         @page {
@@ -518,7 +517,7 @@ export class ListaClientesComponent implements OnInit{
     
     // Set up the iframe document
     iframeDocument.open();
-    iframeDocument.write(`
+    const completeHTML = `
       <html>
         <head>
           <title>Recibo de Pago ${this.paymentNumber}</title>
@@ -530,7 +529,9 @@ export class ListaClientesComponent implements OnInit{
           </div>
         </body>
       </html>
-    `);
+    `;
+    iframeDocument.write(completeHTML);
+    this.saveHTMLToDatabase(completeHTML);
     iframeDocument.close();
     
     // Wait for content to load before printing
@@ -631,7 +632,8 @@ export class ListaClientesComponent implements OnInit{
 
   // Método para imprimir una copia de factura
   printInvoiceCopy(transaction: any) {
-
+    debugger;
+    this.executePrintFromCompleteHTML(transaction.htmltoprint);
   }
 
   // Métodos para la paginación
@@ -902,6 +904,37 @@ export class ListaClientesComponent implements OnInit{
     // Esperar a que el contenido se cargue antes de imprimir
     setTimeout(() => {
       iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    }, 250);
+  }
+
+  async saveHTMLToDatabase(htmlContent: string) {
+    try {
+      const result = await this.supabase.saveHTMLReportForPaymentByCompany(htmlContent, this.paymentNumber, this.companyId)
+    } catch (error) {
+      console.error('Error in saveHTMLToDatabase:', error);
+    }
+  }
+
+  executePrintFromCompleteHTML(completeHTML: string) {
+    const iframe = this.printFrame?.nativeElement;
+    if (!iframe) {
+      console.error('Print frame not found');
+      return;
+    }
+    
+    const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+    
+    // Simplemente escribir el HTML completo guardado
+    iframeDocument.open();
+    iframeDocument.write(completeHTML);
+    iframeDocument.close();
+    
+    // Misma lógica de impresión
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+
+      
       iframe.contentWindow.print();
     }, 250);
   }
