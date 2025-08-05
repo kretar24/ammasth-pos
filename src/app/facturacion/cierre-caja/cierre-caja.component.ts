@@ -52,6 +52,9 @@ mostrarModal: boolean = false;
 totalContado: number = 0;
 notasCierre: string = '';
 
+isReportPrinted: boolean = false;
+fechaInicial: string = "";//new Date().toISOString().split('T')[0];
+
 constructor(private supabase: SupabaseService, private storage: StorageService, private route: Router) { }
 
   async ngOnInit() {
@@ -126,6 +129,7 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
   cerrarModalDiferencias() {
     this.showDifferenceModal = false;
     this.hasDifference = false;
+    this.isReportPrinted = false;
     this.tipoCierre = '';
     this.notasCierre = '';
     this.montoInicial = 0;
@@ -145,21 +149,22 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
     this.resetContadores();
   }
   
-  async procesarCierre() {
+  procesarCierre() {
     if (this.hasDifference && !this.notasCierre.trim()) {
       // Si hay diferencia y no hay notas, mostrar error
       alert('Por favor, ingrese una nota explicando la diferencia encontrada.');
       return;
     }
-    await this.crearCierre();
+
+    this.mostrarVistaPrevia();
     this.notasCierre = '';
   }
 
-  async crearCierre() {
-    const resultado = await this.supabase.createCashClosureByCompany(this.totalContado, (this.efectivo - this.gastos), this.contador50mil, this.contador20mil, this.contador10mil, this.contador5mil, this.contador2mil, this.contador1mil, this.contador500, this.contador100, this.contador50, this.contador25, this.contador10, this.contador5, this.tipoCierre, this.notasCierre, this.companyId);
+  async crearCierre(htmlReport: string) {
+    const resultado = await this.supabase.createCashClosureByCompany(this.totalContado, (this.efectivo - this.gastos), this.contador50mil, this.contador20mil, this.contador10mil, this.contador5mil, this.contador2mil, this.contador1mil, this.contador500, this.contador100, this.contador50, this.contador25, this.contador10, this.contador5, this.tipoCierre, this.notasCierre, this.companyId, htmlReport);
     alert(resultado);
-    this.showDifferenceModal = false
-    await this.mostrarVistaPrevia();
+    this.cerrarModalDiferencias();
+    
   }
 
   async validarTipoCierre() {
@@ -204,10 +209,152 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
     this.calcularTotal();
   }
 
-  imprimirReporte() {
-    const contenidoReporte = document.getElementById('reporteImpresion');
-    
-    if (!contenidoReporte) return;
+async imprimirReporte() {
+  const contenidoReporte = document.getElementById('reporteImpresion');
+  
+  if (!contenidoReporte) return;
+  
+  // Crear una ventana para imprimir
+  const ventanaImpresion = window.open('', '_blank', 'width=800,height=600');
+  
+  if (!ventanaImpresion) {
+    alert('Por favor, permite las ventanas emergentes para imprimir el reporte.');
+    return;
+  }
+
+  const htmlReport = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Reporte de Cierre de Caja</title>
+      <style>
+        body {
+          font-family: 'Courier New', monospace;
+          padding: 10px;
+          max-width: 600px;
+          margin: 0 auto;
+          font-size: 0.7rem;
+          font-weight: 600;
+          color: #000000;
+        }
+        .text-center {
+          text-align: center;
+        }
+        .mb-4 {
+          margin-bottom: 8px;
+        }
+        .mt-2 {
+          margin-top: 4px;
+        }
+        .flex {
+          display: flex;
+          gap: 4px;
+        }
+        .justify-between {
+          justify-content: space-between;
+        }
+        .font-bold {
+          font-weight: bold;
+        }
+        @media print {
+          body {
+            padding: 0 15px;
+            margin: 0 auto;
+            width: 95%;
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: #000000;
+          }
+          .flex {
+            gap: 2px;
+          }
+        }
+      </style>
+    </head>
+    <body>
+      ${contenidoReporte.innerHTML}
+      <script>
+        // Función para formatear números con separadores de miles
+        function formatNumber(num) {
+          return new Intl.NumberFormat('es-CR').format(num);
+        }
+        
+        // Función para reemplazar números en el contenido
+        function applyNumberFormatting() {
+          const elements = document.querySelectorAll('span');
+          elements.forEach(el => {
+            const text = el.innerText;
+            if (text.startsWith('₡') && !text.includes(',')) {
+              const numPart = text.substring(1).trim();
+              if (!isNaN(numPart) && numPart !== '') {
+                el.innerText = '₡' + formatNumber(parseInt(numPart));
+              }
+            }
+          });
+        }
+
+        // Ejecutar cuando el documento esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+          try {
+            // Aplicar formato a los números
+            applyNumberFormatting();
+            // Imprimir después de formatear
+            window.print();
+            // Cerrar después de imprimir
+            setTimeout(function() {
+              window.close();
+            }, 1000);
+          } catch(e) {
+            console.log('Error al procesar:', e);
+            window.close();
+          }
+        });
+      </script>
+    </body>
+    </html>
+  `;
+  
+  // Escribir el contenido y cerrar el documento
+  ventanaImpresion.document.write(htmlReport);
+  ventanaImpresion.document.close();
+  
+  // Marcar como impreso y continuar con el proceso
+  this.isReportPrinted = true;
+  await this.crearCierre(htmlReport);
+  this.cerrarModalDespuesDeImprimir();
+}
+
+  // Agregar estos métodos a tu clase
+  mostrarVistaPrevia() {
+    this.mostrarModal = true;
+    this.showDifferenceModal = false; // Cerrar el modal de diferencias
+  }
+
+  cerrarModal() {
+    if (!this.isReportPrinted) {
+      alert("Debe hacer la impresión del reporte para cerrar esta pantalla")
+    } else {
+      this.mostrarModal = false;
+    }
+  }
+
+  cerrarModalDespuesDeImprimir() {
+    this.mostrarModal = false;
+  }
+
+  async obtenerImpresionPorFecha(cashClosure: string) {
+    debugger;
+    if (!this.fechaInicial) {
+      alert('Por favor, seleccione una fecha para la reimpresión.');
+      return;
+    }
+    const fechaInicialTZ = new Date(this.fechaInicial + 'T00:00:00').toISOString();
+    const htmlReport = await this.supabase.getCashClosureByDate(fechaInicialTZ, cashClosure, this.companyId);
+
+    if (!htmlReport) {
+      alert('No se encontró el reporte para la fecha seleccionada.');
+      return;
+    }
     
     // Crear una ventana para imprimir
     const ventanaImpresion = window.open('', '_blank', 'width=800,height=600');
@@ -216,106 +363,10 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
       alert('Por favor, permite las ventanas emergentes para imprimir el reporte.');
       return;
     }
-    
-    // Crear el contenido HTML para la ventana de impresión
-    ventanaImpresion.document.write(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>Reporte de Cierre de Caja</title>
-        <style>
-          body {
-            font-family: 'Courier New', monospace;
-            padding: 10px;
-            max-width: 600px;
-            margin: 0 auto;
-            font-size: 0.7rem;
-            font-weight: 600;
-            color: #000000;
-          }
-          .text-center {
-            text-align: center;
-          }
-          .mb-4 {
-            margin-bottom: 8px;
-          }
-          .mt-2 {
-            margin-top: 4px;
-          }
-          .flex {
-            display: flex;
-            gap: 4px;
-          }
-          .justify-between {
-            justify-content: space-between;
-          }
-          .font-bold {
-            font-weight: bold;
-          }
-          @media print {
-            body {
-              padding: 0 15px;
-              margin: 0 auto;
-              width: 95%;
-              font-size: 0.6rem;
-              font-weight: 700;
-              color: #000000;
-            }
-            .flex {
-              gap: 2px;
-            }
-          }
-        </style>
-        <script>
-          // Función para formatear números con separadores de miles
-          function formatNumber(num) {
-            return new Intl.NumberFormat('es-CR').format(num);
-          }
-          
-          // Función para reemplazar números en el contenido
-          function applyNumberFormatting() {
-            const elements = document.querySelectorAll('span');
-            elements.forEach(el => {
-              const text = el.innerText;
-              if (text.startsWith('₡') && !text.includes(',')) {
-                const numPart = text.substring(1).trim();
-                if (!isNaN(numPart) && numPart !== '') {
-                  el.innerText = '₡' + formatNumber(parseInt(numPart));
-                }
-              }
-            });
-          }
-        </script>
-      </head>
-      <body>
-        ${contenidoReporte.innerHTML}
-        <script>
-          window.onload = function() {
-            // Aplicar formato a los números
-            applyNumberFormatting();
-            // Imprimir después de formatear
-            window.print();
-            setTimeout(function() {
-              window.close();
-            }, 500);
-          };
-        </script>
-      </body>
-      </html>
-    `);
-    
+
+    // Escribir el contenido HTML directamente
+    ventanaImpresion.document.write(htmlReport[0].hmtlprint);
     ventanaImpresion.document.close();
-    this.cerrarModal();
-    this.cerrarModalDiferencias();
   }
-
-  // Agregar estos métodos a tu clase
-  mostrarVistaPrevia() {
-    this.mostrarModal = true;
-  }
-
-  cerrarModal() {
-    this.mostrarModal = false;
-    this.cerrarModalDiferencias();
-  }
+  
 }

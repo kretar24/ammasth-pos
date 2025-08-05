@@ -1608,7 +1608,8 @@ export class SupabaseService {
     coin5: number,
     cashClosureType: string,
     notes: string,
-    companyId: number
+    companyId: number,
+    htmlReport: string
   ) {
     const { data, error } = await this.supabase.rpc('create_cash_closure_by_company', 
       {
@@ -1628,7 +1629,8 @@ export class SupabaseService {
         coin5: coin5,
         cashclosuretype: cashClosureType,
         notes: notes,
-        companyid: companyId
+        companyid: companyId,
+        htmlreport: htmlReport
       });
     if (error) {
       console.error('Error al guardar cierre de caja:', error.message);
@@ -1907,7 +1909,7 @@ export class SupabaseService {
     return data;
   }
 
-    async saveHTMLReportForPaymentByCompany(html: string, paymentId: string, companyId: number) {
+  async saveHTMLReportForPaymentByCompany(html: string, paymentId: string, companyId: number) {
 
     const { data, error } = await this.supabase.rpc('save_html_report_for_payment_by_company', 
       {
@@ -1917,6 +1919,21 @@ export class SupabaseService {
       });
     if (error) {
       console.error('Error al obtener las transacciones del dia:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getCashClosureByDate(date: string, cashClosureType: string, companyId: number) {
+
+    const { data, error } = await this.supabase.rpc('get_closure_by_date_by_company', 
+      {
+        datefrom: date,
+        cashclosuretype: cashClosureType,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener el cierre del día:', error.message);
       throw error;
     }
     return data;
