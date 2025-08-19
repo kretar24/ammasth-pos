@@ -26,6 +26,17 @@
           </div>
         </div>
       </div>
+
+      <div class="bg-gray-900 rounded-xl p-4 mb-6 shadow-xl">
+        <div class="flex flex-col sm:flex-row justify-between items-center">
+          <div class="text-lg font-medium text-blue-400 mb-2 sm:mb-0">
+            Total de apartados mostrados: {{ filteredApartados.length }}
+          </div>
+          <div class="text-xl font-bold text-green-400">
+            Total a cobrar: ₡{{ getTotalPendiente() | number:'1.2-2' }}
+          </div>
+        </div>
+      </div>
       
       <!-- Apartados Table -->
       <div class="bg-gray-900 rounded-xl shadow-xl overflow-hidden">

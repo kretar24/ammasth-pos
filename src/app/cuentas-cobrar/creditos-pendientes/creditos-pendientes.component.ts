@@ -140,4 +140,10 @@ export class CreditosPendientesComponent implements OnInit {
     await this.loadCreditos();
     this.closePaymentModal();
   }
+
+    getTotalPendiente(): number {
+    return this.filteredCreditos.reduce((total, credito) => {
+      return total + (credito.pendingamount || 0);
+    }, 0);
+  }
 }

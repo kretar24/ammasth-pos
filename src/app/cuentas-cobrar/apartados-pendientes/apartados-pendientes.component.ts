@@ -142,4 +142,10 @@ export class ApartadosPendientesComponent implements OnInit {
     await this.loadApartados();
     this.closePaymentModal();
   }
+
+  getTotalPendiente(): number {
+    return this.filteredApartados.reduce((total, apartado) => {
+      return total + (apartado.pendingamount || 0);
+    }, 0);
+  }
 }

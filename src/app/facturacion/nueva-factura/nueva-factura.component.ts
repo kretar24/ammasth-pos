@@ -142,7 +142,7 @@ export class NuevaFacturaComponent {
     this.leyenda = this.storage.getItem('leyendaFactura');
     this.diasApartado = this.storage.getItem('diasApartado');
     this.nombreFactura = this.storage.getItem('nombreFactura');
-    this.calculaiva = this.storage.getItem('calculaiva');
+    this.calculaiva = this.storage.getItem('calculaiva') === 'true';
     await this.loadClients();
     await this.loadArticulos();
     await this.loadTipoClientes();
@@ -338,9 +338,14 @@ export class NuevaFacturaComponent {
 
   // Calculation Methods
   calculateTotals() {
+    debugger;
   // Calculate subtotal without tax
   this.subtotalWithoutTax = this.items.reduce((sum, item) => {
-    const priceWithoutTax = this.getItemPriceWithoutTax(item);
+    let priceWithoutTax;
+    if (this.calculaiva)
+      priceWithoutTax = this.getItemPriceWithoutTax(item);
+    else
+      priceWithoutTax = item.price;
     const discount = item.discount || 0;
     const discountedPrice = priceWithoutTax * (1 - discount/100);
     return sum + (item.quantity * discountedPrice);
