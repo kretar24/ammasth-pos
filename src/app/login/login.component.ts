@@ -38,6 +38,8 @@ export class LoginComponent {
       this.storage.setItem('telefono', info[0].telefono);
       this.storage.setItem('leyendaFactura', info[0].leyendafactura);
       this.storage.setItem('diasApartado', info[0].diasapartado);
+      this.storage.setItem('nombreFactura', info[0].nombrefactura);
+      this.storage.setItem('calculaiva', info[0].calculaiva);
       this.storage.setItem('companyId', companyId);
       alert('Ingreso exitoso');
 

@@ -288,7 +288,7 @@
                 <span class="text-lg">%</span>
               </div>
             </div>
-            <div class="flex justify-between text-gray-300 py-2 border-b border-gray-700">
+            <div *ngIf="calculaiva" class="flex justify-between text-gray-300 py-2 border-b border-gray-700">
               <span class="font-medium">IVA (13%):</span>
               <span class="text-lg">₡{{totalTax | number}}</span>
             </div>
@@ -1009,7 +1009,8 @@
               <div style="font-size: 14px; font-weight: bold;">{{companyName}}</div>
               <div>Cédula: {{cedula}}</div>
               <div>Tel: {{telefono}}</div>
-              <div *ngIf="companyId === 2">Melany Vasquez Alpizar</div>
+              <div *ngIf="nombreFactura !== ''">{{nombreFactura}}</div>
+
               <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
             </div>
         
@@ -1046,14 +1047,14 @@
         
             <!-- Totales -->
             <div style="width: 100%; margin-top: 10px;">
-              <!-- <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
+              <div *ngIf="calculaiva" style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
                 <span style="width: 25mm;">SUBTOTAL:</span>
                 <span style="width: 25mm; text-align: right;">₡{{subtotal | number:'1.0-0'}}</span>
-              </div> -->
-              <!-- <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
+              </div>
+              <div *ngIf="calculaiva" style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
                 <span style="width: 25mm;">IVA (13%):</span>
                 <span style="width: 25mm; text-align: right;">₡{{totalTax | number:'1.0-0'}}</span>
-              </div> -->
+              </div>
               <div style="display: flex; justify-content: flex-start; font-weight: bold; margin-top: 5px; border-top: 1px dashed #000; padding-top: 5px;">
                 <span style="width: 25mm;">TOTAL:</span>
                 <span style="width: 25mm; text-align: right;" *ngIf="!usarSaldoAFavor">₡{{total | number:'1.0-0'}}</span>

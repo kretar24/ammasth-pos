@@ -128,6 +128,8 @@ export class NuevaFacturaComponent {
 
   bankNameList: any[] = [];
   bankName: string = '';
+  nombreFactura: string = '';
+  calculaiva: boolean = false;
 
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
@@ -139,6 +141,8 @@ export class NuevaFacturaComponent {
     this.telefono = this.storage.getItem('telefono');
     this.leyenda = this.storage.getItem('leyendaFactura');
     this.diasApartado = this.storage.getItem('diasApartado');
+    this.nombreFactura = this.storage.getItem('nombreFactura');
+    this.calculaiva = this.storage.getItem('calculaiva');
     await this.loadClients();
     await this.loadArticulos();
     await this.loadTipoClientes();
@@ -347,7 +351,11 @@ export class NuevaFacturaComponent {
   this.subtotal = afterGlobalDiscount;
   this.totalTax = afterGlobalDiscount * 0.13;
 
-  this.total = afterGlobalDiscount + this.totalTax;
+  if (this.calculaiva) {
+    this.total = afterGlobalDiscount + this.totalTax;
+  } else {
+    this.total = afterGlobalDiscount;
+  }
   this.total = Math.round(this.total * 100) / 100;
 
   if (this.isApartado) {
