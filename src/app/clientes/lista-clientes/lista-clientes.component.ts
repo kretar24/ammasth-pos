@@ -938,4 +938,26 @@ export class ListaClientesComponent implements OnInit{
       iframe.contentWindow.print();
     }, 250);
   }
+
+  async anularInteresesFactura(transaction: any) {
+    if (!transaction) return;
+    
+    // Confirmar la acción
+    if (!confirm(`¿Está seguro de que desea anular los intereses de la factura #${transaction.invoiceconsecutive}?`)) {
+      return;
+    }
+    
+    // Actualizar en la base de datos
+    const update = await this.supabase.updateInterestByCompany(transaction.custtransid, 0, this.companyId);
+    
+    // Actualizar en el objeto local
+    transaction.interestamount = 0;
+    transaction.interesesAplicados = false;
+    transaction.interesAPagar = 0;
+    
+    // Actualizar el total del pago
+    this.updateRemainingAmount();
+    
+    alert('Intereses anulados correctamente');
+  }
 }

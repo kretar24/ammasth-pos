@@ -465,7 +465,7 @@
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{transaction.totalamount | number:'1.2-2'}}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{transaction.pendingamount | number:'1.2-2'}}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm">
-                      <div class="flex items-center">
+                      <div class="flex items-center flex-wrap gap-1">
                         <span class="text-red-400 mr-2">₡{{transaction.interestamount || 0 | number:'1.2-2'}}</span>
                         <button 
                           *ngIf="isInvoiceOverdue(transaction) && !transaction.interesesAplicados"
@@ -476,6 +476,12 @@
                         <span *ngIf="transaction.interesesAplicados" class="text-xs text-green-400 px-2 py-1 bg-green-900 rounded-full">
                           Aplicado
                         </span>
+                        <button 
+                          *ngIf="transaction.interestamount > 0"
+                          (click)="anularInteresesFactura(transaction)" 
+                          class="px-2 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors text-xs">
+                          Anular
+                        </button>
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
