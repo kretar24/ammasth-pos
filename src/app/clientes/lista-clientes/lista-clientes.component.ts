@@ -728,10 +728,11 @@ export class ListaClientesComponent implements OnInit{
   }
   
   // Método para cerrar el modal de detalles de transacción
-  closeTransactionDetailsModal() {
+  async closeTransactionDetailsModal() {
     this.showTransactionDetailsModal = false;
     this.selectedTransaction = null;
     this.selectedTransactionItems = [];
+    await this.loadAlltransactions(this.selectedClient.customerid);
   }
   
   // Método para calcular el total de un item
