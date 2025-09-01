@@ -840,7 +840,7 @@
       </div>
     </div>
     </div>
-    <div *ngIf="showTransactionDetailsModal" class="fixed inset-0 z-[60] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+  <div *ngIf="showTransactionDetailsModal" class="fixed inset-0 z-[60] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <!-- Background overlay -->
         <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" (click)="closeTransactionDetailsModal()"></div>
@@ -935,6 +935,13 @@
           <!-- Botones de acción -->
           <div class="bg-gray-900 px-4 py-3 sm:px-6 flex justify-end space-x-2">
             <button 
+            *ngIf="selectedTransaction?.doctype === 'Apartado' && selectedTransaction?.pendingamount > 0"
+              type="button" 
+              class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors"
+              (click)="showCancellationModal()">
+              Anular Factura
+            </button>
+            <button 
               type="button" 
               class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
               (click)="printTransactionReport()">
@@ -945,6 +952,74 @@
               class="px-4 py-2 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 transition-colors"
               (click)="closeTransactionDetailsModal()">
               Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+  </div>
+
+    <!-- Modal de Anulación -->
+    <div *ngIf="showCancellationModalFlag" class="fixed inset-0 z-[70] overflow-y-auto" aria-labelledby="cancellation-modal-title" role="dialog" aria-modal="true">
+      <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <!-- Background overlay -->
+        <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" (click)="closeCancellationModal()"></div>
+        
+        <!-- Modal panel -->
+        <div class="inline-block align-bottom bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-700 relative z-[9999]">
+          <div class="bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-lg leading-6 font-medium text-red-400" id="cancellation-modal-title">
+                Anular Factura
+              </h3>
+              <button 
+                type="button" 
+                class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
+                (click)="closeCancellationModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            
+            <div class="mb-4">
+              <p class="text-sm text-gray-300 mb-2">
+                Está a punto de anular la factura #{{selectedTransaction?.documentid}}
+              </p>
+              <p class="text-xs text-gray-400 mb-4">
+                Esta acción no se puede deshacer. Por favor, proporcione una razón para la anulación.
+              </p>
+              
+              <label for="cancellationReason" class="block text-sm font-medium text-gray-300 mb-2">
+                Razón de anulación *
+              </label>
+              <textarea 
+                id="cancellationReason"
+                [(ngModel)]="cancellationReason"
+                class="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                rows="3"
+                placeholder="Ingrese la razón de la anulación..."
+                maxlength="255">
+              </textarea>
+              <div class="text-xs text-gray-400 mt-1">
+                {{cancellationReason.length || 0}}/255 caracteres
+              </div>
+            </div>
+          </div>
+          
+          <!-- Botones de acción del modal de anulación -->
+          <div class="bg-gray-900 px-4 py-3 sm:px-6 flex justify-end space-x-2">
+            <button 
+              type="button" 
+              class="px-4 py-2 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 transition-colors"
+              (click)="closeCancellationModal()">
+              Cancelar
+            </button>
+            <button 
+              type="button" 
+              class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors disabled:bg-red-400 disabled:cursor-not-allowed"
+              [disabled]="!cancellationReason || cancellationReason.trim().length === 0"
+              (click)="confirmCancellation()">
+              Confirmar Anulación
             </button>
           </div>
         </div>

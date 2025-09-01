@@ -46,7 +46,7 @@ import {
   registerables,
   registry,
   scales
-} from "./chunk-WOBUUPMM.js";
+} from "./chunk-S7COOOOB.js";
 import "./chunk-S35DAJRX.js";
 export {
   Animation,

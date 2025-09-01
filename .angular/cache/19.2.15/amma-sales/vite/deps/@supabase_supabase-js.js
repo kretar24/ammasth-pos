@@ -1319,6 +1319,16 @@ var require_cjs = __commonJS({
   }
 });
 
+// node_modules/ws/browser.js
+var require_browser = __commonJS({
+  "node_modules/ws/browser.js"(exports, module) {
+    "use strict";
+    module.exports = function() {
+      throw new Error("ws does not work in the browser. Browser clients must use the native WebSocket object");
+    };
+  }
+});
+
 // node_modules/@supabase/functions-js/dist/module/helper.js
 var resolveFetch = (customFetch) => {
   let _fetch;
@@ -1517,8 +1527,17 @@ var {
   PostgrestError
 } = import_cjs.default;
 
+// node_modules/@supabase/realtime-js/dist/module/WebSocket.js
+var WebSocketImpl;
+if (typeof window === "undefined") {
+  WebSocketImpl = require_browser();
+} else {
+  WebSocketImpl = window.WebSocket;
+}
+var WebSocket_default = WebSocketImpl;
+
 // node_modules/@supabase/realtime-js/dist/module/lib/version.js
-var version = "2.11.2";
+var version = "2.11.10";
 
 // node_modules/@supabase/realtime-js/dist/module/lib/constants.js
 var DEFAULT_HEADERS = {
@@ -2269,6 +2288,7 @@ var RealtimeChannel = class _RealtimeChannel {
               }));
             } else {
               this.unsubscribe();
+              this.state = CHANNEL_STATES.errored;
               callback === null || callback === void 0 ? void 0 : callback(REALTIME_SUBSCRIBE_STATES.CHANNEL_ERROR, new Error("mismatch between server and client bindings for postgres changes"));
               return;
             }
@@ -2278,6 +2298,7 @@ var RealtimeChannel = class _RealtimeChannel {
           return;
         }
       })).receive("error", (error) => {
+        this.state = CHANNEL_STATES.errored;
         callback === null || callback === void 0 ? void 0 : callback(REALTIME_SUBSCRIBE_STATES.CHANNEL_ERROR, new Error(JSON.stringify(Object.values(error).join(", ") || "error")));
         return;
       }).receive("timeout", () => {
@@ -2387,7 +2408,6 @@ var RealtimeChannel = class _RealtimeChannel {
       this.socket.log("channel", `leave ${this.topic}`);
       this._trigger(CHANNEL_EVENTS.close, "leave", this._joinRef());
     };
-    this.rejoinTimer.reset();
     this.joinPush.destroy();
     return new Promise((resolve) => {
       const leavePush = new Push(this, CHANNEL_EVENTS.leave, {}, timeout);
@@ -2405,6 +2425,16 @@ var RealtimeChannel = class _RealtimeChannel {
         leavePush.trigger("ok", {});
       }
     });
+  }
+  /**
+   * Teardown the channel.
+   *
+   * Destroys and stops related timers.
+   */
+  teardown() {
+    this.pushBuffer.forEach((push) => push.destroy());
+    this.rejoinTimer && clearTimeout(this.rejoinTimer.timer);
+    this.joinPush.destroy();
   }
   /** @internal */
   _fetchWithTimeout(url, options, timeout) {
@@ -2629,7 +2659,6 @@ var RealtimeChannel = class _RealtimeChannel {
 // node_modules/@supabase/realtime-js/dist/module/RealtimeClient.js
 var noop2 = () => {
 };
-var NATIVE_WEBSOCKET_AVAILABLE = typeof WebSocket !== "undefined";
 var WORKER_SCRIPT = `
   addEventListener("message", (e) => {
     if (e.data.event === "start") {
@@ -2642,12 +2671,13 @@ var RealtimeClient = class {
    *
    * @param endPoint The string WebSocket endpoint, ie, "ws://example.com/socket", "wss://example.com", "/socket" (inherited host & protocol)
    * @param httpEndpoint The string HTTP endpoint, ie, "https://example.com", "/" (inherited host & protocol)
-   * @param options.transport The Websocket Transport, for example WebSocket.
+   * @param options.transport The Websocket Transport, for example WebSocket. This can be a custom implementation
    * @param options.timeout The default timeout in milliseconds to trigger push timeouts.
    * @param options.params The optional params to pass when connecting.
    * @param options.headers The optional headers to pass when connecting.
    * @param options.heartbeatIntervalMs The millisec interval to send a heartbeat message.
    * @param options.logger The optional function for specialized logging, ie: logger: (kind, msg, data) => { console.log(`${kind}: ${msg}`, data) }
+   * @param options.logLevel Sets the log level for Realtime
    * @param options.encode The function to encode outgoing messages. Defaults to JSON: (payload, callback) => callback(JSON.stringify(payload))
    * @param options.decode The function to decode incoming messages. Defaults to Serializer's decode.
    * @param options.reconnectAfterMs he optional function that returns the millsec reconnect interval. Defaults to stepped backoff off.
@@ -2658,15 +2688,16 @@ var RealtimeClient = class {
     var _a;
     this.accessTokenValue = null;
     this.apiKey = null;
-    this.channels = [];
+    this.channels = new Array();
     this.endPoint = "";
     this.httpEndpoint = "";
     this.headers = DEFAULT_HEADERS;
     this.params = {};
     this.timeout = DEFAULT_TIMEOUT;
-    this.heartbeatIntervalMs = 3e4;
+    this.heartbeatIntervalMs = 25e3;
     this.heartbeatTimer = void 0;
     this.pendingHeartbeatRef = null;
+    this.heartbeatCallback = noop2;
     this.ref = 0;
     this.logger = noop2;
     this.conn = null;
@@ -2703,6 +2734,12 @@ var RealtimeClient = class {
     if (options === null || options === void 0 ? void 0 : options.headers) this.headers = Object.assign(Object.assign({}, this.headers), options.headers);
     if (options === null || options === void 0 ? void 0 : options.timeout) this.timeout = options.timeout;
     if (options === null || options === void 0 ? void 0 : options.logger) this.logger = options.logger;
+    if ((options === null || options === void 0 ? void 0 : options.logLevel) || (options === null || options === void 0 ? void 0 : options.log_level)) {
+      this.logLevel = options.logLevel || options.log_level;
+      this.params = Object.assign(Object.assign({}, this.params), {
+        log_level: this.logLevel
+      });
+    }
     if (options === null || options === void 0 ? void 0 : options.heartbeatIntervalMs) this.heartbeatIntervalMs = options.heartbeatIntervalMs;
     const accessTokenValue = (_a = options === null || options === void 0 ? void 0 : options.params) === null || _a === void 0 ? void 0 : _a.apikey;
     if (accessTokenValue) {
@@ -2737,14 +2774,18 @@ var RealtimeClient = class {
     if (this.conn) {
       return;
     }
-    if (this.transport) {
-      this.conn = new this.transport(this.endpointURL(), void 0, {
-        headers: this.headers
-      });
-      return;
+    if (!this.transport) {
+      this.transport = WebSocket_default;
     }
-    if (NATIVE_WEBSOCKET_AVAILABLE) {
-      this.conn = new WebSocket(this.endpointURL());
+    if (this.transport) {
+      const isBrowser2 = typeof window !== "undefined" && this.transport === window.WebSocket;
+      if (isBrowser2) {
+        this.conn = new this.transport(this.endpointURL());
+      } else {
+        this.conn = new this.transport(this.endpointURL(), void 0, {
+          headers: this.headers
+        });
+      }
       this.setupConnection();
       return;
     }
@@ -2752,14 +2793,6 @@ var RealtimeClient = class {
       close: () => {
         this.conn = null;
       }
-    });
-    import("./browser-3X2KMNFV.js").then(({
-      default: WS
-    }) => {
-      this.conn = new WS(this.endpointURL(), void 0, {
-        headers: this.headers
-      });
-      this.setupConnection();
     });
   }
   /**
@@ -2789,6 +2822,7 @@ var RealtimeClient = class {
       this.conn = null;
       this.heartbeatTimer && clearInterval(this.heartbeatTimer);
       this.reconnectTimer.reset();
+      this.channels.forEach((channel) => channel.teardown());
     }
   }
   /**
@@ -2804,6 +2838,7 @@ var RealtimeClient = class {
   removeChannel(channel) {
     return __async(this, null, function* () {
       const status = yield channel.unsubscribe();
+      this.channels = this.channels.filter((c) => c._joinRef !== channel._joinRef);
       if (this.channels.length === 0) {
         this.disconnect();
       }
@@ -2816,6 +2851,7 @@ var RealtimeClient = class {
   removeAllChannels() {
     return __async(this, null, function* () {
       const values_1 = yield Promise.all(this.channels.map((channel) => channel.unsubscribe()));
+      this.channels = [];
       this.disconnect();
       return values_1;
     });
@@ -2852,9 +2888,15 @@ var RealtimeClient = class {
   channel(topic, params = {
     config: {}
   }) {
-    const chan = new RealtimeChannel(`realtime:${topic}`, params, this);
-    this.channels.push(chan);
-    return chan;
+    const realtimeTopic = `realtime:${topic}`;
+    const exists = this.getChannels().find((c) => c.topic === realtimeTopic);
+    if (!exists) {
+      const chan = new RealtimeChannel(`realtime:${topic}`, params, this);
+      this.channels.push(chan);
+      return chan;
+    } else {
+      return exists;
+    }
   }
   /**
    * Push out a message if the socket is connected.
@@ -2893,24 +2935,12 @@ var RealtimeClient = class {
   setAuth(token = null) {
     return __async(this, null, function* () {
       let tokenToSend = token || this.accessToken && (yield this.accessToken()) || this.accessTokenValue;
-      if (tokenToSend) {
-        let parsed = null;
-        try {
-          parsed = JSON.parse(atob(tokenToSend.split(".")[1]));
-        } catch (_error) {
-        }
-        if (parsed && parsed.exp) {
-          let now = Math.floor(Date.now() / 1e3);
-          let valid = now - parsed.exp < 0;
-          if (!valid) {
-            this.log("auth", `InvalidJWTToken: Invalid value for JWT claim "exp" with value ${parsed.exp}`);
-            return Promise.reject(`InvalidJWTToken: Invalid value for JWT claim "exp" with value ${parsed.exp}`);
-          }
-        }
+      if (this.accessTokenValue != tokenToSend) {
         this.accessTokenValue = tokenToSend;
         this.channels.forEach((channel) => {
           tokenToSend && channel.updateJoinPayload({
-            access_token: tokenToSend
+            access_token: tokenToSend,
+            version: this.headers && this.headers["X-Client-Info"]
           });
           if (channel.joinedOnce && channel._isJoined()) {
             channel._push(CHANNEL_EVENTS.access_token, {
@@ -2928,11 +2958,13 @@ var RealtimeClient = class {
     return __async(this, null, function* () {
       var _a;
       if (!this.isConnected()) {
+        this.heartbeatCallback("disconnected");
         return;
       }
       if (this.pendingHeartbeatRef) {
         this.pendingHeartbeatRef = null;
         this.log("transport", "heartbeat timeout. Attempting to re-establish connection");
+        this.heartbeatCallback("timeout");
         (_a = this.conn) === null || _a === void 0 ? void 0 : _a.close(WS_CLOSE_NORMAL, "hearbeat timeout");
         return;
       }
@@ -2943,8 +2975,12 @@ var RealtimeClient = class {
         payload: {},
         ref: this.pendingHeartbeatRef
       });
-      this.setAuth();
+      this.heartbeatCallback("sent");
+      yield this.setAuth();
     });
+  }
+  onHeartbeat(callback) {
+    this.heartbeatCallback = callback;
   }
   /**
    * Flushes send buffer
@@ -2989,7 +3025,7 @@ var RealtimeClient = class {
    * @internal
    */
   _remove(channel) {
-    this.channels = this.channels.filter((c) => c._joinRef() !== channel._joinRef());
+    this.channels = this.channels.filter((c) => c.topic !== channel.topic);
   }
   /**
    * Sets up connection handlers.
@@ -3014,47 +3050,48 @@ var RealtimeClient = class {
         payload,
         ref
       } = msg;
+      if (topic === "phoenix" && event === "phx_reply") {
+        this.heartbeatCallback(msg.payload.status == "ok" ? "ok" : "error");
+      }
       if (ref && ref === this.pendingHeartbeatRef) {
         this.pendingHeartbeatRef = null;
       }
       this.log("receive", `${payload.status || ""} ${topic} ${event} ${ref && "(" + ref + ")" || ""}`, payload);
-      this.channels.filter((channel) => channel._isMember(topic)).forEach((channel) => channel._trigger(event, payload, ref));
+      Array.from(this.channels).filter((channel) => channel._isMember(topic)).forEach((channel) => channel._trigger(event, payload, ref));
       this.stateChangeCallbacks.message.forEach((callback) => callback(msg));
     });
   }
   /** @internal */
   _onConnOpen() {
-    return __async(this, null, function* () {
-      this.log("transport", `connected to ${this.endpointURL()}`);
-      this.flushSendBuffer();
-      this.reconnectTimer.reset();
-      if (!this.worker) {
-        this.heartbeatTimer && clearInterval(this.heartbeatTimer);
-        this.heartbeatTimer = setInterval(() => this.sendHeartbeat(), this.heartbeatIntervalMs);
+    this.log("transport", `connected to ${this.endpointURL()}`);
+    this.flushSendBuffer();
+    this.reconnectTimer.reset();
+    if (!this.worker) {
+      this.heartbeatTimer && clearInterval(this.heartbeatTimer);
+      this.heartbeatTimer = setInterval(() => this.sendHeartbeat(), this.heartbeatIntervalMs);
+    } else {
+      if (this.workerUrl) {
+        this.log("worker", `starting worker for from ${this.workerUrl}`);
       } else {
-        if (this.workerUrl) {
-          this.log("worker", `starting worker for from ${this.workerUrl}`);
-        } else {
-          this.log("worker", `starting default worker`);
-        }
-        const objectUrl = this._workerObjectUrl(this.workerUrl);
-        this.workerRef = new Worker(objectUrl);
-        this.workerRef.onerror = (error) => {
-          this.log("worker", "worker error", error.message);
-          this.workerRef.terminate();
-        };
-        this.workerRef.onmessage = (event) => {
-          if (event.data.event === "keepAlive") {
-            this.sendHeartbeat();
-          }
-        };
-        this.workerRef.postMessage({
-          event: "start",
-          interval: this.heartbeatIntervalMs
-        });
+        this.log("worker", `starting default worker`);
       }
-      this.stateChangeCallbacks.open.forEach((callback) => callback());
-    });
+      const objectUrl = this._workerObjectUrl(this.workerUrl);
+      this.workerRef = new Worker(objectUrl);
+      this.workerRef.onerror = (error) => {
+        this.log("worker", "worker error", error.message);
+        this.workerRef.terminate();
+      };
+      this.workerRef.onmessage = (event) => {
+        if (event.data.event === "keepAlive") {
+          this.sendHeartbeat();
+        }
+      };
+      this.workerRef.postMessage({
+        event: "start",
+        interval: this.heartbeatIntervalMs
+      });
+    }
+    this.stateChangeCallbacks.open.forEach((callback) => callback());
   }
   /** @internal */
   _onConnClose(event) {
@@ -4215,7 +4252,7 @@ var StorageClient = class extends StorageBucketApi {
 };
 
 // node_modules/@supabase/supabase-js/dist/module/lib/version.js
-var version3 = "2.49.4";
+var version3 = "2.50.0";
 
 // node_modules/@supabase/supabase-js/dist/module/lib/constants.js
 var JS_ENV = "";
@@ -4338,10 +4375,11 @@ var __awaiter7 = function(thisArg, _arguments, P, generator) {
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
 };
-function stripTrailingSlash(url) {
-  return url.replace(/\/$/, "");
+function ensureTrailingSlash(url) {
+  return url.endsWith("/") ? url : url + "/";
 }
 function applySettingDefaults(options, defaults) {
+  var _a, _b;
   const {
     db: dbOptions,
     auth: authOptions,
@@ -4358,7 +4396,9 @@ function applySettingDefaults(options, defaults) {
     db: Object.assign(Object.assign({}, DEFAULT_DB_OPTIONS2), dbOptions),
     auth: Object.assign(Object.assign({}, DEFAULT_AUTH_OPTIONS2), authOptions),
     realtime: Object.assign(Object.assign({}, DEFAULT_REALTIME_OPTIONS2), realtimeOptions),
-    global: Object.assign(Object.assign({}, DEFAULT_GLOBAL_OPTIONS2), globalOptions),
+    global: Object.assign(Object.assign(Object.assign({}, DEFAULT_GLOBAL_OPTIONS2), globalOptions), {
+      headers: Object.assign(Object.assign({}, (_a = DEFAULT_GLOBAL_OPTIONS2 === null || DEFAULT_GLOBAL_OPTIONS2 === void 0 ? void 0 : DEFAULT_GLOBAL_OPTIONS2.headers) !== null && _a !== void 0 ? _a : {}), (_b = globalOptions === null || globalOptions === void 0 ? void 0 : globalOptions.headers) !== null && _b !== void 0 ? _b : {})
+    }),
     accessToken: () => __awaiter7(this, void 0, void 0, function* () {
       return "";
     })
@@ -4372,7 +4412,7 @@ function applySettingDefaults(options, defaults) {
 }
 
 // node_modules/@supabase/auth-js/dist/module/lib/version.js
-var version4 = "2.69.1";
+var version4 = "2.70.0";
 
 // node_modules/@supabase/auth-js/dist/module/lib/constants.js
 var AUTO_REFRESH_TICK_DURATION_MS = 30 * 1e3;
@@ -4521,6 +4561,25 @@ var FROM_BASE64URL = (() => {
   }
   return charMap;
 })();
+function byteToBase64URL(byte, state, emit) {
+  if (byte !== null) {
+    state.queue = state.queue << 8 | byte;
+    state.queuedBits += 8;
+    while (state.queuedBits >= 6) {
+      const pos = state.queue >> state.queuedBits - 6 & 63;
+      emit(TO_BASE64URL[pos]);
+      state.queuedBits -= 6;
+    }
+  } else if (state.queuedBits > 0) {
+    state.queue = state.queue << 6 - state.queuedBits;
+    state.queuedBits = 6;
+    while (state.queuedBits >= 6) {
+      const pos = state.queue >> state.queuedBits - 6 & 63;
+      emit(TO_BASE64URL[pos]);
+      state.queuedBits -= 6;
+    }
+  }
+}
 function byteFromBase64URL(charCode, state, emit) {
   const bits = FROM_BASE64URL[charCode];
   if (bits > -1) {
@@ -4642,6 +4701,19 @@ function stringToUint8Array(str) {
   const result = [];
   stringToUTF8(str, (byte) => result.push(byte));
   return new Uint8Array(result);
+}
+function bytesToBase64URL(bytes) {
+  const result = [];
+  const state = {
+    queue: 0,
+    queuedBits: 0
+  };
+  const onChar = (char) => {
+    result.push(char);
+  };
+  bytes.forEach((byte) => byteToBase64URL(byte, state, onChar));
+  byteToBase64URL(null, state, onChar);
+  return result.join("");
 }
 
 // node_modules/@supabase/auth-js/dist/module/lib/helpers.js
@@ -4895,6 +4967,12 @@ function getAlgorithm(alg) {
       throw new Error("Invalid alg claim");
   }
 }
+var UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+function validateUUID(str) {
+  if (!UUID_REGEX.test(str)) {
+    throw new Error("@supabase/auth-js: Expected parameter to be UUID but is not");
+  }
+}
 
 // node_modules/@supabase/auth-js/dist/module/lib/fetch.js
 var __rest = function(s, e) {
@@ -5075,6 +5153,9 @@ function hasSession(data) {
   return data.access_token && data.refresh_token && data.expires_in;
 }
 
+// node_modules/@supabase/auth-js/dist/module/lib/types.js
+var SIGN_OUT_SCOPES = ["global", "local", "others"];
+
 // node_modules/@supabase/auth-js/dist/module/GoTrueAdminApi.js
 var __rest2 = function(s, e) {
   var t = {};
@@ -5103,8 +5184,11 @@ var GoTrueAdminApi = class {
    * @param jwt A valid, logged-in JWT.
    * @param scope The logout sope.
    */
-  signOut(jwt, scope = "global") {
-    return __async(this, null, function* () {
+  signOut(_0) {
+    return __async(this, arguments, function* (jwt, scope = SIGN_OUT_SCOPES[0]) {
+      if (SIGN_OUT_SCOPES.indexOf(scope) < 0) {
+        throw new Error(`@supabase/auth-js: Parameter scope must be one of ${SIGN_OUT_SCOPES.join(", ")}`);
+      }
       try {
         yield _request(this.fetch, "POST", `${this.url}/logout?scope=${scope}`, {
           headers: this.headers,
@@ -5282,6 +5366,7 @@ var GoTrueAdminApi = class {
    */
   getUserById(uid) {
     return __async(this, null, function* () {
+      validateUUID(uid);
       try {
         return yield _request(this.fetch, "GET", `${this.url}/admin/users/${uid}`, {
           headers: this.headers,
@@ -5309,6 +5394,7 @@ var GoTrueAdminApi = class {
    */
   updateUserById(uid, attributes) {
     return __async(this, null, function* () {
+      validateUUID(uid);
       try {
         return yield _request(this.fetch, "PUT", `${this.url}/admin/users/${uid}`, {
           body: attributes,
@@ -5339,6 +5425,7 @@ var GoTrueAdminApi = class {
    */
   deleteUser(id, shouldSoftDelete = false) {
     return __async(this, null, function* () {
+      validateUUID(id);
       try {
         return yield _request(this.fetch, "DELETE", `${this.url}/admin/users/${id}`, {
           headers: this.headers,
@@ -5362,6 +5449,7 @@ var GoTrueAdminApi = class {
   }
   _listFactors(params) {
     return __async(this, null, function* () {
+      validateUUID(params.userId);
       try {
         const {
           data,
@@ -5394,6 +5482,8 @@ var GoTrueAdminApi = class {
   }
   _deleteFactor(params) {
     return __async(this, null, function* () {
+      validateUUID(params.userId);
+      validateUUID(params.id);
       try {
         const data = yield _request(this.fetch, "DELETE", `${this.url}/admin/users/${params.userId}/factors/${params.id}`, {
           headers: this.headers
@@ -5484,6 +5574,8 @@ var LockAcquireTimeoutError = class extends Error {
 };
 var NavigatorLockAcquireTimeoutError = class extends LockAcquireTimeoutError {
 };
+var ProcessLockAcquireTimeoutError = class extends LockAcquireTimeoutError {
+};
 function navigatorLock(name, acquireTimeout, fn) {
   return __async(this, null, function* () {
     if (internals.debug) {
@@ -5536,6 +5628,35 @@ function navigatorLock(name, acquireTimeout, fn) {
         }
       }
     })));
+  });
+}
+var PROCESS_LOCKS = {};
+function processLock(name, acquireTimeout, fn) {
+  return __async(this, null, function* () {
+    var _a;
+    const previousOperation = (_a = PROCESS_LOCKS[name]) !== null && _a !== void 0 ? _a : Promise.resolve();
+    const currentOperation = Promise.race([previousOperation.catch(() => {
+      return null;
+    }), acquireTimeout >= 0 ? new Promise((_, reject) => {
+      setTimeout(() => {
+        reject(new ProcessLockAcquireTimeoutError(`Acquring process lock with name "${name}" timed out`));
+      }, acquireTimeout);
+    }) : null].filter((x) => x)).catch((e) => {
+      if (e && e.isAcquireTimeout) {
+        throw e;
+      }
+      return null;
+    }).then(() => __async(null, null, function* () {
+      return yield fn();
+    }));
+    PROCESS_LOCKS[name] = currentOperation.catch((e) => __async(null, null, function* () {
+      if (e && e.isAcquireTimeout) {
+        yield previousOperation;
+        return null;
+      }
+      throw e;
+    }));
+    return yield currentOperation;
   });
 }
 
@@ -6030,6 +6151,141 @@ var GoTrueClient = class _GoTrueClient {
       return this._acquireLock(-1, () => __async(this, null, function* () {
         return this._exchangeCodeForSession(authCode);
       }));
+    });
+  }
+  /**
+   * Signs in a user by verifying a message signed by the user's private key.
+   * Only Solana supported at this time, using the Sign in with Solana standard.
+   */
+  signInWithWeb3(credentials) {
+    return __async(this, null, function* () {
+      const {
+        chain
+      } = credentials;
+      if (chain === "solana") {
+        return yield this.signInWithSolana(credentials);
+      }
+      throw new Error(`@supabase/auth-js: Unsupported chain "${chain}"`);
+    });
+  }
+  signInWithSolana(credentials) {
+    return __async(this, null, function* () {
+      var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m;
+      let message;
+      let signature;
+      if ("message" in credentials) {
+        message = credentials.message;
+        signature = credentials.signature;
+      } else {
+        const {
+          chain,
+          wallet,
+          statement,
+          options
+        } = credentials;
+        let resolvedWallet;
+        if (!isBrowser()) {
+          if (typeof wallet !== "object" || !(options === null || options === void 0 ? void 0 : options.url)) {
+            throw new Error("@supabase/auth-js: Both wallet and url must be specified in non-browser environments.");
+          }
+          resolvedWallet = wallet;
+        } else if (typeof wallet === "object") {
+          resolvedWallet = wallet;
+        } else {
+          const windowAny = window;
+          if ("solana" in windowAny && typeof windowAny.solana === "object" && ("signIn" in windowAny.solana && typeof windowAny.solana.signIn === "function" || "signMessage" in windowAny.solana && typeof windowAny.solana.signMessage === "function")) {
+            resolvedWallet = windowAny.solana;
+          } else {
+            throw new Error(`@supabase/auth-js: No compatible Solana wallet interface on the window object (window.solana) detected. Make sure the user already has a wallet installed and connected for this app. Prefer passing the wallet interface object directly to signInWithWeb3({ chain: 'solana', wallet: resolvedUserWallet }) instead.`);
+          }
+        }
+        const url = new URL((_a = options === null || options === void 0 ? void 0 : options.url) !== null && _a !== void 0 ? _a : window.location.href);
+        if ("signIn" in resolvedWallet && resolvedWallet.signIn) {
+          const output = yield resolvedWallet.signIn(Object.assign(Object.assign(Object.assign({
+            issuedAt: (/* @__PURE__ */ new Date()).toISOString()
+          }, options === null || options === void 0 ? void 0 : options.signInWithSolana), {
+            // non-overridable properties
+            version: "1",
+            domain: url.host,
+            uri: url.href
+          }), statement ? {
+            statement
+          } : null));
+          let outputToProcess;
+          if (Array.isArray(output) && output[0] && typeof output[0] === "object") {
+            outputToProcess = output[0];
+          } else if (output && typeof output === "object" && "signedMessage" in output && "signature" in output) {
+            outputToProcess = output;
+          } else {
+            throw new Error("@supabase/auth-js: Wallet method signIn() returned unrecognized value");
+          }
+          if ("signedMessage" in outputToProcess && "signature" in outputToProcess && (typeof outputToProcess.signedMessage === "string" || outputToProcess.signedMessage instanceof Uint8Array) && outputToProcess.signature instanceof Uint8Array) {
+            message = typeof outputToProcess.signedMessage === "string" ? outputToProcess.signedMessage : new TextDecoder().decode(outputToProcess.signedMessage);
+            signature = outputToProcess.signature;
+          } else {
+            throw new Error("@supabase/auth-js: Wallet method signIn() API returned object without signedMessage and signature fields");
+          }
+        } else {
+          if (!("signMessage" in resolvedWallet) || typeof resolvedWallet.signMessage !== "function" || !("publicKey" in resolvedWallet) || typeof resolvedWallet !== "object" || !resolvedWallet.publicKey || !("toBase58" in resolvedWallet.publicKey) || typeof resolvedWallet.publicKey.toBase58 !== "function") {
+            throw new Error("@supabase/auth-js: Wallet does not have a compatible signMessage() and publicKey.toBase58() API");
+          }
+          message = [`${url.host} wants you to sign in with your Solana account:`, resolvedWallet.publicKey.toBase58(), ...statement ? ["", statement, ""] : [""], "Version: 1", `URI: ${url.href}`, `Issued At: ${(_c = (_b = options === null || options === void 0 ? void 0 : options.signInWithSolana) === null || _b === void 0 ? void 0 : _b.issuedAt) !== null && _c !== void 0 ? _c : (/* @__PURE__ */ new Date()).toISOString()}`, ...((_d = options === null || options === void 0 ? void 0 : options.signInWithSolana) === null || _d === void 0 ? void 0 : _d.notBefore) ? [`Not Before: ${options.signInWithSolana.notBefore}`] : [], ...((_e = options === null || options === void 0 ? void 0 : options.signInWithSolana) === null || _e === void 0 ? void 0 : _e.expirationTime) ? [`Expiration Time: ${options.signInWithSolana.expirationTime}`] : [], ...((_f = options === null || options === void 0 ? void 0 : options.signInWithSolana) === null || _f === void 0 ? void 0 : _f.chainId) ? [`Chain ID: ${options.signInWithSolana.chainId}`] : [], ...((_g = options === null || options === void 0 ? void 0 : options.signInWithSolana) === null || _g === void 0 ? void 0 : _g.nonce) ? [`Nonce: ${options.signInWithSolana.nonce}`] : [], ...((_h = options === null || options === void 0 ? void 0 : options.signInWithSolana) === null || _h === void 0 ? void 0 : _h.requestId) ? [`Request ID: ${options.signInWithSolana.requestId}`] : [], ...((_k = (_j = options === null || options === void 0 ? void 0 : options.signInWithSolana) === null || _j === void 0 ? void 0 : _j.resources) === null || _k === void 0 ? void 0 : _k.length) ? ["Resources", ...options.signInWithSolana.resources.map((resource) => `- ${resource}`)] : []].join("\n");
+          const maybeSignature = yield resolvedWallet.signMessage(new TextEncoder().encode(message), "utf8");
+          if (!maybeSignature || !(maybeSignature instanceof Uint8Array)) {
+            throw new Error("@supabase/auth-js: Wallet signMessage() API returned an recognized value");
+          }
+          signature = maybeSignature;
+        }
+      }
+      try {
+        const {
+          data,
+          error
+        } = yield _request(this.fetch, "POST", `${this.url}/token?grant_type=web3`, {
+          headers: this.headers,
+          body: Object.assign({
+            chain: "solana",
+            message,
+            signature: bytesToBase64URL(signature)
+          }, ((_l = credentials.options) === null || _l === void 0 ? void 0 : _l.captchaToken) ? {
+            gotrue_meta_security: {
+              captcha_token: (_m = credentials.options) === null || _m === void 0 ? void 0 : _m.captchaToken
+            }
+          } : null),
+          xform: _sessionResponse
+        });
+        if (error) {
+          throw error;
+        }
+        if (!data || !data.session || !data.user) {
+          return {
+            data: {
+              user: null,
+              session: null
+            },
+            error: new AuthInvalidTokenResponseError()
+          };
+        }
+        if (data.session) {
+          yield this._saveSession(data.session);
+          yield this._notifyAllSubscribers("SIGNED_IN", data.session);
+        }
+        return {
+          data: Object.assign({}, data),
+          error
+        };
+      } catch (error) {
+        if (isAuthError(error)) {
+          return {
+            data: {
+              user: null,
+              session: null
+            },
+            error
+          };
+        }
+        throw error;
+      }
     });
   }
   _exchangeCodeForSession(authCode) {
@@ -8264,12 +8520,14 @@ var SupabaseClient = class {
     this.supabaseKey = supabaseKey;
     if (!supabaseUrl) throw new Error("supabaseUrl is required.");
     if (!supabaseKey) throw new Error("supabaseKey is required.");
-    const _supabaseUrl = stripTrailingSlash(supabaseUrl);
-    this.realtimeUrl = `${_supabaseUrl}/realtime/v1`.replace(/^http/i, "ws");
-    this.authUrl = `${_supabaseUrl}/auth/v1`;
-    this.storageUrl = `${_supabaseUrl}/storage/v1`;
-    this.functionsUrl = `${_supabaseUrl}/functions/v1`;
-    const defaultStorageKey = `sb-${new URL(this.authUrl).hostname.split(".")[0]}-auth-token`;
+    const _supabaseUrl = ensureTrailingSlash(supabaseUrl);
+    const baseUrl = new URL(_supabaseUrl);
+    this.realtimeUrl = new URL("realtime/v1", baseUrl);
+    this.realtimeUrl.protocol = this.realtimeUrl.protocol.replace("http", "ws");
+    this.authUrl = new URL("auth/v1", baseUrl);
+    this.storageUrl = new URL("storage/v1", baseUrl);
+    this.functionsUrl = new URL("functions/v1", baseUrl);
+    const defaultStorageKey = `sb-${baseUrl.hostname.split(".")[0]}-auth-token`;
     const DEFAULTS = {
       db: DEFAULT_DB_OPTIONS,
       realtime: DEFAULT_REALTIME_OPTIONS,
@@ -8296,7 +8554,7 @@ var SupabaseClient = class {
       headers: this.headers,
       accessToken: this._getAccessToken.bind(this)
     }, settings.realtime));
-    this.rest = new PostgrestClient(`${_supabaseUrl}/rest/v1`, {
+    this.rest = new PostgrestClient(new URL("rest/v1", baseUrl).href, {
       headers: this.headers,
       schema: settings.db.schema,
       fetch: this.fetch
@@ -8309,7 +8567,7 @@ var SupabaseClient = class {
    * Supabase Functions allows you to deploy and invoke edge functions.
    */
   get functions() {
-    return new FunctionsClient(this.functionsUrl, {
+    return new FunctionsClient(this.functionsUrl.href, {
       headers: this.headers,
       customFetch: this.fetch
     });
@@ -8318,7 +8576,7 @@ var SupabaseClient = class {
    * Supabase Storage allows you to manage user-generated content, such as photos or videos.
    */
   get storage() {
-    return new StorageClient(this.storageUrl, this.headers, this.fetch);
+    return new StorageClient(this.storageUrl.href, this.headers, this.fetch);
   }
   /**
    * Perform a query on a table or a view.
@@ -8426,7 +8684,7 @@ var SupabaseClient = class {
       apikey: `${this.supabaseKey}`
     };
     return new SupabaseAuthClient({
-      url: this.authUrl,
+      url: this.authUrl.href,
       headers: Object.assign(Object.assign({}, authHeaders), headers),
       storageKey,
       autoRefreshToken,
@@ -8443,7 +8701,7 @@ var SupabaseClient = class {
     });
   }
   _initRealtimeClient(options) {
-    return new RealtimeClient(this.realtimeUrl, Object.assign(Object.assign({}, options), {
+    return new RealtimeClient(this.realtimeUrl.href, Object.assign(Object.assign({}, options), {
       params: Object.assign({
         apikey: this.supabaseKey
       }, options === null || options === void 0 ? void 0 : options.params)
@@ -8502,6 +8760,7 @@ export {
   RealtimeChannel,
   RealtimeClient,
   RealtimePresence,
+  SIGN_OUT_SCOPES,
   SupabaseClient,
   createClient,
   isAuthApiError,
@@ -8511,6 +8770,7 @@ export {
   isAuthSessionMissingError,
   isAuthWeakPasswordError,
   internals as lockInternals,
-  navigatorLock
+  navigatorLock,
+  processLock
 };
 //# sourceMappingURL=@supabase_supabase-js.js.map

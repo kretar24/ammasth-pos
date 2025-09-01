@@ -2633,6 +2633,376 @@ var require_codabar = __commonJS({
   }
 });
 
+// node_modules/jsbarcode/bin/barcodes/CODE93/constants.js
+var require_constants4 = __commonJS({
+  "node_modules/jsbarcode/bin/barcodes/CODE93/constants.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    var SYMBOLS = exports.SYMBOLS = [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q",
+      "R",
+      "S",
+      "T",
+      "U",
+      "V",
+      "W",
+      "X",
+      "Y",
+      "Z",
+      "-",
+      ".",
+      " ",
+      "$",
+      "/",
+      "+",
+      "%",
+      // Only used for csum and multi-symbols character encodings
+      "($)",
+      "(%)",
+      "(/)",
+      "(+)",
+      // Start/Stop
+      "ÿ"
+    ];
+    var BINARIES = exports.BINARIES = ["100010100", "101001000", "101000100", "101000010", "100101000", "100100100", "100100010", "101010000", "100010010", "100001010", "110101000", "110100100", "110100010", "110010100", "110010010", "110001010", "101101000", "101100100", "101100010", "100110100", "100011010", "101011000", "101001100", "101000110", "100101100", "100010110", "110110100", "110110010", "110101100", "110100110", "110010110", "110011010", "101101100", "101100110", "100110110", "100111010", "100101110", "111010100", "111010010", "111001010", "101101110", "101110110", "110101110", "100100110", "111011010", "111010110", "100110010", "101011110"];
+    var MULTI_SYMBOLS = exports.MULTI_SYMBOLS = {
+      "\0": ["(%)", "U"],
+      "": ["($)", "A"],
+      "": ["($)", "B"],
+      "": ["($)", "C"],
+      "": ["($)", "D"],
+      "": ["($)", "E"],
+      "": ["($)", "F"],
+      "\x07": ["($)", "G"],
+      "\b": ["($)", "H"],
+      "	": ["($)", "I"],
+      "\n": ["($)", "J"],
+      "\v": ["($)", "K"],
+      "\f": ["($)", "L"],
+      "\r": ["($)", "M"],
+      "": ["($)", "N"],
+      "": ["($)", "O"],
+      "": ["($)", "P"],
+      "": ["($)", "Q"],
+      "": ["($)", "R"],
+      "": ["($)", "S"],
+      "": ["($)", "T"],
+      "": ["($)", "U"],
+      "": ["($)", "V"],
+      "": ["($)", "W"],
+      "": ["($)", "X"],
+      "": ["($)", "Y"],
+      "": ["($)", "Z"],
+      "\x1B": ["(%)", "A"],
+      "": ["(%)", "B"],
+      "": ["(%)", "C"],
+      "": ["(%)", "D"],
+      "": ["(%)", "E"],
+      "!": ["(/)", "A"],
+      '"': ["(/)", "B"],
+      "#": ["(/)", "C"],
+      "&": ["(/)", "F"],
+      "'": ["(/)", "G"],
+      "(": ["(/)", "H"],
+      ")": ["(/)", "I"],
+      "*": ["(/)", "J"],
+      ",": ["(/)", "L"],
+      ":": ["(/)", "Z"],
+      ";": ["(%)", "F"],
+      "<": ["(%)", "G"],
+      "=": ["(%)", "H"],
+      ">": ["(%)", "I"],
+      "?": ["(%)", "J"],
+      "@": ["(%)", "V"],
+      "[": ["(%)", "K"],
+      "\\": ["(%)", "L"],
+      "]": ["(%)", "M"],
+      "^": ["(%)", "N"],
+      "_": ["(%)", "O"],
+      "`": ["(%)", "W"],
+      "a": ["(+)", "A"],
+      "b": ["(+)", "B"],
+      "c": ["(+)", "C"],
+      "d": ["(+)", "D"],
+      "e": ["(+)", "E"],
+      "f": ["(+)", "F"],
+      "g": ["(+)", "G"],
+      "h": ["(+)", "H"],
+      "i": ["(+)", "I"],
+      "j": ["(+)", "J"],
+      "k": ["(+)", "K"],
+      "l": ["(+)", "L"],
+      "m": ["(+)", "M"],
+      "n": ["(+)", "N"],
+      "o": ["(+)", "O"],
+      "p": ["(+)", "P"],
+      "q": ["(+)", "Q"],
+      "r": ["(+)", "R"],
+      "s": ["(+)", "S"],
+      "t": ["(+)", "T"],
+      "u": ["(+)", "U"],
+      "v": ["(+)", "V"],
+      "w": ["(+)", "W"],
+      "x": ["(+)", "X"],
+      "y": ["(+)", "Y"],
+      "z": ["(+)", "Z"],
+      "{": ["(%)", "P"],
+      "|": ["(%)", "Q"],
+      "}": ["(%)", "R"],
+      "~": ["(%)", "S"],
+      "": ["(%)", "T"]
+    };
+  }
+});
+
+// node_modules/jsbarcode/bin/barcodes/CODE93/CODE93.js
+var require_CODE93 = __commonJS({
+  "node_modules/jsbarcode/bin/barcodes/CODE93/CODE93.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    var _createClass = /* @__PURE__ */ function() {
+      function defineProperties(target, props) {
+        for (var i = 0; i < props.length; i++) {
+          var descriptor = props[i];
+          descriptor.enumerable = descriptor.enumerable || false;
+          descriptor.configurable = true;
+          if ("value" in descriptor) descriptor.writable = true;
+          Object.defineProperty(target, descriptor.key, descriptor);
+        }
+      }
+      return function(Constructor, protoProps, staticProps) {
+        if (protoProps) defineProperties(Constructor.prototype, protoProps);
+        if (staticProps) defineProperties(Constructor, staticProps);
+        return Constructor;
+      };
+    }();
+    var _constants = require_constants4();
+    var _Barcode2 = require_Barcode();
+    var _Barcode3 = _interopRequireDefault(_Barcode2);
+    function _interopRequireDefault(obj) {
+      return obj && obj.__esModule ? obj : {
+        default: obj
+      };
+    }
+    function _classCallCheck(instance, Constructor) {
+      if (!(instance instanceof Constructor)) {
+        throw new TypeError("Cannot call a class as a function");
+      }
+    }
+    function _possibleConstructorReturn(self, call) {
+      if (!self) {
+        throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
+      }
+      return call && (typeof call === "object" || typeof call === "function") ? call : self;
+    }
+    function _inherits(subClass, superClass) {
+      if (typeof superClass !== "function" && superClass !== null) {
+        throw new TypeError("Super expression must either be null or a function, not " + typeof superClass);
+      }
+      subClass.prototype = Object.create(superClass && superClass.prototype, {
+        constructor: {
+          value: subClass,
+          enumerable: false,
+          writable: true,
+          configurable: true
+        }
+      });
+      if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass;
+    }
+    var CODE93 = function(_Barcode) {
+      _inherits(CODE932, _Barcode);
+      function CODE932(data, options) {
+        _classCallCheck(this, CODE932);
+        return _possibleConstructorReturn(this, (CODE932.__proto__ || Object.getPrototypeOf(CODE932)).call(this, data, options));
+      }
+      _createClass(CODE932, [{
+        key: "valid",
+        value: function valid() {
+          return /^[0-9A-Z\-. $/+%]+$/.test(this.data);
+        }
+      }, {
+        key: "encode",
+        value: function encode() {
+          var symbols = this.data.split("").flatMap(function(c) {
+            return _constants.MULTI_SYMBOLS[c] || c;
+          });
+          var encoded = symbols.map(function(s) {
+            return CODE932.getEncoding(s);
+          }).join("");
+          var csumC = CODE932.checksum(symbols, 20);
+          var csumK = CODE932.checksum(symbols.concat(csumC), 15);
+          return {
+            text: this.text,
+            data: (
+              // Add the start bits
+              CODE932.getEncoding("ÿ") + // Add the encoded bits
+              encoded + // Add the checksum
+              CODE932.getEncoding(csumC) + CODE932.getEncoding(csumK) + // Add the stop bits
+              CODE932.getEncoding("ÿ") + // Add the termination bit
+              "1"
+            )
+          };
+        }
+        // Get the binary encoding of a symbol
+      }], [{
+        key: "getEncoding",
+        value: function getEncoding(symbol) {
+          return _constants.BINARIES[CODE932.symbolValue(symbol)];
+        }
+        // Get the symbol for a symbol value
+      }, {
+        key: "getSymbol",
+        value: function getSymbol(symbolValue) {
+          return _constants.SYMBOLS[symbolValue];
+        }
+        // Get the symbol value of a symbol
+      }, {
+        key: "symbolValue",
+        value: function symbolValue(symbol) {
+          return _constants.SYMBOLS.indexOf(symbol);
+        }
+        // Calculate a checksum symbol
+      }, {
+        key: "checksum",
+        value: function checksum(symbols, maxWeight) {
+          var csum = symbols.slice().reverse().reduce(function(sum, symbol, idx) {
+            var weight = idx % maxWeight + 1;
+            return sum + CODE932.symbolValue(symbol) * weight;
+          }, 0);
+          return CODE932.getSymbol(csum % 47);
+        }
+      }]);
+      return CODE932;
+    }(_Barcode3.default);
+    exports.default = CODE93;
+  }
+});
+
+// node_modules/jsbarcode/bin/barcodes/CODE93/CODE93FullASCII.js
+var require_CODE93FullASCII = __commonJS({
+  "node_modules/jsbarcode/bin/barcodes/CODE93/CODE93FullASCII.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    var _createClass = /* @__PURE__ */ function() {
+      function defineProperties(target, props) {
+        for (var i = 0; i < props.length; i++) {
+          var descriptor = props[i];
+          descriptor.enumerable = descriptor.enumerable || false;
+          descriptor.configurable = true;
+          if ("value" in descriptor) descriptor.writable = true;
+          Object.defineProperty(target, descriptor.key, descriptor);
+        }
+      }
+      return function(Constructor, protoProps, staticProps) {
+        if (protoProps) defineProperties(Constructor.prototype, protoProps);
+        if (staticProps) defineProperties(Constructor, staticProps);
+        return Constructor;
+      };
+    }();
+    var _CODE2 = require_CODE93();
+    var _CODE3 = _interopRequireDefault(_CODE2);
+    function _interopRequireDefault(obj) {
+      return obj && obj.__esModule ? obj : {
+        default: obj
+      };
+    }
+    function _classCallCheck(instance, Constructor) {
+      if (!(instance instanceof Constructor)) {
+        throw new TypeError("Cannot call a class as a function");
+      }
+    }
+    function _possibleConstructorReturn(self, call) {
+      if (!self) {
+        throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
+      }
+      return call && (typeof call === "object" || typeof call === "function") ? call : self;
+    }
+    function _inherits(subClass, superClass) {
+      if (typeof superClass !== "function" && superClass !== null) {
+        throw new TypeError("Super expression must either be null or a function, not " + typeof superClass);
+      }
+      subClass.prototype = Object.create(superClass && superClass.prototype, {
+        constructor: {
+          value: subClass,
+          enumerable: false,
+          writable: true,
+          configurable: true
+        }
+      });
+      if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass;
+    }
+    var CODE93FullASCII = function(_CODE) {
+      _inherits(CODE93FullASCII2, _CODE);
+      function CODE93FullASCII2(data, options) {
+        _classCallCheck(this, CODE93FullASCII2);
+        return _possibleConstructorReturn(this, (CODE93FullASCII2.__proto__ || Object.getPrototypeOf(CODE93FullASCII2)).call(this, data, options));
+      }
+      _createClass(CODE93FullASCII2, [{
+        key: "valid",
+        value: function valid() {
+          return /^[\x00-\x7f]+$/.test(this.data);
+        }
+      }]);
+      return CODE93FullASCII2;
+    }(_CODE3.default);
+    exports.default = CODE93FullASCII;
+  }
+});
+
+// node_modules/jsbarcode/bin/barcodes/CODE93/index.js
+var require_CODE932 = __commonJS({
+  "node_modules/jsbarcode/bin/barcodes/CODE93/index.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    exports.CODE93FullASCII = exports.CODE93 = void 0;
+    var _CODE = require_CODE93();
+    var _CODE2 = _interopRequireDefault(_CODE);
+    var _CODE93FullASCII = require_CODE93FullASCII();
+    var _CODE93FullASCII2 = _interopRequireDefault(_CODE93FullASCII);
+    function _interopRequireDefault(obj) {
+      return obj && obj.__esModule ? obj : {
+        default: obj
+      };
+    }
+    exports.CODE93 = _CODE2.default;
+    exports.CODE93FullASCII = _CODE93FullASCII2.default;
+  }
+});
+
 // node_modules/jsbarcode/bin/barcodes/GenericBarcode/index.js
 var require_GenericBarcode = __commonJS({
   "node_modules/jsbarcode/bin/barcodes/GenericBarcode/index.js"(exports) {
@@ -2730,6 +3100,7 @@ var require_barcodes = __commonJS({
     var _MSI = require_MSI2();
     var _pharmacode = require_pharmacode();
     var _codabar = require_codabar();
+    var _CODE3 = require_CODE932();
     var _GenericBarcode = require_GenericBarcode();
     exports.default = {
       CODE39: _CODE.CODE39,
@@ -2752,6 +3123,8 @@ var require_barcodes = __commonJS({
       MSI1110: _MSI.MSI1110,
       pharmacode: _pharmacode.pharmacode,
       codabar: _codabar.codabar,
+      CODE93: _CODE3.CODE93,
+      CODE93FullASCII: _CODE3.CODE93FullASCII,
       GenericBarcode: _GenericBarcode.GenericBarcode
     };
   }

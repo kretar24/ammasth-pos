@@ -67,6 +67,9 @@ export class ListaClientesComponent implements OnInit{
   bankName: string = '';
   referenceTarjeta: string = '';
 
+  showCancellationModalFlag: boolean = false;
+  cancellationReason: string = '';
+
   constructor(private supabase: SupabaseService, private storage: StorageService) { }
 
   async ngOnInit() {
@@ -706,6 +709,7 @@ export class ListaClientesComponent implements OnInit{
   
   // Método para ver los detalles de una transacción
   viewTransactionDetails(transaction: any) {
+    debugger;
     this.selectedTransaction = transaction;
     
     // Parsear los detalles de items si es necesario
@@ -960,4 +964,29 @@ export class ListaClientesComponent implements OnInit{
     
     alert('Intereses anulados correctamente');
   }
+
+  showCancellationModal(): void {
+    this.showCancellationModalFlag = true;
+    this.cancellationReason = '';
+  }
+
+  closeCancellationModal(): void {
+    this.showCancellationModalFlag = false;
+    this.cancellationReason = '';
+  }
+
+  async confirmCancellation() {
+    debugger;
+  if (this.cancellationReason && this.cancellationReason.trim().length > 0) {
+    const reponse = await this.supabase.cancelInvoiceByCompany(this.selectedTransaction.custtransid, this.companyId, this.selectedTransaction.documentid, this.cancellationReason);
+
+    if (reponse === 'Apartado cancelado de manera exitosa') {
+      for (const line of this.selectedTransaction.itemdetails) {
+        const result = await this.supabase.createItemMovementWithOrigin(line.itemid, environment.ALMACEN, environment.UBICACION, environment.APARTADO, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, line.quantity, this.companyId);
+      }
+      alert(reponse);
+      this.closeCancellationModal();
+    }
+  }
+}
 }

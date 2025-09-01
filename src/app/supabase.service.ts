@@ -1938,4 +1938,20 @@ export class SupabaseService {
     }
     return data;
   }
+
+    async cancelInvoiceByCompany(custTransId: number, companyId: number, invoiceId: number, reason: string) {
+
+    const { data, error } = await this.supabase.rpc('cancel_invoice_by_company', 
+      {
+        custtransid: custTransId,
+        companyid: companyId,
+        invoiceid: invoiceId,
+        reason: reason
+      });
+    if (error) {
+      console.error('Error al anular la factura:', error.message);
+      throw error;
+    }
+    return data;
+  }
 }
