@@ -763,7 +763,28 @@
               </thead>
               <tbody class="bg-gray-800 divide-y divide-gray-700">
                 <tr *ngFor="let transaction of filteredTransactions">
-                  <td class="px-4 py-3 whitespace-nowrap text-sm text-blue-400">{{ transaction.documentnum }}</td>
+                  <td class="px-4 py-3 whitespace-nowrap text-sm text-blue-400">
+                    <div class="flex items-center space-x-2">
+                      <span>{{ transaction.documentnum }}</span>
+                      <div *ngIf="transaction.annulation" 
+                          class="relative group cursor-help">
+                        <svg xmlns="http://www.w3.org/2000/svg" 
+                            class="h-4 w-4 text-red-500" 
+                            fill="none" 
+                            viewBox="0 0 24 24" 
+                            stroke="currentColor">
+                          <path stroke-linecap="round" 
+                                stroke-linejoin="round" 
+                                stroke-width="2" 
+                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 15.5c-.77.833.192 2.5 1.732 2.5z" />
+                        </svg>
+                        <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-red-600 text-white text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
+                          Anulado: {{ transaction.annulation }}
+                          <div class="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-red-600"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
                   <td class="px-4 py-3 whitespace-nowrap text-sm">
                     <span [ngClass]="{
                       'bg-green-900 text-green-200': transaction.doctype === 'Factura Contado',
@@ -839,7 +860,7 @@
         </div>
       </div>
     </div>
-    </div>
+  </div>
   <div *ngIf="showTransactionDetailsModal" class="fixed inset-0 z-[60] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <!-- Background overlay -->

@@ -1066,8 +1066,8 @@ getItemPriceWithoutTax(item: any): number {
   }
   
   async buscarFactura() {
-    debugger;
     if (this.numeroFacturaDevolucion) {
+      this.numeroFacturaDevolucion = this.numeroFacturaDevolucion.replace(/'/g, '-');
       const facturaDevolucion = await this.supabase.getInvoiceToReturnbyCompany(this.numeroFacturaDevolucion, this.selectedClient.customerid, this.companyId);
 
       if (facturaDevolucion.length > 0) {
