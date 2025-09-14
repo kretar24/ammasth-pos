@@ -569,6 +569,10 @@ async completePayment() {
   }
   catch (error) {
     console.error('Error al registrar la factura:', error);
+    alert("Error al registrar la factura. Por favor, intente nuevamente.");
+    
+  } finally {
+    this.isProcessingPayment = false;
   }
   
 }
