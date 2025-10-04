@@ -124,7 +124,6 @@ export class SupabaseService {
   }
 
   async createItemByCompany(data: any) {
-    debugger;
     const { data: response, error } = await this.supabase.rpc('create_item', data);
     if (error) throw error;
     return error;
