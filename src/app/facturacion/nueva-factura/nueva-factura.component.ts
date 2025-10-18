@@ -552,8 +552,9 @@ async completePayment() {
 
     if (result !== null) {
       for (const item of this.items) {
-        const lineAmount = item.price * (item.quantity  * (1 - (item.discount/100)));
-        const linea = await this.supabase.createInvoiceDetailByCompany(result, item.price, ((item.price * item.quantity) * 0.13), item.discount, lineAmount,  item.quantity, item.itemid, this.companyId);
+        const discountLocal = item.discount === null || item.discount === undefined ? 0 : item.discount;
+        const lineAmount = item.price * (item.quantity  * (1 - (discountLocal/100)));
+        const linea = await this.supabase.createInvoiceDetailByCompany(result, item.price, ((item.price * item.quantity) * 0.13), discountLocal, lineAmount,  item.quantity, item.itemid, this.companyId);
         if (linea === 'Linea creada correctamente')
           await this.createMovement(item.itemid, item.quantity, docType, formattedId);
       }
