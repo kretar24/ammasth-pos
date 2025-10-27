@@ -409,7 +409,7 @@ export class ListaClientesComponent implements OnInit{
     this.closePaymentModal();
   }
   
-  printPaymentReport() {
+  async printPaymentReport() {
     const printElement = document.getElementById('paymentReportForPrinting');
     if (!printElement) {
       console.error('Payment report element not found');
@@ -534,7 +534,7 @@ export class ListaClientesComponent implements OnInit{
       </html>
     `;
     iframeDocument.write(completeHTML);
-    this.saveHTMLToDatabase(completeHTML);
+    await this.saveHTMLToDatabase(completeHTML);
     iframeDocument.close();
     
     // Wait for content to load before printing
