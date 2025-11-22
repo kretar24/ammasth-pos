@@ -546,7 +546,7 @@ async completePayment() {
     }
 
     const daysToAdd = this.isApartado? this.diasApartado: this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado? this.selectedClient.creditlimitdays: 0;
-    const dueDate = this.isApartado? this.calculateSpecificDueDate(this.diasApartado) : this.calculateDueDate(daysToAdd);
+    const dueDate = this.calculateDueDate(daysToAdd);
     this.dueDateGlobal = dueDate;
     const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, pendingAmountForThis, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId, docType, dueDate);
 
