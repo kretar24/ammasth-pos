@@ -69,6 +69,7 @@ export class ListaClientesComponent implements OnInit{
 
   showCancellationModalFlag: boolean = false;
   cancellationReason: string = '';
+  nombreFactura: string = '';
 
   constructor(private supabase: SupabaseService, private storage: StorageService) { }
 
@@ -78,6 +79,7 @@ export class ListaClientesComponent implements OnInit{
     this.cedula = this.storage.getItem('cedula');
     this.telefono = this.storage.getItem('telefono');
     this.leyenda = this.storage.getItem('leyendaFactura');
+    this.nombreFactura = this.storage.getItem('nombreFactura');
     await this.loadClientes();
     await this.loadTiposClientes();
     await this.loadBanks();

@@ -1084,7 +1084,7 @@
                   <div style="font-size: 14px; font-weight: bold;">{{companyName}}</div>
                   <div>Cédula: {{cedula}}</div>
                   <div>Tel: {{telefono}}</div>
-                  <div>Melany Vasquez Alpizar</div>
+                  <div *ngIf="nombreFactura !== ''">{{nombreFactura}}</div>
                   <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
                 </div>
             
