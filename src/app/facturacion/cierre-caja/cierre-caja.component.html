@@ -313,6 +313,10 @@
                                 <span>Apartados:</span>
                                 <span>₡{{montoApartado}}</span>
                             </div>
+                            <div class="flex justify-between">
+                                <span>Gastos del día:</span>
+                                <span>₡{{gastos}}</span>
+                            </div>
                             <div class="flex justify-between font-bold">
                                 <span>Total Ventas:</span>
                                 <span>₡{{montoCredito + montoApartado + montoContado}}</span>
@@ -452,6 +456,10 @@
                 <div class="flex justify-between" style="max-width: 200px">
                     <span>Apartados:</span>
                     <span>₡{{montoApartado | number:'1.0-0'}}</span>
+                </div>
+                <div class="flex justify-between" style="max-width: 200px">
+                    <span>Gastos del día:</span>
+                    <span>₡{{gastos | number:'1.0-0'}}</span>
                 </div>
                 <div class="flex justify-between font-bold" style="max-width: 200px">
                     <span>Total Ventas:</span>

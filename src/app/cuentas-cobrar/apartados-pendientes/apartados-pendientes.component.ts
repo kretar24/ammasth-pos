@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { SupabaseClient } from '@supabase/supabase-js';
@@ -14,6 +14,14 @@ import { SupabaseService } from '../../supabase.service';
   styleUrl: './apartados-pendientes.component.scss'
 })
 export class ApartadosPendientesComponent implements OnInit {
+  @ViewChild('printFrame', { static: false }) printFrame?: ElementRef<HTMLIFrameElement>;
+
+  showPaymentReportModal: boolean = false;
+  companyName: string = '';
+  cedula: string = '';
+  telefono: string = '';
+  currentDate: Date = new Date();
+  paymentNumber: string = '';
   filteredApartados: any[] = [];
   searchTerm: string = '';
   filterStatus: string = 'all';
@@ -29,11 +37,18 @@ export class ApartadosPendientesComponent implements OnInit {
   paymentAmount: number = 0;
   showDetailsModal = false;
   itemDetails: any[] = [];
+  nombreFactura: string = '';
+  leyenda: string = '';
 
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
 
   ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
+    this.companyName = this.storage.getItem('companyName');
+    this.cedula = this.storage.getItem('cedula');
+    this.telefono = this.storage.getItem('telefono');
+    this.leyenda = this.storage.getItem('leyendaFactura');
+    this.nombreFactura = this.storage.getItem('nombreFactura');
     this.loadApartados();
     this.applyFilters();
   }
@@ -122,11 +137,12 @@ export class ApartadosPendientesComponent implements OnInit {
   async processPayment(){
     if (!this.isPaymentValid()) return;
     
+    this.paymentNumber = '';
     const consecutive = await this.supabase.getSequenceByCompany('Recibo', this.companyId);
     const formattedId = 'RE-' + String(consecutive).padStart(9, '0');
-
+    debugger;
     const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedApartado.customerid, this.companyId)
-
+    this.paymentNumber = formattedId;
     const resultLine = await this.supabase.createTransactionByCompany(String(this.selectedApartado.invoiceid), this.paymentAmount, 0, result, this.selectedApartado.customerid, this.companyId, 'Recibo');
 
     if (this.cashPaymentAmount > 0) {
@@ -139,6 +155,7 @@ export class ApartadosPendientesComponent implements OnInit {
 
     const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
     alert('Pago creado correctamente');
+    this.showPaymentReportModal = true;
     await this.loadApartados();
     this.closePaymentModal();
   }
@@ -147,5 +164,157 @@ export class ApartadosPendientesComponent implements OnInit {
     return this.filteredApartados.reduce((total, apartado) => {
       return total + (apartado.pendingamount || 0);
     }, 0);
+  }
+  closePaymentReportModal(): void {
+    this.showPaymentReportModal = false;
+  }
+
+  async printPaymentReport() {
+    const printElement = document.getElementById('paymentReportForPrinting');
+    if (!printElement) {
+      console.error('Payment report element not found');
+      return;
+    }
+    
+    const iframe = this.printFrame?.nativeElement;
+    if (!iframe) {
+      console.error('Print frame not found');
+      return;
+    }
+    
+    const iframeDocument = iframe.contentDocument || iframe.contentWindow?.document;
+
+    if (!iframeDocument) {
+      console.error('iframe document not found');
+      return;
+    }
+
+    const printStyles = `
+      <style>
+        @page {
+          size: 80mm auto;
+          margin: 0mm;
+        }
+        body {
+          font-family: 'Courier New', monospace;
+          font-size: 12px;
+          margin: 0;
+          padding: 5mm;
+          width: 70mm;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+          color-adjust: exact;
+          font-weight: 600;
+          -webkit-font-smoothing: none;
+        }
+        .receipt {
+          width: 100%;
+        }
+        .text-center {
+          text-align: center;
+        }
+        .text-right {
+          text-align: right;
+        }
+        .font-bold {
+          font-weight: 700;
+        }
+        .border-t {
+          border-top: 1px dashed #000;
+          margin-top: 2mm;
+        }
+        .border-b {
+          border-bottom: 1px dashed #000;
+          margin-bottom: 2mm;
+        }
+        .flex {
+          display: flex;
+          justify-content: flex-start;
+        }
+        .truncate {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          width: 50%;
+        }
+        .amount {
+          width: 50%;
+          text-align: right;
+          font-weight: 600;
+        }
+        .total-row {
+          display: flex;
+          justify-content: flex-start;
+          margin: 2mm 0;
+        }
+        .total-label {
+          width: 50%;
+          font-weight: 700;
+        }
+        .total-amount {
+          width: 50%;
+          text-align: right;
+          font-weight: 700;
+        }
+        .text-sm {
+          font-size: 11px;
+          font-weight: 600;
+        }
+        .text-xs {
+          font-size: 10px;
+          font-weight: 600;
+        }
+        .text-lg {
+          font-size: 13px;
+          font-weight: 700;
+        }
+        .header {
+          text-align: center;
+          margin-bottom: 4mm;
+          font-weight: 700;
+        }
+        .footer {
+          text-align: center;
+          margin-top: 4mm;
+          font-size: 13px;
+          font-weight: 700;
+        }
+      </style>
+    `;
+    
+    iframeDocument.open();
+    const completeHTML = `
+      <html>
+        <head>
+          <title>Recibo de Pago ${this.paymentNumber}</title>
+          ${printStyles}
+        </head>
+        <body>
+          <div class="receipt">
+            ${printElement?.innerHTML || ''}
+          </div>
+        </body>
+      </html>
+    `;
+    iframeDocument.write(completeHTML);
+    iframeDocument.close();
+    
+    setTimeout(() => {
+      if (!iframe.contentWindow) {
+        console.error('iframe contentWindow is not available');
+        return;
+      }
+      iframe.contentWindow.focus();
+      
+      const handleAfterPrint = () => {
+        iframe.contentWindow?.removeEventListener('afterprint', handleAfterPrint);
+        setTimeout(() => {
+          iframe.contentWindow?.print();
+        }, 300);
+      };
+      
+      iframe.contentWindow.addEventListener('afterprint', handleAfterPrint);
+      iframe.contentWindow.print();
+    }, 250);
   }
 }

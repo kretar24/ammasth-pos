@@ -43,11 +43,11 @@
           <table class="min-w-full divide-y divide-gray-700">
             <thead class="bg-gray-800">
               <tr>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Cedula</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Telefono</th>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre</th>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Factura</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Saldo Original</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Saldo Pendiente</th>
+                <!-- <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Saldo Original</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Saldo Pendiente</th> -->
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Fecha de Creación</th>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Fecha Vencimiento</th>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Intereses</th>
@@ -57,11 +57,11 @@
             </thead>
             <tbody class="bg-gray-900 divide-y divide-gray-700">
               <tr *ngFor="let credito of filteredCreditos">
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-400">{{ credito.cedula }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-400">{{ credito.telefono }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.customername }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.invoiceconsecutive }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ credito.totalamount | number:'1.2-2' }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ credito.pendingamount | number:'1.2-2' }}</td>
+                <!-- <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ credito.totalamount | number:'1.2-2' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ credito.pendingamount | number:'1.2-2' }}</td> -->
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.createddatetime  | date:'dd/MM/yyyy' }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.duedate  | date:'dd/MM/yyyy' }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ credito.interest | number:'1.2-2' }}</td>
@@ -76,14 +76,14 @@
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                   <div class="flex space-x-2">
-                    <!-- <button 
+                    <button 
                       (click)="crearAdelanto(credito)"
                       class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
                       <span class="hidden sm:inline">Crear Adelanto</span>
                       <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                       </svg>
-                    </button> -->
+                    </button>
                     <button 
                       (click)="verDetalle(credito)"
                       class="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
@@ -480,5 +480,112 @@
           </div>
         </div>
       </div>
+    </div>
+        <iframe #printFrame style="display: none;"></iframe>
+    <div *ngIf="showPaymentReportModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true"> 
+      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0"> 
+        <!-- Background overlay --> 
+        <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" (click)="closePaymentReportModal()"></div> 
+     
+        <!-- Modal panel --> 
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full relative z-[9999]"> 
+          <div class="bg-white px-4 pt-5 pb-4 sm:p-6"> 
+            <div class="flex justify-between items-center mb-4"> 
+              <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title"> 
+                Vista previa de recibo de pago 
+              </h3> 
+              <div class="flex space-x-2"> 
+                <button  
+                  (click)="printPaymentReport()"  
+                  class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"> 
+                  Imprimir 
+                </button> 
+                <button  
+                  type="button"  
+                  class="rounded-full p-1 hover:bg-gray-200 focus:outline-none transition-colors" 
+                  (click)="closePaymentReportModal()"> 
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 hover:text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"> 
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /> 
+                  </svg> 
+                </button> 
+              </div> 
+            </div> 
+       
+            <div id="paymentReportForPrinting" class="border border-gray-300 p-4 bg-white text-black" style="width: 80mm; margin: 0 auto; font-family: 'Courier New', monospace; font-size: 12px; font-weight: 600;">
+              <div class="text-center mb-4">
+                <h2 class="text-lg font-bold" style="font-weight: 700;">RECIBO DE PAGO</h2>
+                <p class="text-sm" style="font-weight: 600;">{{ companyName }}</p>
+                <p class="text-xs" style="font-weight: 600;">Cédula: {{ cedula }}</p>
+                <p class="text-xs" style="font-weight: 600;">Tel: {{ telefono }}</p>
+                <p class="text-sm mt-2" style="font-weight: 600;">{{ currentDate | date:'dd/MM/yyyy HH:mm' }}</p>
+                <p class="text-sm" style="font-weight: 700;"># {{ paymentNumber }}</p>
+              </div>
+              
+              <div class="border-t border-b py-1 my-2">
+                <p style="font-weight: 700;">Cliente: {{ selectedCredit.customername }}</p>
+                <p class="text-sm" style="font-weight: 600;">Cédula: {{ selectedCredit.cedula }}</p>
+              </div>
+              
+              <div class="mb-4">
+                <p style="font-weight: 700; margin-bottom: 4px;">Detalle de Pago:</p>
+                <div class="flex" style="justify-content: flex-start;">
+                  <span class="truncate" style="width: 50%; font-weight: 600;">{{ selectedCredit.invoiceconsecutive }}</span>
+                  <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ selectedCredit.paymentAmount | number:'1.0-0' }}</span>
+                </div>
+                
+                <div class="text-xs border-t border-dashed mt-1 pt-1">
+                  <div class="flex" style="justify-content: flex-start;">
+                    <span style="width: 50%; font-weight: 600;">Saldo anterior:</span>
+                    <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ selectedCredit.pendingamount | number:'1.0-0' }}</span>
+                  </div>
+                  <div class="flex" style="justify-content: flex-start;">
+                    <span style="width: 50%; font-weight: 600;">Pago realizado:</span>
+                    <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ paymentAmount | number:'1.0-0' }}</span>
+                  </div>
+                  <div class="flex" style="justify-content: flex-start;">
+                    <span style="width: 50%; font-weight: 700;">Saldo actual:</span>
+                    <span style="width: 50%; text-align: right; font-weight: 700;">₡{{ selectedCredit.pendingamount - this.paymentAmount| number:'1.0-0' }}</span>
+                  </div>
+                </div>
+
+              </div>
+              
+              <div class="border-t pt-1">
+                <div class="flex" style="justify-content: flex-start;">
+                  <span style="width: 50%; font-weight: 700;">TOTAL PAGADO:</span>
+                  <span style="width: 50%; text-align: right; font-weight: 700;">₡{{ paymentAmount | number:'1.0-0' }}</span>
+                </div>
+              </div>
+              
+              <div class="mt-2 border-t pt-2">
+                <div class="flex" style="justify-content: flex-start;">
+                  <span style="width: 50%; font-weight: 600;">Efectivo:</span>
+                  <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ cashPaymentAmount | number:'1.0-0' }}</span>
+                </div>
+                <div *ngIf="cardPaymentAmount > 0" class="flex" style="justify-content: flex-start;">
+                  <span style="width: 50%; font-weight: 600;">Tarjeta:</span>
+                  <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ cardPaymentAmount | number:'1.0-0' }}</span>
+                </div>
+                <div *ngIf="sinpePaymentAmount > 0" class="flex" style="justify-content: flex-start;">
+                  <span style="width: 50%; font-weight: 600;">SINPE:</span>
+                  <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ sinpePaymentAmount | number:'1.0-0' }}</span>
+                </div>
+                <div *ngIf="transferPaymentAmount > 0" class="flex" style="justify-content: flex-start;">
+                  <span style="width: 50%; font-weight: 600;">Transferencia:</span>
+                  <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ transferPaymentAmount | number:'1.0-0' }}</span>
+                </div>
+              </div>
+              
+              <div class="text-center mt-4">
+                <svg id="paymentBarcode"></svg>
+              </div>
+              
+              <div class="text-center mt-2">
+                <p style="font-weight: 700; font-size: 13px;">¡Gracias por su pago!</p>
+              </div>
+            </div>
+          </div> 
+        </div> 
+      </div> 
     </div>
   </div>
