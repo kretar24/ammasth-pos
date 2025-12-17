@@ -530,7 +530,7 @@
                 <p style="font-weight: 700; margin-bottom: 4px;">Detalle de Pago:</p>
                 <div class="flex" style="justify-content: flex-start;">
                   <span class="truncate" style="width: 50%; font-weight: 600;">{{ selectedCredit.invoiceconsecutive }}</span>
-                  <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ selectedCredit.paymentAmount | number:'1.0-0' }}</span>
+                  <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ selectedCredit.pendingamount | number:'1.0-0' }}</span>
                 </div>
                 
                 <div class="text-xs border-t border-dashed mt-1 pt-1">
@@ -544,7 +544,7 @@
                   </div>
                   <div class="flex" style="justify-content: flex-start;">
                     <span style="width: 50%; font-weight: 700;">Saldo actual:</span>
-                    <span style="width: 50%; text-align: right; font-weight: 700;">₡{{ selectedCredit.pendingamount - this.paymentAmount| number:'1.0-0' }}</span>
+                    <span style="width: 50%; text-align: right; font-weight: 700;">₡{{ selectedCredit.pendingamount - paymentAmount| number:'1.0-0' }}</span>
                   </div>
                 </div>
 
