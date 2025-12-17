@@ -610,6 +610,7 @@ async createMovement (itemid: string, quantity: number, docType: string, invoice
 
 
 async createPayment(invoiceid: number) {
+  this.paymentMethod = '';
   let montoRecibo = 0;
   if (this.usarSaldoAFavor)
     montoRecibo = this.cashAmount > this.totalConSaldo ? this.totalConSaldo : this.cashAmount;
@@ -627,15 +628,28 @@ async createPayment(invoiceid: number) {
       const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
       if (this.montoEfectivo > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo, this.companyId, '');
+        this.paymentMethod = 'Efectivo';
       }
       if (this.montoSinpe > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.montoSinpe, this.companyId, '');
+        if (this.paymentMethod === '')
+          this.paymentMethod = 'SINPE';
+        else
+          this.paymentMethod += ', SINPE';
       }
       if (this.montoTarjeta > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.montoTarjeta, this.companyId, this.referenceTarjeta);
+        if (this.paymentMethod === '')
+          this.paymentMethod = 'Tarjeta';
+        else
+          this.paymentMethod += ', Tarjeta';
       }
       if (this.montoTransferencia > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.montoTransferencia, this.companyId, '');
+        if (this.paymentMethod === '')
+          this.paymentMethod = 'Transferencia';
+        else
+          this.paymentMethod += ', Transferencia';
       }
     }
 
@@ -650,15 +664,28 @@ async createPayment(invoiceid: number) {
       const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
       if (this.montoEfectivo > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo - this.cashChange, this.companyId, '');
+        this.paymentMethod = 'Efectivo';
       }
       if (this.montoSinpe > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.montoSinpe, this.companyId, '');
+        if (this.paymentMethod === '')
+          this.paymentMethod = 'SINPE';
+        else
+          this.paymentMethod += ', SINPE';
       }
       if (this.montoTarjeta > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.montoTarjeta, this.companyId, this.referenceTarjeta);
+        if (this.paymentMethod === '')
+          this.paymentMethod = 'Tarjeta';
+        else
+          this.paymentMethod += ', Tarjeta';
       }
       if (this.montoTransferencia > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.montoTransferencia, this.companyId, '');
+        if (this.paymentMethod === '')
+          this.paymentMethod = 'Transferencia';
+        else
+          this.paymentMethod += ', Transferencia';
       }
     }
   }
