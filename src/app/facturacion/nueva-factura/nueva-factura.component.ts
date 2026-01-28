@@ -590,15 +590,13 @@ calculateDueDate(daysToAdd: number): string {
   
   return managauDate.toISOString();
 }
-
-// ...existing code...
 calculateSpecificDueDate(daysToAdd: number): string {
   // Siempre devolver el 20 de diciembre del año actual
   const year = new Date().getFullYear();
   const fixedDate = new Date(`2025-12-20T00:00:00-06:00`);
   return fixedDate.toISOString();
 }
-// ...existing code...
+
 
 async createMovement (itemid: string, quantity: number, docType: string, invoice: string) {
   if (docType === 'Apartado') {
