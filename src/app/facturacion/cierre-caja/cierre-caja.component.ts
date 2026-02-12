@@ -181,15 +181,15 @@ constructor(private supabase: SupabaseService, private storage: StorageService, 
       // Reiniciar contadores si es necesario
       this.resetContadores();
     } else {
-      const check = await this.supabase.checkClosuByCompany(this.companyId);
+      // const check = await this.supabase.checkClosuByCompany(this.companyId);
 
-      if (check === 'Cerrado') {
-        alert('Ya se ha realizado el cierre de caja del día de hoy.');
-        return;
-      } else {
+      // if (check === 'Cerrado') {
+      //   alert('Ya se ha realizado el cierre de caja del día de hoy.');
+      //   return;
+      // } else {
         await this.loadSales();
         await this.loadPayments();
-      }
+      // }
     }
   }
 
