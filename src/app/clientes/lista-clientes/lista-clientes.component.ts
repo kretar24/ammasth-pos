@@ -273,6 +273,52 @@ export class ListaClientesComponent implements OnInit{
     this.remainingAmount = this.paymentAmount - totalAplicado;
   }
 
+  sendWhatsAppNotification() {
+    const clientPhone = this.selectedClient?.phone; // reemplaza con tu variable real
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const overdueTransactions = this.allTransactions.filter(t => {
+      if (!t.duedate) return false;
+      const due = new Date(t.duedate);
+      due.setHours(0, 0, 0, 0);
+      return due < today && t.pendingamount > 0;
+    });
+
+    if (overdueTransactions.length === 0) {
+      alert('Este cliente no tiene documentos vencidos.');
+      return;
+    }
+
+    // Construir lista de documentos vencidos
+    const docList = overdueTransactions.map(t => {
+      const due = new Date(t.duedate).toLocaleDateString('es-CR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const amount = t.pendingamount.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `▪ ${t.documentnum} | Venc: ${due} | Saldo: ₡${amount}`;
+    }).join('\n');
+
+    const totalPending = overdueTransactions.reduce((sum, t) => sum + t.pendingamount, 0);
+    const totalFormatted = totalPending.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const message = 
+  `Estimado(a) ${this.selectedClient?.customername},
+
+  Le informamos que tiene los siguientes documentos vencidos pendientes de pago:
+
+  ${docList}
+
+  💰 *Total pendiente: ₡${totalFormatted}*
+
+  Le agradecemos gestionar su pago a la brevedad posible.`;
+
+    debugger;
+    const encodedMessage = encodeURIComponent(message);
+    const phone = this.selectedClient?.phone?.replace(/\D/g, ''); // limpia el número, deja solo dígitos
+    const url = `https://wa.me/${phone}?text=${encodedMessage}`;
+
+    window.open(url, '_blank');
+  }
+
   async loadAlltransactions(customerid: number) {
     this.allTransactions = await this.supabase.getAllTransactionsByCompany(customerid, this.companyId);
     this.filteredTransactions = this.allTransactions;
@@ -600,13 +646,12 @@ export class ListaClientesComponent implements OnInit{
     
     this.transactionDateTo = this.formatDateForInput(today);
     this.transactionDateFrom = this.formatDateForInput(lastMonth);
-    
-    // Cargar las transacciones del cliente
-    //this.loadClientTransactions(client.cedula);
+
   }
 
   // Método para cerrar el modal de transacciones
   closeTransactionsModal() {
+    this.documentNum = '';
     this.showTransactionsModal = false;
     this.clientTransactions = [];
     this.filteredTransactions = [];
@@ -616,6 +661,7 @@ export class ListaClientesComponent implements OnInit{
 
   // Método para filtrar las transacciones
   filterTransactions() {
+    debugger;
     let filtered = [...this.allTransactions];
     const docType = this.transactionFilterType === 'contado' ? 'Factura Contado' : this.transactionFilterType === 'credito'? 'Factura Crédito' : this.transactionFilterType === 'apartado'? 'Apartado' : this.transactionFilterType === 'pago' ? 'Recibo' : '';
     if (this.transactionFilterType !== 'all') {
@@ -623,7 +669,9 @@ export class ListaClientesComponent implements OnInit{
     }
 
     if (this.documentNum !== '') {
-      filtered = filtered.filter(t => t.documentnum.toLowerCase().includes(this.documentNum.toLowerCase()));
+      filtered = filtered.filter(t => 
+        (t.documentnum || '').toLowerCase().includes(this.documentNum.toLowerCase())
+      );
     }
     
     this.filteredTransactions = filtered;

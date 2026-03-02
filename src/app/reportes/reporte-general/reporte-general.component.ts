@@ -56,6 +56,9 @@ export class ReporteGeneralComponent implements OnInit {
   amountByCard: any[] = [];
   showTooltip: boolean = false;
 
+  montoTotalGastos: any[] = [];
+  montoGastos: number = 0;
+
   private chart: any;
   
   constructor(private supabase: SupabaseService, private storage: StorageService) {
@@ -91,11 +94,16 @@ export class ReporteGeneralComponent implements OnInit {
 
       this.totalSalesByType = [];
       this.totalPaymentsByType = [];
+      this.montoTotalGastos = [];
+
+      this.montoGastos = 0;
 
       const fechaInicialTZ = new Date(this.fechaInicial + 'T00:00:00').toISOString();
       const fechaFinalTZ = new Date(this.fechaFinal + 'T23:59:59').toISOString();
       
       this.totalSalesByType = await this.supabase.getTotalSalesForDateByCompany(this.customerId, fechaInicialTZ, fechaFinalTZ, this.companyId, this.opcionFecha);
+      this.montoTotalGastos = await this.supabase.getExpensesForDateByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId);
+      this.montoGastos = this.montoTotalGastos.reduce((total, gasto) => total + gasto.amount, 0);
       this.totalPaymentsByType = await this.supabase.getTotalPaymentForDateByCompany(this.customerId, fechaInicialTZ, fechaFinalTZ, this.companyId, this.opcionFecha);
 
       const apartados = await this.supabase.getTotalAbonosForDateByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId, 'Apartado');

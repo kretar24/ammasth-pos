@@ -1654,6 +1654,20 @@ export class SupabaseService {
     return data;
   }
 
+    async getExpensesForDateByCompany(dateFrom: string, dateTo:string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_total_expenses_for_report_by_company', 
+      {
+        datefrom: dateFrom,
+        dateto: dateTo,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener los gastos del dia:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
   async getTotalPaymentForDateByCompany(customerId: number, dateFrom: string, dateTo: string, companyId: number, range: string) {
 
     const { data, error } = await this.supabase.rpc('get_total_by_payment_by_company', 
