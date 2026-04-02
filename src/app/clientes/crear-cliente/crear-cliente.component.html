@@ -1,66 +1,66 @@
-<div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-6">
+<div class="app-shell p-6">
     <div class="max-w-4xl mx-auto">
-      <h1 class="text-3xl font-bold text-blue-400 mb-8 text-center">Crear Nuevo Cliente</h1>
+      <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400 mb-8 text-center">Crear Nuevo Cliente</h1>
       
-      <div class="bg-gray-900 rounded-xl p-6 shadow-xl">
+      <div class="app-card p-6">
         <form (ngSubmit)="onSubmit()" [formGroup]="clientesForm">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Código -->
             <div class="space-y-2">
-              <label for="cedula" class="block text-sm font-medium text-gray-400">Cedula</label>
+              <label for="cedula" class="block text-sm font-medium text-slate-600 dark:text-gray-400">Cedula</label>
               <input 
                 type="text" 
                 id="cedula" 
                 name="cedula" 
                 formControlName="cedula"
-                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500"
+                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500"
                 required>
             </div>
             
             <!-- Nombre -->
             <div class="space-y-2">
-              <label for="nombre" class="block text-sm font-medium text-gray-400">Nombre</label>
+              <label for="nombre" class="block text-sm font-medium text-slate-600 dark:text-gray-400">Nombre</label>
               <input 
                 type="text" 
                 id="nombre" 
                 name="nombre" 
                 formControlName="nombre"
-                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500"
+                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500"
                 required>
             </div>
             
             <!-- Dirección -->
             <div class="space-y-2 md:col-span-2">
-              <label for="direccion" class="block text-sm font-medium text-gray-400">Dirección</label>
+              <label for="direccion" class="block text-sm font-medium text-slate-600 dark:text-gray-400">Dirección</label>
               <textarea 
                 id="direccion" 
                 name="direccion" 
                 formControlName="direccion"
                 rows="3" 
-                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
               </textarea>
             </div>
             
             <!-- Teléfono -->
             <div class="space-y-2">
-              <label for="telefono" class="block text-sm font-medium text-gray-400">Teléfono</label>
+              <label for="telefono" class="block text-sm font-medium text-slate-600 dark:text-gray-400">Teléfono</label>
               <input 
                 type="tel" 
                 id="telefono" 
                 name="telefono" 
                 formControlName="telefono"
-                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
             </div>
 
             
             <!-- Tipo de Cliente -->
             <div class="space-y-2">
-              <label for="tipoCliente" class="block text-sm font-medium text-gray-400">Tipo de Cliente</label>
+              <label for="tipoCliente" class="block text-sm font-medium text-slate-600 dark:text-gray-400">Tipo de Cliente</label>
               <select 
                 id="tipoCliente" 
                 name="tipoCliente" 
                 formControlName="tipoCliente"
-                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                 <option value="" disabled selected>Selecciona un tipo de Cliente</option>
                 <option *ngFor="let tipoCliente of tiposClientes" [value]="tipoCliente.custtypeid">{{ tipoCliente.custtypename }}</option>
               </select>
@@ -68,24 +68,24 @@
             
             <!-- Límite de Crédito -->
             <div class="space-y-2">
-              <label for="limiteCredito" class="block text-sm font-medium text-gray-400">Límite de Crédito (₡)</label>
+              <label for="limiteCredito" class="block text-sm font-medium text-slate-600 dark:text-gray-400">Límite de Crédito (₡)</label>
               <input 
                 type="number" 
                 id="limiteCredito" 
                 name="limiteCredito" 
                 formControlName="limiteCredito"
-                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
             </div>
             
             <!-- Días de Crédito -->
             <div class="space-y-2">
-              <label for="limiteCreditoDias" class="block text-sm font-medium text-gray-400">Días de Crédito</label>
+              <label for="limiteCreditoDias" class="block text-sm font-medium text-slate-600 dark:text-gray-400">Días de Crédito</label>
               <input 
                 type="number" 
                 id="limiteCreditoDias" 
                 name="limiteCreditoDias" 
                 formControlName="limiteCreditoDias"
-                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
             </div>
           </div>
           
@@ -94,7 +94,7 @@
             <button 
               type="button" 
               [routerLink]="['/clientes-opciones']" 
-              class="px-6 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors">
+              class="px-6 py-2 app-btn-muted">
               Cancelar
             </button>
             <button 

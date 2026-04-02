@@ -59,15 +59,28 @@ export class InventarioDisponibleComponent implements OnInit {
     this.itemList = await this.supabase.getItemsByCompany(this.companyId);
   }
   applyFilters() {
-    this.filteredInventario = this.inventario.filter(item => {
-      const matchesSearch = !this.searchTerm ||
-        item.itemname.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        item.itemid.toLowerCase().includes(this.searchTerm.toLowerCase());
+    const term = (this.searchTerm ?? '').trim().toLowerCase();
 
-        const matchesUbicacion = this.filterUbicacion === 'all' ||
-          item.shelfname.toLowerCase().includes(this.filterUbicacion.toLowerCase());
+    this.filteredInventario = this.inventario.filter((item) => {
+      const itemName = (item?.itemname ?? '').toString().toLowerCase();
+      const itemId = (item?.itemid ?? '').toString().toLowerCase();
+      const shelfName = (item?.shelfname ?? '').toString().toLowerCase();
 
-         return matchesSearch && matchesUbicacion;
+      const matchesSearch =
+        !term || itemName.includes(term) || itemId.includes(term);
+
+      const matchesUbicacion =
+        this.filterUbicacion === 'all' ||
+        shelfName.includes((this.filterUbicacion ?? '').toString().toLowerCase());
+
+      const quantity = Number(item?.quantity ?? 0);
+      const matchesStock =
+        this.filterStock === 'all' ||
+        (this.filterStock === 'agotado' && quantity === 0) ||
+        (this.filterStock === 'bajo' && quantity > 0 && quantity < 9) ||
+        (this.filterStock === 'disponible' && quantity >= 9);
+
+      return matchesSearch && matchesUbicacion && matchesStock;
     });
   }
   

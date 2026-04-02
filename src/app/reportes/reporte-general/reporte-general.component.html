@@ -1,36 +1,36 @@
-<div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-6">
+<div class="app-shell p-6">
   <div *ngIf="isLoading" class="fixed inset-0 flex items-center justify-center z-50">
-    <div class="bg-gray-900 bg-opacity-80 rounded-lg shadow-xl p-6 flex flex-col items-center">
-      <div class="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-blue-500 border-r-2 border-blue-500 border-b-2 border-transparent mb-3"></div>
-      <p class="text-blue-400 text-sm font-medium">Cargando datos...</p>
+    <div class="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm rounded-lg shadow-xl p-6 flex flex-col items-center border border-slate-200 dark:border-gray-700">
+      <div class="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-sky-600 dark:border-sky-400 border-r-2 border-sky-600 dark:border-sky-400 border-b-2 border-transparent mb-3"></div>
+      <p class="text-sky-600 dark:text-sky-400 text-sm font-medium">Cargando datos...</p>
     </div>
   </div>
     <div class="max-w-7xl mx-auto">
       <!-- Encabezado -->
       <div class="mb-8">
-        <h1 class="text-3xl font-bold text-blue-400 text-center">Dashboard de Reportes</h1>
-        <p class="text-gray-400 text-center mt-2">Métricas y análisis de ventas</p>
+        <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400 text-center">Dashboard de Reportes</h1>
+        <p class="text-slate-600 dark:text-gray-400 text-center mt-2">Métricas y análisis de ventas</p>
       </div>
   
       <!-- Filtros -->
-      <div class="bg-gray-900 rounded-xl p-6 mb-8 shadow-xl">
+      <div class="app-card p-6 mb-8">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div class="flex space-x-2">
             <div class="flex-1">
-              <label class="block text-sm font-medium text-gray-400 mb-1">Fecha Inicial</label>
+              <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Fecha Inicial</label>
               <input 
                 type="date" 
                 [(ngModel)]="fechaInicial"
                 (change)="filtrarInformacion()"
-                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
             </div>
             <div class="flex-1">
-              <label class="block text-sm font-medium text-gray-400 mb-1">Fecha Final</label>
+              <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Fecha Final</label>
               <input 
                 type="date" 
                 [(ngModel)]="fechaFinal"
                 (change)="filtrarInformacion()"
-                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
             </div>
           </div>
       </div>
@@ -38,15 +38,15 @@
       <!-- Tarjetas de Resumen -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <!-- Ventas Totales -->
-        <div class="bg-gray-900 rounded-xl p-6 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-blue-500/20">
+        <div class="app-tile">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-gray-400 text-sm">Ventas Totales</p>
-              <h3 class="text-2xl font-bold text-blue-400 mt-1">₡{{totalSales | number }}</h3>
+              <p class="text-slate-600 dark:text-gray-400 text-sm">Ventas Totales</p>
+              <h3 class="text-2xl font-bold text-sky-600 dark:text-sky-400 mt-1">₡{{totalSales | number }}</h3>
               <!-- <p class="text-green-400 text-sm mt-2">+15% vs mes anterior</p> -->
             </div>
-            <div class="p-3 bg-blue-900/50 rounded-lg">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div class="app-icon-wrap">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
@@ -54,18 +54,18 @@
         </div>
   
         <!-- Ventas por Tipo -->
-        <div class="bg-gray-900 rounded-xl p-6 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-green-500/20">
+        <div class="app-tile">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-gray-400 text-sm">Ventas por Tipo</p>
+              <p class="text-slate-600 dark:text-gray-400 text-sm">Ventas por Tipo</p>
               <div class="mt-2">
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Factura Contado')">Contado: <span class="text-green-400">₡{{montoContado | number }}</span></p>
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Factura Crédito')">Crédito: <span class="text-yellow-400">₡{{montoCredito | number }}</span></p>
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Apartado')">Apartado: <span class="text-blue-400">₡{{montoApartado | number }}</span></p>
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Gastos')">Gastos: <span class="text-red-400">₡{{montoGastos | number }}</span></p>
+                <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300" (click)="showTransactions('Factura Contado')">Contado: <span class="text-green-400">₡{{montoContado | number }}</span></p>
+                <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300" (click)="showTransactions('Factura Crédito')">Crédito: <span class="text-yellow-400">₡{{montoCredito | number }}</span></p>
+                <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300" (click)="showTransactions('Apartado')">Apartado: <span class="text-sky-600 dark:text-sky-400">₡{{montoApartado | number }}</span></p>
+                <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300" (click)="showTransactions('Gastos')">Gastos: <span class="text-red-400">₡{{montoGastos | number }}</span></p>
               </div>
             </div>
-            <div class="p-3 bg-green-900/50 rounded-lg">
+            <div class="app-icon-wrap">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
               </svg>
@@ -74,16 +74,16 @@
         </div>
   
         <!-- Métodos de Pago -->
-        <div class="bg-gray-900 rounded-xl p-6 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-purple-500/20">
+        <div class="app-tile">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-gray-400 text-sm">Montos por método de pago</p>
+              <p class="text-slate-600 dark:text-gray-400 text-sm">Montos por método de pago</p>
               <div class="mt-2">
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Efectivo')">Efectivo: <span class="text-purple-400">₡{{montoEfectivo | number }}</span></p>
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('SINPE')">SINPE: <span class="text-pink-400">₡{{montoSinpe | number }}</span></p>
+                <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300" (click)="showTransactions('Efectivo')">Efectivo: <span class="text-purple-400">₡{{montoEfectivo | number }}</span></p>
+                <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300" (click)="showTransactions('SINPE')">SINPE: <span class="text-pink-400">₡{{montoSinpe | number }}</span></p>
                 <div class="relative">
                   <!-- Elemento principal con hover -->
-                  <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" 
+                  <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300" 
                      (click)="showTransactions('Tarjeta')"
                      (mouseenter)="showTooltip = true"
                      (mouseleave)="showTooltip = false">
@@ -92,10 +92,10 @@
                 
                   <!-- Tooltip que aparece en hover -->
                   <div *ngIf="showTooltip" 
-                       class="absolute z-10 bg-gray-800 text-white text-xs rounded-lg p-3 shadow-lg border border-gray-600 min-w-48 top-full left-0 mt-1">
+                       class="absolute z-10 bg-slate-100 dark:bg-gray-800 text-white text-xs rounded-lg p-3 shadow-lg border border-gray-600 min-w-48 top-full left-0 mt-1">
                     
                     <!-- Flecha del tooltip -->
-                    <div class="absolute -top-1 left-4 w-2 h-2 bg-gray-800 border-l border-t border-gray-600 transform rotate-45"></div>
+                    <div class="absolute -top-1 left-4 w-2 h-2 bg-slate-100 dark:bg-gray-800 border-l border-t border-gray-600 transform rotate-45"></div>
                     
                     <!-- Contenido del tooltip -->
                     <div class="space-y-2">
@@ -104,7 +104,7 @@
                       </div>
                       
                       <div *ngFor="let card of amountByCard" class="flex justify-between items-center">
-                        <span class="text-gray-300">{{card.doctype}}:</span>
+                        <span class="text-slate-700 dark:text-gray-300">{{card.doctype}}:</span>
                         <span class="text-indigo-400 font-medium">₡{{card.amount | number}}</span>
                       </div>
                       
@@ -116,11 +116,11 @@
                     </div>
                   </div>
                 </div>
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Transferencia')">Transferencia: <span class="text-indigo-200">₡{{montoTransferencia | number }}</span></p>
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300" (click)="showTransactions('Vale de pago')">Vales de pago: <span class="text-indigo-200">₡{{montoNC | number }}</span></p>
+                <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300" (click)="showTransactions('Transferencia')">Transferencia: <span class="text-indigo-200">₡{{montoTransferencia | number }}</span></p>
+                <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300" (click)="showTransactions('Vale de pago')">Vales de pago: <span class="text-indigo-200">₡{{montoNC | number }}</span></p>
               </div>
             </div>
-            <div class="p-3 bg-purple-900/50 rounded-lg">
+            <div class="app-icon-wrap">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
               </svg>
@@ -129,18 +129,18 @@
         </div>
 
         <!-- Abonos por Tipo de Documento -->
-        <div class="bg-gray-900 rounded-xl p-6 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-orange-500/20">
+        <div class="app-tile">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-gray-400 text-sm">Ingresos por Tipo de Documento</p>
+              <p class="text-slate-600 dark:text-gray-400 text-sm">Ingresos por Tipo de Documento</p>
               <div class="mt-2">
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300">Apartado: <span class="text-orange-400">₡{{sumaAbonosApartados | number }}</span></p>
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300">Crédito: <span class="text-cyan-400">₡{{sumaAbonosCreditos | number }}</span></p>
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300">Contado: <span class="text-cyan-400">₡{{montoContado | number }}</span></p>
-                <p class="text-sm text-gray-400 cursor-pointer hover:text-gray-300">Total: <span class="text-cyan-400">₡{{montoContado + sumaAbonosApartados +  sumaAbonosCreditos | number }}</span></p>
+                <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300">Apartado: <span class="text-orange-400">₡{{sumaAbonosApartados | number }}</span></p>
+                <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300">Crédito: <span class="text-cyan-400">₡{{sumaAbonosCreditos | number }}</span></p>
+                <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300">Contado: <span class="text-cyan-400">₡{{montoContado | number }}</span></p>
+                <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300">Total: <span class="text-cyan-400">₡{{montoContado + sumaAbonosApartados +  sumaAbonosCreditos | number }}</span></p>
               </div>
             </div>
-            <div class="p-3 bg-orange-900/50 rounded-lg">
+            <div class="app-icon-wrap">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
@@ -149,14 +149,14 @@
         </div>
   
         <!-- Inventario -->
-        <div class="bg-gray-900 rounded-xl p-6 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-red-500/20">
+        <div class="app-tile">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-gray-400 text-sm">Estado Inventario</p>
+              <p class="text-slate-600 dark:text-gray-400 text-sm">Estado Inventario</p>
               <h3 class="text-2xl font-bold text-red-400 mt-1">{{totalInventario}}</h3>
-              <p class="text-gray-400 text-sm mt-2">Productos en Stock</p>
+              <p class="text-slate-600 dark:text-gray-400 text-sm mt-2">Productos en Stock</p>
             </div>
-            <div class="p-3 bg-red-900/50 rounded-lg">
+            <div class="app-icon-wrap">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
               </svg>
@@ -168,28 +168,28 @@
       <!-- Gráficos -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <!-- Gráfico de Ventas -->
-        <!-- <div class="bg-gray-900 rounded-xl p-6 shadow-xl">
-          <h3 class="text-xl font-semibold text-blue-400 mb-4">Tendencia de Ventas</h3>
+        <!-- <div class="app-card p-6">
+          <h3 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-4">Tendencia de Ventas</h3>
           <div class="h-80"> -->
             <!-- Aquí irá el gráfico de líneas -->
           <!-- </div>
         </div> -->
   
         <!-- Gráfico de Categorías -->
-        <div class="bg-gray-900 rounded-xl p-6 shadow-xl">
-          <h3 class="text-xl font-semibold text-blue-400 mb-4">Ventas por Categoría</h3>
+        <div class="app-card p-6">
+          <h3 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-4">Ventas por Categoría</h3>
           <div class="h-80">
             <canvas id="ventasPorCategoriaChart"></canvas>
           </div>
         </div>
-        <div class="bg-gray-900 rounded-xl p-6 shadow-xl">
-          <h3 class="text-xl font-semibold text-blue-400 mb-4">Inventario por Categoría</h3>
+        <div class="app-card p-6">
+          <h3 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-4">Inventario por Categoría</h3>
           <div class="h-80">
             <div class="h-full overflow-y-auto pr-2" style="scrollbar-width: thin; scrollbar-color: #4a5568 #2d3748;">
               <div class="space-y-4">
                 <!-- Ejemplo de barras de progreso por categoría -->
                 <div *ngFor="let itemcategory of inventarioPorCategoria">
-                  <div class="flex justify-between text-sm text-gray-400 mb-1">
+                  <div class="flex justify-between text-sm text-slate-600 dark:text-gray-400 mb-1">
                     <span>{{itemcategory.itemcategory}}</span>
                     <span>{{itemcategory.quantity}} unidades</span>
                   </div>
@@ -204,10 +204,10 @@
       </div>
   
       <!-- Tabla de Top Productos -->
-      <div class="bg-gray-900 rounded-xl shadow-xl overflow-hidden">
-        <div class="bg-gray-900 rounded-xl shadow-xl overflow-hidden">
+      <div class="app-card shadow-xl overflow-hidden">
+        <div class="app-card shadow-xl overflow-hidden">
           <div class="p-6 flex justify-between items-center">
-            <h3 class="text-xl font-semibold text-blue-400">{{ vistaAgrupada ? 'Precios por Categoría' : 'Precios por Artículo' }}</h3>
+            <h3 class="text-xl font-semibold text-sky-600 dark:text-sky-400">{{ vistaAgrupada ? 'Precios por Categoría' : 'Precios por Artículo' }}</h3>
             <button 
               (click)="toggleVistaAgrupada()" 
               class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm transition-colors duration-200">
@@ -215,21 +215,21 @@
             </button>
           </div>
           <div class="px-6 pb-4">
-            <div class="bg-gray-800 rounded-lg p-4 mb-4">
+            <div class="bg-slate-100 dark:bg-gray-800 rounded-lg p-4 mb-4">
               <div *ngIf="!vistaAgrupada" class="flex justify-between items-center">
-                <span class="text-gray-400">Total de Artículos:</span>
-                <span class="text-blue-400 font-semibold">{{ inventWithPriceAndCategory.length }}</span>
+                <span class="text-slate-600 dark:text-gray-400">Total de Artículos:</span>
+                <span class="text-sky-600 dark:text-sky-400 font-semibold">{{ inventWithPriceAndCategory.length }}</span>
               </div>
               <div *ngIf="!vistaAgrupada" class="flex justify-between items-center mt-2">
-                <span class="text-gray-400">Valor Total de Inventario:</span>
+                <span class="text-slate-600 dark:text-gray-400">Valor Total de Inventario:</span>
                 <span class="text-green-400 font-semibold">₡{{ calcularTotalArticulos() | number}}</span>
               </div>
               <div *ngIf="vistaAgrupada" class="flex justify-between items-center">
-                <span class="text-gray-400">Total de Categorías:</span>
-                <span class="text-blue-400 font-semibold">{{ categoriasPrecio.length }}</span>
+                <span class="text-slate-600 dark:text-gray-400">Total de Categorías:</span>
+                <span class="text-sky-600 dark:text-sky-400 font-semibold">{{ categoriasPrecio.length }}</span>
               </div>
               <div *ngIf="vistaAgrupada" class="flex justify-between items-center mt-2">
-                <span class="text-gray-400">Valor Total por Categorías:</span>
+                <span class="text-slate-600 dark:text-gray-400">Valor Total por Categorías:</span>
                 <span class="text-green-400 font-semibold">₡{{ calcularTotalCategorias() | number}}</span>
               </div>
             </div>
@@ -237,21 +237,21 @@
           <!-- Vista por Artículo -->
           <div *ngIf="!vistaAgrupada" class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-700">
-              <thead class="bg-gray-800">
+              <thead class="bg-slate-100 dark:bg-gray-800">
                 <tr>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Artículo</th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Categoría</th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Disponible</th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Precio Unitario</th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Precio</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Artículo</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Categoría</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Disponible</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Precio Unitario</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Precio</th>
                 </tr>
               </thead>
-              <tbody class="bg-gray-900 divide-y divide-gray-700">
-                <tr *ngFor="let item of inventWithPriceAndCategory" class="hover:bg-gray-800 transition-colors duration-150">
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.itemname }}</td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.category }}</td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ item.invent }}</td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ item.total | number }}</td>
+              <tbody class="bg-slate-50/90 dark:bg-gray-900 divide-y divide-slate-200 dark:divide-gray-700">
+                <tr *ngFor="let item of inventWithPriceAndCategory" class="hover:bg-slate-100 dark:bg-gray-800 transition-colors duration-150">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ item.itemname }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ item.category }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ item.invent }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{ item.total | number }}</td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-green-400">₡{{ item.total * item.invent | number }}</td>
                 </tr>
               </tbody>
@@ -261,17 +261,17 @@
           <!-- Vista Agrupada por Categoría -->
           <div *ngIf="vistaAgrupada" class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-700">
-              <thead class="bg-gray-800">
+              <thead class="bg-slate-100 dark:bg-gray-800">
                 <tr>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Categoría</th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Cantidad de Artículos únicos</th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Valor Total</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Categoría</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Cantidad de Artículos únicos</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Valor Total</th>
                 </tr>
               </thead>
-              <tbody class="bg-gray-900 divide-y divide-gray-700">
-                <tr *ngFor="let categoria of categoriasPrecio" class="hover:bg-gray-800 transition-colors duration-150">
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ categoria.nombre }}</td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ categoria.cantidad }}</td>
+              <tbody class="bg-slate-50/90 dark:bg-gray-900 divide-y divide-slate-200 dark:divide-gray-700">
+                <tr *ngFor="let categoria of categoriasPrecio" class="hover:bg-slate-100 dark:bg-gray-800 transition-colors duration-150">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ categoria.nombre }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ categoria.cantidad }}</td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-green-400">₡{{ categoria.total | number }}</td>
                 </tr>
               </tbody>
@@ -282,27 +282,27 @@
     </div>
     <div *ngIf="showTransactionsModal" class="fixed inset-0 z-[60] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
       <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" (click)="closeModal()"></div>
+        <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="closeModal()"></div>
     
-        <div class="relative inline-block align-bottom bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full z-[70]">
-          <div class="bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-            <h3 class="text-base leading-6 font-medium text-blue-400 mb-4">Transacciones de {{selectedTransactionType}}</h3>
+        <div class="relative inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full z-[70]">
+          <div class="bg-slate-100 dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            <h3 class="text-base leading-6 font-medium text-sky-600 dark:text-sky-400 mb-4">Transacciones de {{selectedTransactionType}}</h3>
             
             <div class="overflow-x-auto">
               <table class="min-w-full divide-y divide-gray-700">
                 <thead>
                   <tr>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Cédula</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Cliente</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Documento</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Fecha Creación</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Fecha Vencimiento</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Monto Original</th>
-                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Monto Pendiente</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Cédula</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Cliente</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Documento</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Fecha Creación</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Fecha Vencimiento</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Monto Original</th>
+                    <th class="px-4 py-2 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Monto Pendiente</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-700">
-                  <tr *ngFor="let transaction of transactions" class="text-gray-300 hover:bg-gray-700 text-xs">
+                  <tr *ngFor="let transaction of transactions" class="text-slate-700 dark:text-gray-300 hover:bg-gray-700 text-xs">
                     <td class="px-4 py-2 whitespace-nowrap">{{transaction.cedula}}</td>
                     <td class="px-4 py-2 whitespace-nowrap">{{transaction.nombre_cliente}}</td>
                     <td class="px-4 py-2 whitespace-nowrap">{{transaction.documento}}</td>
@@ -315,8 +315,8 @@
               </table>
             </div>
           </div>
-          <div class="bg-gray-800 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-            <button type="button" class="w-full inline-flex justify-center rounded-md border border-gray-600 shadow-sm px-4 py-2 bg-gray-700 text-xs font-medium text-gray-300 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm" (click)="closeModal()">
+          <div class="bg-slate-100 dark:bg-gray-800 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+            <button type="button" class="w-full inline-flex justify-center rounded-md border border-gray-600 shadow-sm px-4 py-2 bg-gray-700 text-xs font-medium text-slate-700 dark:text-gray-300 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm" (click)="closeModal()">
               Cerrar
             </button>
           </div>

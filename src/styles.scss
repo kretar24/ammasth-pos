@@ -1,20 +1,104 @@
 @import "tailwindcss";
 
+/* Tema oscuro por clase en <html> (por defecto en index.html) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html.light {
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    @apply antialiased text-slate-900 dark:text-slate-100;
+  }
+}
+
+/* Fondo de pantalla principal — claro sobrio / oscuro actual */
+@layer components {
+  .app-shell {
+    @apply min-h-screen bg-gradient-to-br from-slate-100 via-white to-slate-100
+      dark:from-gray-950 dark:via-slate-950 dark:to-gray-950;
+  }
+
+  .app-card {
+    @apply bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm
+      border border-slate-200/90 dark:border-gray-800/80
+      rounded-xl shadow-sm dark:shadow-xl;
+  }
+
+  .app-tile {
+    @apply bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm
+      border border-slate-200/90 dark:border-gray-800/80
+      rounded-xl shadow-sm dark:shadow-xl
+      p-6 transform hover:scale-[1.01] transition-all duration-300
+      hover:shadow-lg hover:shadow-sky-500/10 dark:hover:shadow-sky-500/15 cursor-pointer;
+  }
+
+  .app-heading {
+    @apply text-sky-700 dark:text-sky-400 font-bold tracking-tight;
+  }
+
+  .app-subheading {
+    @apply text-sky-600 dark:text-sky-400 font-semibold;
+  }
+
+  .app-muted {
+    @apply text-slate-600 dark:text-gray-400;
+  }
+
+  .app-icon-wrap {
+    @apply p-3 bg-sky-100/90 dark:bg-sky-950/40 rounded-xl;
+  }
+
+  .app-nav-btn {
+    @apply inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border transition-colors
+      bg-slate-100/90 dark:bg-gray-800/90 text-slate-700 dark:text-gray-300
+      border-slate-200/90 dark:border-gray-700 hover:bg-slate-200/90 dark:hover:bg-gray-700;
+  }
+
+  .app-btn-muted {
+    @apply px-4 py-2 rounded-lg border border-slate-200 dark:border-gray-600
+      bg-slate-200/90 dark:bg-gray-700 text-slate-800 dark:text-gray-200
+      hover:bg-slate-300/95 dark:hover:bg-gray-600 transition-colors;
+  }
+}
+
 .modal-overlay {
-    position: fixed !important;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.75);
-    z-index: 9998;
-  }
-  
-  .modal-container {
-    position: fixed !important;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 9999;
-    isolation: isolate;
-  }
+  @apply fixed inset-0 z-[9998] bg-slate-900/50 backdrop-blur-[2px] dark:bg-black/75;
+}
+
+.modal-container {
+  position: fixed !important;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9999;
+  isolation: isolate;
+}
+
+/* Scrollbar reutilizable (p. ej. inventario) */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  @apply bg-slate-200/80 dark:bg-gray-800/60 rounded-full;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-slate-400/70 dark:bg-gray-600/70 rounded-full;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-500/80 dark:bg-gray-500/80;
+}

@@ -1,10 +1,10 @@
-<div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-6">
+<div class="app-shell p-6">
   <div class="max-w-4xl mx-auto">
-    <div class="bg-gray-900 rounded-xl shadow-xl p-6 md:p-8">
+    <div class="app-card shadow-xl p-6 md:p-8">
       <!-- Header -->
       <div class="mb-8">
-        <h1 class="text-3xl font-bold text-blue-400 mb-2">Crear Artículo</h1>
-        <p class="text-gray-400">Completa el formulario para registrar un nuevo artículo en el inventario</p>
+        <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400 mb-2">Crear Artículo</h1>
+        <p class="text-slate-600 dark:text-gray-400">Completa el formulario para registrar un nuevo artículo en el inventario</p>
       </div>
 
       <!-- Form -->
@@ -13,14 +13,14 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- Código de Artículo -->
           <div>
-            <label for="codigo" class="block text-sm font-medium text-blue-400 mb-1">Código de Artículo</label>
+            <label for="codigo" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Código de Artículo</label>
             <div class="flex space-x-2">
               <div class="relative flex-grow">
                 <input 
                   type="text" 
                   id="codigo" 
                   formControlName="codigo"
-                  class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   placeholder="Ej: ART-001">
               </div>
               <button 
@@ -41,12 +41,12 @@
 
           <!-- Nombre -->
           <div>
-            <label for="nombre" class="block text-sm font-medium text-blue-400 mb-1">Nombre</label>
+            <label for="nombre" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Nombre</label>
             <input 
               type="text" 
               id="nombre" 
               formControlName="nombre"
-              class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               placeholder="Nombre del artículo">
             <div *ngIf="articuloForm.get('nombre')?.invalid && articuloForm.get('nombre')?.touched" class="text-red-500 text-xs mt-1">
               Nombre es requerido
@@ -56,12 +56,12 @@
 
         <!-- Descripción -->
         <div>
-          <label for="descripcion" class="block text-sm font-medium text-blue-400 mb-1">Descripción</label>
+          <label for="descripcion" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Descripción</label>
           <textarea 
             id="descripcion" 
             formControlName="descripcion"
             rows="3"
-            class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="Descripción detallada del artículo"></textarea>
         </div>
 
@@ -69,16 +69,16 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- Precio Unitario -->
           <div>
-            <label for="precioUnitario" class="block text-sm font-medium text-blue-400 mb-1">Precio Unitario</label>
+            <label for="precioUnitario" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Precio Unitario</label>
             <div class="relative">
               <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <span class="text-gray-400">₡</span>
+                <span class="text-slate-600 dark:text-gray-400">₡</span>
               </div>
               <input 
                 type="number" 
                 id="precioUnitario" 
                 formControlName="precioUnitario"
-                class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 pl-8 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 pl-8 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="0.00"
                 min="0"
                 step="0.01">
@@ -90,12 +90,12 @@
 
           <!-- Cantidad Disponible -->
           <div>
-            <label for="cantidadDisponible" class="block text-sm font-medium text-blue-400 mb-1">Cantidad Disponible</label>
+            <label for="cantidadDisponible" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Cantidad Disponible</label>
             <input 
               type="number" 
               id="cantidadDisponible" 
               formControlName="cantidadDisponible"
-              class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               placeholder="0"
               min="0"
               step="1">
@@ -109,11 +109,11 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- Tipo de Artículo -->
           <div>
-            <label for="tipo" class="block text-sm font-medium text-blue-400 mb-1">Tipo de Artículo</label>
+            <label for="tipo" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Tipo de Artículo</label>
             <select 
               id="tipo" 
               formControlName="tipo"
-              class="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+              class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
               <option value="" disabled selected>Selecciona un tipo</option>
               <option *ngFor="let category of itemCategories" [value]="category.itemcategoryid">{{ category.itemcategoryname }}</option>
             </select>
@@ -151,7 +151,7 @@
   <div *ngIf="showEtiquetaModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
     <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
       <!-- Background overlay -->
-      <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" (click)="closeEtiquetaModal()"></div>
+      <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="closeEtiquetaModal()"></div>
 
       <!-- Modal panel -->
       <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full relative z-[9999]">

@@ -1,19 +1,19 @@
-<div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-6">
+<div class="app-shell p-6">
     <div class="max-w-7xl mx-auto">
-        <h1 class="text-3xl font-bold text-blue-400 mb-8 text-center">Cierre de Caja</h1>
-        <p class="text-gray-400 text-center mb-6">{{ currentDate | date:'dd/MM/yyyy HH:mm' }}</p>
+        <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400 mb-8 text-center">Cierre de Caja</h1>
+        <p class="text-slate-600 dark:text-gray-400 text-center mb-6">{{ currentDate | date:'dd/MM/yyyy HH:mm' }}</p>
         <div class="flex justify-center mb-6">
             <div class="w-full max-w-xs flex gap-4 items-center">
             <select 
                 [(ngModel)]="tipoCierre"
                 (ngModelChange)="validarTipoCierre()"
-                class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                 <option value="caja">Cierre de Caja General</option>
                 <option value="cajachica">Cierre de Caja Chica</option>
             </select>
             <button 
             [routerLink]="['/facturacion-opciones']"
-                class="flex items-center px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors">
+                class="app-nav-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
                 </svg>
@@ -23,15 +23,15 @@
         </div>
 
         <!-- Reprint Section -->
-        <div class="mb-6 bg-gray-900 rounded-xl p-4 shadow-xl">
-            <h3 class="text-lg font-semibold text-blue-400 mb-3">Reimpresión de Reportes</h3>
+        <div class="mb-6 app-card p-4">
+            <h3 class="text-lg font-semibold text-sky-600 dark:text-sky-400 mb-3">Reimpresión de Reportes</h3>
             <div class="flex flex-col sm:flex-row gap-3 items-end">
                 <div class="flex-1 min-w-0">
-                    <label class="block text-sm font-medium text-gray-400 mb-1">Fecha del Reporte</label>
+                    <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Fecha del Reporte</label>
                     <input 
                         type="date" 
                         [(ngModel)]="fechaInicial"
-                        class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500 text-sm">
                 </div>
                 <div class="flex gap-2 flex-shrink-0">
                     <button (click)="obtenerImpresionPorFecha('caja')" class="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm whitespace-nowrap">
@@ -46,150 +46,150 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Sales Summary Card -->
-            <div class="bg-gray-900 rounded-xl p-6 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-blue-500/20">
+            <div class="app-tile">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="p-3 bg-blue-900/50 rounded-lg">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div class="app-icon-wrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                         </svg>
                     </div>
                 </div>
-                <h2 class="text-xl font-semibold text-blue-400 mb-4">Resumen de Ventas</h2>
+                <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-4">Resumen de Ventas</h2>
                 <div class="space-y-4">
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Ventas de Contado</span>
-                        <span class="text-blue-400 font-bold">₡{{montoContado}}</span>
+                        <span class="text-slate-600 dark:text-gray-400">Ventas de Contado</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">₡{{montoContado}}</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Ventas de Crédito</span>
-                        <span class="text-blue-400 font-bold">₡{{montoCredito}}</span>
+                        <span class="text-slate-600 dark:text-gray-400">Ventas de Crédito</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">₡{{montoCredito}}</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Apartados</span>
-                        <span class="text-blue-400 font-bold">₡{{montoApartado}}</span>
+                        <span class="text-slate-600 dark:text-gray-400">Apartados</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">₡{{montoApartado}}</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Total Ventas</span>
-                        <span class="text-blue-400 font-bold">₡{{montoCredito + montoApartado + montoContado}}</span>
+                        <span class="text-slate-600 dark:text-gray-400">Total Ventas</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">₡{{montoCredito + montoApartado + montoContado}}</span>
                     </div>
                     <!-- <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Número de Transacciones</span>
-                        <span class="text-blue-400 font-bold">0</span>
+                        <span class="text-slate-600 dark:text-gray-400">Número de Transacciones</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">0</span>
                     </div> -->
                     <!-- <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Apertura de Caja</span>
-                        <span class="text-blue-400 font-bold">₡0.00</span>
+                        <span class="text-slate-600 dark:text-gray-400">Apertura de Caja</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">₡0.00</span>
                     </div> -->
                 </div>
             </div>
 
             <!-- Payment Methods Card -->
-            <div class="bg-gray-900 rounded-xl p-6 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-blue-500/20">
+            <div class="app-tile">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="p-3 bg-blue-900/50 rounded-lg">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div class="app-icon-wrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
                 </div>
-                <h2 class="text-xl font-semibold text-blue-400 mb-4">Métodos de Pago</h2>
+                <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-4">Métodos de Pago</h2>
                 <div class="space-y-4">
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Efectivo</span>
-                        <span class="text-blue-400 font-bold">₡{{efectivo}} ({{cantEfectivo}})</span>
+                        <span class="text-slate-600 dark:text-gray-400">Efectivo</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">₡{{efectivo}} ({{cantEfectivo}})</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Tarjeta</span>
-                        <span class="text-blue-400 font-bold">₡{{tarjeta}} ({{cantTarjeta}})</span>
+                        <span class="text-slate-600 dark:text-gray-400">Tarjeta</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">₡{{tarjeta}} ({{cantTarjeta}})</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">SINPE</span>
-                        <span class="text-blue-400 font-bold">₡{{sinpe}} ({{cantSinpe}})</span>
+                        <span class="text-slate-600 dark:text-gray-400">SINPE</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">₡{{sinpe}} ({{cantSinpe}})</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Transferencia</span>
-                        <span class="text-blue-400 font-bold">₡{{transferencia}} ({{cantTransferencia}})</span>
+                        <span class="text-slate-600 dark:text-gray-400">Transferencia</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">₡{{transferencia}} ({{cantTransferencia}})</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Gastos del día</span>
-                        <span class="text-blue-400 font-bold">₡{{gastos}}</span>
+                        <span class="text-slate-600 dark:text-gray-400">Gastos del día</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">₡{{gastos}}</span>
                     </div>
                 </div>
             </div>
 
             <!-- Cash Count Card -->
-            <div class="bg-gray-900 rounded-xl p-6 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-blue-500/20">
+            <div class="app-tile">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="p-3 bg-blue-900/50 rounded-lg">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div class="app-icon-wrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                     </div>
                 </div>
-                <h2 class="text-xl font-semibold text-blue-400 mb-4">Conteo de Efectivo</h2>
-                <div *ngIf="tipoCierre === 'cajachica'" class="mb-6 bg-gray-800 p-4 rounded-lg">
-                    <h3 class="text-gray-400 font-medium mb-3">Conteo Inicial</h3>
+                <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-4">Conteo de Efectivo</h2>
+                <div *ngIf="tipoCierre === 'cajachica'" class="mb-6 bg-slate-100 dark:bg-gray-800 p-4 rounded-lg">
+                    <h3 class="text-slate-600 dark:text-gray-400 font-medium mb-3">Conteo Inicial</h3>
                     <div class="space-y-2">
-                        <label class="block text-sm font-medium text-gray-400">Monto Inicial</label>
-                        <input type="number" [(ngModel)]="montoInicial" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                        <label class="block text-sm font-medium text-slate-600 dark:text-gray-400">Monto Inicial</label>
+                        <input type="number" [(ngModel)]="montoInicial" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                     </div>
                 </div>
                 <div class="space-y-6">
                     <div>
-                        <h3 class="text-gray-400 font-medium mb-3">Billetes</h3>
+                        <h3 class="text-slate-600 dark:text-gray-400 font-medium mb-3">Billetes</h3>
                         <div class="grid grid-cols-2 gap-4">
                             <div class="space-y-2">
-                                <label class="block text-sm font-medium text-gray-400">₡50,000</label>
-                                <input type="number" [(ngModel)]="contador50mil" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-gray-400">₡50,000</label>
+                                <input type="number" [(ngModel)]="contador50mil" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div class="space-y-2">
-                                <label class="block text-sm font-medium text-gray-400">₡20,000</label>
-                                <input type="number" [(ngModel)]="contador20mil" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-gray-400">₡20,000</label>
+                                <input type="number" [(ngModel)]="contador20mil" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div class="space-y-2">
-                                <label class="block text-sm font-medium text-gray-400">₡10,000</label>
-                                <input type="number" [(ngModel)]="contador10mil" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-gray-400">₡10,000</label>
+                                <input type="number" [(ngModel)]="contador10mil" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div class="space-y-2">
-                                <label class="block text-sm font-medium text-gray-400">₡5,000</label>
-                                <input type="number" [(ngModel)]="contador5mil" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-gray-400">₡5,000</label>
+                                <input type="number" [(ngModel)]="contador5mil" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div class="space-y-2">
-                                <label class="block text-sm font-medium text-gray-400">₡2,000</label>
-                                <input type="number" [(ngModel)]="contador2mil" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-gray-400">₡2,000</label>
+                                <input type="number" [(ngModel)]="contador2mil" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div class="space-y-2">
-                                <label class="block text-sm font-medium text-gray-400">₡1,000</label>
-                                <input type="number" [(ngModel)]="contador1mil" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-gray-400">₡1,000</label>
+                                <input type="number" [(ngModel)]="contador1mil" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                         </div>
                     </div>
                     <div>
-                        <h3 class="text-gray-400 font-medium mb-3">Monedas</h3>
+                        <h3 class="text-slate-600 dark:text-gray-400 font-medium mb-3">Monedas</h3>
                         <div class="grid grid-cols-2 gap-4">
                             <div class="space-y-2">
-                                <label class="block text-sm font-medium text-gray-400">₡500</label>
-                                <input type="number" [(ngModel)]="contador500" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-gray-400">₡500</label>
+                                <input type="number" [(ngModel)]="contador500" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div class="space-y-2">
-                                <label class="block text-sm font-medium text-gray-400">₡100</label>
-                                <input type="number" [(ngModel)]="contador100" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-gray-400">₡100</label>
+                                <input type="number" [(ngModel)]="contador100" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div class="space-y-2">
-                                <label class="block text-sm font-medium text-gray-400">₡50</label>
-                                <input type="number" [(ngModel)]="contador50" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-gray-400">₡50</label>
+                                <input type="number" [(ngModel)]="contador50" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div class="space-y-2">
-                                <label class="block text-sm font-medium text-gray-400">₡25</label>
-                                <input type="number" [(ngModel)]="contador25" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-gray-400">₡25</label>
+                                <input type="number" [(ngModel)]="contador25" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div class="space-y-2">
-                                <label class="block text-sm font-medium text-gray-400">₡10</label>
-                                <input type="number" [(ngModel)]="contador10" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-gray-400">₡10</label>
+                                <input type="number" [(ngModel)]="contador10" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div class="space-y-2">
-                                <label class="block text-sm font-medium text-gray-400">₡5</label>
-                                <input type="number" [(ngModel)]="contador5" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-gray-400">₡5</label>
+                                <input type="number" [(ngModel)]="contador5" (ngModelChange)="calcularTotal()" class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                         </div>
                     </div>
@@ -197,26 +197,26 @@
             </div>
 
             <!-- Differences Card -->
-            <div class="bg-gray-900 rounded-xl p-6 transform hover:scale-105 transition-all duration-300 shadow-xl hover:shadow-blue-500/20">
+            <div class="app-tile">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="p-3 bg-blue-900/50 rounded-lg">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div class="app-icon-wrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                         </svg>
                     </div>
                 </div>
-                <h2 class="text-xl font-semibold text-blue-400 mb-4">Diferencias</h2>
+                <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-4">Diferencias</h2>
                 <div *ngIf="tipoCierre === 'caja'">
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Total Sistema</span>
-                        <span class="text-blue-400 font-bold">₡{{efectivo - gastos}}</span>
+                        <span class="text-slate-600 dark:text-gray-400">Total Sistema</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">₡{{efectivo - gastos}}</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Total Contado</span>
-                        <span class="text-blue-400 font-bold">₡{{totalContado}}</span>
+                        <span class="text-slate-600 dark:text-gray-400">Total Contado</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">₡{{totalContado}}</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Diferencia</span>
+                        <span class="text-slate-600 dark:text-gray-400">Diferencia</span>
                         <span class="text-red-400 font-bold">₡{{(efectivo - gastos) - totalContado}}</span>
                     </div>
                 </div>
@@ -224,22 +224,22 @@
                 <!-- Para caja chica, mostrar solo el conteo inicial y final -->
                 <div *ngIf="tipoCierre === 'cajachica'">
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Conteo Inicial</span>
-                        <span class="text-blue-400 font-bold">₡{{montoInicial}}</span>
+                        <span class="text-slate-600 dark:text-gray-400">Conteo Inicial</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">₡{{montoInicial}}</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Conteo Final</span>
-                        <span class="text-blue-400 font-bold">₡{{totalContado}}</span>
+                        <span class="text-slate-600 dark:text-gray-400">Conteo Final</span>
+                        <span class="text-sky-600 dark:text-sky-400 font-bold">₡{{totalContado}}</span>
                     </div>
                     <div class="flex justify-between items-center border-b border-gray-700 pb-2">
-                        <span class="text-gray-400">Diferencia</span>
+                        <span class="text-slate-600 dark:text-gray-400">Diferencia</span>
                         <span [ngClass]="{'text-red-400': totalContado !== montoInicial, 'text-green-400': totalContado === montoInicial}" class="font-bold">₡{{totalContado - montoInicial}}</span>
                     </div>
             </div>
         </div>
         <!-- Action Buttons -->
         <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-end">
-            <button class="px-6 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors">
+            <button class="px-6 py-2 app-btn-muted">
                 Cancelar
             </button>
             <button (click)="verificarDiferencias()" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
@@ -251,7 +251,7 @@
     <div *ngIf="mostrarModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             <!-- Overlay de fondo -->
-            <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" (click)="cerrarModal()"></div>
+            <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="cerrarModal()"></div>
             
             <!-- Panel del modal -->
             <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full relative z-[9999]">
@@ -562,11 +562,11 @@
     <div *ngIf="showDifferenceModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
           <!-- Background overlay -->
-          <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+          <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true"></div>
       
           <!-- Modal panel -->
-          <div class="inline-block align-bottom bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-700 relative z-[9999]">
-            <div class="bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
+          <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-700 relative z-[9999]">
+            <div class="bg-slate-100 dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
               <div class="sm:flex sm:items-start">
                 <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full" 
                      [ngClass]="{'bg-green-900': !hasDifference, 'bg-red-900': hasDifference}">
@@ -582,11 +582,11 @@
                     {{ hasDifference ? 'Se detectaron diferencias' : 'Cierre de caja correcto' }}
                   </h3>
                   <div class="mt-2">
-                    <p class="text-sm text-gray-400" *ngIf="!hasDifference">
+                    <p class="text-sm text-slate-600 dark:text-gray-400" *ngIf="!hasDifference">
                       El conteo de efectivo coincide con el total del sistema. ¿Desea proceder con el cierre de caja?
                     </p>
                     <div class="mt-4">
-                        <label class="block text-sm font-medium text-gray-400 mb-1">
+                        <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">
                           Notas (Opcional)
                         </label>
                         <textarea 
@@ -595,7 +595,7 @@
                           rows="3"
                           placeholder="Agregar notas adicionales (opcional)..."></textarea>
                       </div>
-                    <div *ngIf="hasDifference" class="text-sm text-gray-400">
+                    <div *ngIf="hasDifference" class="text-sm text-slate-600 dark:text-gray-400">
                       <p class="mb-2">Se encontraron las siguientes diferencias:</p>
                       <p>Total Sistema: ₡{{(efectivo - gastos) | number:'1.2-2'}}</p>
                       <p>Total Contado: ₡{{totalContado | number:'1.2-2'}}</p>
@@ -606,7 +606,7 @@
                 </div>
               </div>
             </div>
-            <div class="bg-gray-800 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+            <div class="bg-slate-100 dark:bg-gray-800 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
               <button 
                 type="button"
                 (click)="procesarCierre()"
@@ -616,7 +616,7 @@
               <button 
                 type="button"
                 (click)="cerrarModalDiferencias()"
-                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-600 shadow-sm px-4 py-2 bg-gray-700 text-base font-medium text-gray-300 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-600 shadow-sm px-4 py-2 bg-gray-700 text-base font-medium text-slate-700 dark:text-gray-300 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
                 Cancelar
               </button>
             </div>

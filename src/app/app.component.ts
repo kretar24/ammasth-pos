@@ -1,18 +1,37 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
-import { AuthGuard } from './guard/auth.guard.service';
+
+const THEME_STORAGE_KEY = 'amma-theme';
+
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
-export class AppComponent {
-title = 'Amma Sales';
+export class AppComponent implements OnInit {
+  title = 'Amma Sales';
+  /** Refleja si el tema activo es oscuro (UI del botón de tema). */
+  isDarkMode = true;
 
-constructor(private authService: AuthGuard) {}
+  private readonly document = inject(DOCUMENT);
 
-  logout() {
-    this.authService.logout();
+  ngOnInit(): void {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY) as 'dark' | 'light' | null;
+    const isDark = saved === null ? true : saved === 'dark';
+    this.applyTheme(isDark);
+  }
+
+  toggleTheme(): void {
+    this.applyTheme(!this.isDarkMode);
+  }
+
+  private applyTheme(isDark: boolean): void {
+    this.isDarkMode = isDark;
+    const root = this.document.documentElement;
+    root.classList.toggle('dark', isDark);
+    root.classList.toggle('light', !isDark);
+    localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
   }
 }

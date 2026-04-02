@@ -1,0 +1,43 @@
+.theme-fab {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 10001;
+  display: flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgb(203 213 225 / 0.9);
+  background-color: rgb(255 255 255 / 0.95);
+  color: rgb(51 65 85);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.07);
+  backdrop-filter: blur(4px);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-fab:hover {
+  background-color: rgb(248 250 252);
+}
+
+.theme-fab:focus {
+  outline: none;
+}
+
+.theme-fab:focus-visible {
+  box-shadow: 0 0 0 2px rgb(14 165 233 / 0.45);
+}
+
+:host-context(.dark) .theme-fab,
+:host-context(html.dark) .theme-fab {
+  border-color: rgb(75 85 99 / 0.95);
+  background-color: rgb(17 24 39 / 0.95);
+  color: rgb(253 230 138 / 0.95);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.25);
+}
+
+:host-context(.dark) .theme-fab:hover,
+:host-context(html.dark) .theme-fab:hover {
+  background-color: rgb(31 41 55);
+}

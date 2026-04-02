@@ -1,13 +1,13 @@
-<div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 py-6 flex flex-col justify-center sm:py-12">
+<div class="app-shell py-6 flex flex-col justify-center sm:py-12">
   <div class="relative py-3 sm:max-w-xl sm:mx-auto animate-fadeIn">
-    <div class="absolute inset-0 bg-gradient-to-r from-navy-600 to-blue-900 shadow-lg transform -skew-y-6 sm:skew-y-0 sm:-rotate-6 sm:rounded-3xl"></div>
-    <div class="relative px-4 py-10 bg-gray-900 shadow-lg sm:rounded-3xl sm:p-20">
+    <div class="absolute inset-0 bg-gradient-to-r from-sky-200/90 to-slate-300/90 dark:from-slate-800 dark:to-slate-950 shadow-lg transform -skew-y-6 sm:skew-y-0 sm:-rotate-6 sm:rounded-3xl"></div>
+    <div class="relative px-4 py-10 bg-white/95 dark:bg-gray-900/95 border border-slate-200 dark:border-gray-700 shadow-lg sm:rounded-3xl sm:p-20">
       <div class="max-w-md mx-auto">
-        <div class="divide-y divide-gray-700">
-          <div class="py-8 text-base leading-6 space-y-4 text-gray-300 sm:text-lg sm:leading-7">
+        <div class="divide-y divide-slate-200 dark:divide-gray-700">
+          <div class="py-8 text-base leading-6 space-y-4 text-slate-700 dark:text-gray-300 sm:text-lg sm:leading-7">
             <div class="text-center mb-8">
-              <h2 class="text-3xl font-bold text-blue-400 mb-2">Bienvenido a Amma Sales</h2>
-              <p class="text-gray-400">Ingresa tus credenciales para continuar</p>
+              <h2 class="text-3xl font-bold text-sky-700 dark:text-sky-400 mb-2">Bienvenido a Amma Sales</h2>
+              <p class="text-slate-600 dark:text-gray-400">Ingresa tus credenciales para continuar</p>
             </div>
             <form (ngSubmit)="onLogin()" class="space-y-6">
               <div class="relative">
@@ -15,11 +15,11 @@
                        id="username" 
                        [(ngModel)]="username" 
                        name="username" 
-                       class="peer h-10 w-full border-b-2 border-gray-600 bg-transparent text-gray-200 placeholder-transparent focus:outline-none focus:border-blue-400 transition-all duration-300"
+                       class="peer h-10 w-full border-b-2 border-slate-400 dark:border-gray-600 bg-transparent text-slate-900 dark:text-gray-200 placeholder-transparent focus:outline-none focus:border-sky-500 dark:focus:border-sky-400 transition-all duration-300"
                        placeholder="Correo electronico"
                        required>
                 <label for="username" 
-                       class="absolute left-0 -top-3.5 text-gray-400 text-sm transition-all peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-500 peer-placeholder-shown:top-2 peer-focus:-top-3.5 peer-focus:text-blue-400 peer-focus:text-sm">
+                       class="absolute left-0 -top-3.5 text-slate-500 dark:text-gray-400 text-sm transition-all peer-placeholder-shown:text-base peer-placeholder-shown:text-slate-400 peer-placeholder-shown:top-2 peer-focus:-top-3.5 peer-focus:text-sky-600 dark:peer-focus:text-sky-400 peer-focus:text-sm">
                   Usuario
                 </label>
               </div>
@@ -28,17 +28,17 @@
                        id="password" 
                        [(ngModel)]="password" 
                        name="password" 
-                       class="peer h-10 w-full border-b-2 border-gray-600 bg-transparent text-gray-200 placeholder-transparent focus:outline-none focus:border-blue-400 transition-all duration-300"
+                       class="peer h-10 w-full border-b-2 border-slate-400 dark:border-gray-600 bg-transparent text-slate-900 dark:text-gray-200 placeholder-transparent focus:outline-none focus:border-sky-500 dark:focus:border-sky-400 transition-all duration-300"
                        placeholder="Contraseña"
                        required>
                 <label for="password" 
-                       class="absolute left-0 -top-3.5 text-gray-400 text-sm transition-all peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-500 peer-placeholder-shown:top-2 peer-focus:-top-3.5 peer-focus:text-blue-400 peer-focus:text-sm">
+                       class="absolute left-0 -top-3.5 text-slate-500 dark:text-gray-400 text-sm transition-all peer-placeholder-shown:text-base peer-placeholder-shown:text-slate-400 peer-placeholder-shown:top-2 peer-focus:-top-3.5 peer-focus:text-sky-600 dark:peer-focus:text-sky-400 peer-focus:text-sm">
                   Contraseña
                 </label>
               </div>
               <div class="mt-8">
                 <button type="submit" 
-                        class="w-full px-4 py-3 bg-gradient-to-r from-blue-800 to-blue-900 text-white font-semibold rounded-lg shadow-md hover:from-blue-700 hover:to-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-75 transition-all duration-300 ease-in-out transform hover:-translate-y-0.5">
+                        class="w-full px-4 py-3 bg-gradient-to-r from-sky-700 to-slate-800 dark:from-blue-800 dark:to-blue-900 text-white font-semibold rounded-lg shadow-md hover:from-sky-600 hover:to-slate-700 dark:hover:from-blue-700 dark:hover:to-blue-800 focus:outline-none focus:ring-2 focus:ring-sky-500/80 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-900 transition-all duration-300 ease-in-out hover:-translate-y-0.5">
                   Iniciar Sesión
                 </button>
               </div>

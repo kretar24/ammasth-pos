@@ -1,9 +1,9 @@
-<div class="min-h-screen bg-gradient-to-br from-gray-800 to-gray-900 p-6">
+<div class="app-shell p-6">
     <div class="max-w-7xl mx-auto">
-      <h1 class="text-3xl font-bold text-blue-400 mb-8 text-center">Apartados Pendientes</h1>
+      <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400 mb-8 text-center">Apartados Pendientes</h1>
       
       <!-- Search and Filter -->
-      <div class="bg-gray-900 rounded-xl p-6 mb-6 shadow-xl">
+      <div class="app-card p-6 mb-6">
         <div class="flex flex-col md:flex-row gap-4">
           <div class="flex-1">
             <input 
@@ -11,13 +11,13 @@
               placeholder="Buscar por cliente o código..." 
               [(ngModel)]="searchTerm"
               (ngModelChange)="applyFilters()"
-              class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+              class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
           </div>
           <div>
             <select 
               [(ngModel)]="filterStatus"
               (ngModelChange)="applyFilters()"
-              class="w-full p-2 bg-gray-800 border border-gray-700 rounded text-blue-400 focus:ring-blue-500 focus:border-blue-500">
+              class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
               <option value="all">Todos los estados</option>
               <option value="vigente">Al día</option>
               <option value="vencido">Vencido</option>
@@ -27,9 +27,9 @@
         </div>
       </div>
 
-      <div class="bg-gray-900 rounded-xl p-4 mb-6 shadow-xl">
+      <div class="app-card p-4 mb-6">
         <div class="flex flex-col sm:flex-row justify-between items-center">
-          <div class="text-lg font-medium text-blue-400 mb-2 sm:mb-0">
+          <div class="text-lg font-medium text-sky-600 dark:text-sky-400 mb-2 sm:mb-0">
             Total de apartados mostrados: {{ filteredApartados.length }}
           </div>
           <div class="text-xl font-bold text-green-400">
@@ -39,36 +39,36 @@
       </div>
       
       <!-- Apartados Table -->
-      <div class="bg-gray-900 rounded-xl shadow-xl overflow-hidden">
+      <div class="app-card shadow-xl overflow-hidden">
         <!-- Desktop View -->
         <!-- Desktop View -->
         <div class="hidden md:block">
           <table class="min-w-full divide-y divide-gray-700">
-            <thead class="bg-gray-800">
+            <thead class="bg-slate-100 dark:bg-gray-800">
               <tr>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Teléfono</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Factura</th>
-                <!-- <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Saldo Original</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Saldo Pendiente</th> -->
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Fecha de Creación</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Fecha Vencimiento</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Intereses</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Estado</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Acciones</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Teléfono</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Nombre</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Factura</th>
+                <!-- <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Saldo Original</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Saldo Pendiente</th> -->
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Fecha de Creación</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Fecha Vencimiento</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Intereses</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Estado</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Acciones</th>
               </tr>
             </thead>
-            <tbody class="bg-gray-900 divide-y divide-gray-700">
+            <tbody class="bg-slate-50/90 dark:bg-gray-900 divide-y divide-slate-200 dark:divide-gray-700">
               <tr *ngFor="let credito of filteredApartados">
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-400">{{ credito.telefono }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.customername }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.invoiceconsecutive }}</td>
-                <!-- <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ credito.totalamount | number:'1.2-2' }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ credito.pendingamount | number:'1.2-2' }}</td> -->
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.createddatetime  | date:'dd/MM/yyyy' }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ credito.duedate  | date:'dd/MM/yyyy' }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{ credito.interest | number:'1.2-2' }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-sky-600 dark:text-sky-400">{{ credito.telefono }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ credito.customername }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ credito.invoiceconsecutive }}</td>
+                <!-- <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{ credito.totalamount | number:'1.2-2' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{ credito.pendingamount | number:'1.2-2' }}</td> -->
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ credito.createddatetime  | date:'dd/MM/yyyy' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ credito.duedate  | date:'dd/MM/yyyy' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{ credito.interest | number:'1.2-2' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">
                   <span [ngClass]="{
                     'bg-green-900 text-green-200': credito.estado_vencimiento === 'Al día',
                     'bg-red-900 text-red-200': credito.estado_vencimiento === 'Vencido',
@@ -77,7 +77,7 @@
                     {{ credito.estado_vencimiento | titlecase }}
                   </span>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">
                   <div class="flex space-x-2">
                     <button 
                       (click)="crearAdelanto(credito)"
@@ -102,7 +102,7 @@
               
               <!-- Empty state -->
               <tr *ngIf="apartadosList.length === 0">
-                <td colspan="8" class="px-6 py-10 text-center text-gray-400">
+                <td colspan="8" class="px-6 py-10 text-center text-slate-600 dark:text-gray-400">
                   No se encontraron créditos pendientes con los criterios de búsqueda.
                 </td>
               </tr>
@@ -115,8 +115,8 @@
           <div *ngFor="let apartado of filteredApartados" class="border-b border-gray-700 p-4">
             <div class="flex justify-between items-start mb-2">
               <div>
-                <h3 class="text-blue-400 font-medium">{{ apartado.nombreCliente }}</h3>
-                <p class="text-xs text-gray-400">Código: {{ apartado.codigoCliente }}</p>
+                <h3 class="text-sky-600 dark:text-sky-400 font-medium">{{ apartado.nombreCliente }}</h3>
+                <p class="text-xs text-slate-600 dark:text-gray-400">Código: {{ apartado.codigoCliente }}</p>
               </div>
               <span [ngClass]="{
                 'bg-green-900 text-green-200': apartado.estado === 'vigente',
@@ -129,20 +129,20 @@
             
             <div class="grid grid-cols-2 gap-2 mt-3">
               <div>
-                <p class="text-xs text-gray-400">Cantidad Productos:</p>
-                <p class="text-sm text-gray-300">{{ apartado.cantidadProductos }}</p>
+                <p class="text-xs text-slate-600 dark:text-gray-400">Cantidad Productos:</p>
+                <p class="text-sm text-slate-700 dark:text-gray-300">{{ apartado.cantidadProductos }}</p>
               </div>
               <div>
-                <p class="text-xs text-gray-400">Fecha Vencimiento:</p>
-                <p class="text-sm text-gray-300">{{ apartado.fechaVencimiento | date:'dd/MM/yyyy' }}</p>
+                <p class="text-xs text-slate-600 dark:text-gray-400">Fecha Vencimiento:</p>
+                <p class="text-sm text-slate-700 dark:text-gray-300">{{ apartado.fechaVencimiento | date:'dd/MM/yyyy' }}</p>
               </div>
               <div>
-                <p class="text-xs text-gray-400">Saldo Original:</p>
-                <p class="text-sm text-gray-300">₡{{ apartado.saldoOriginal | number:'1.2-2' }}</p>
+                <p class="text-xs text-slate-600 dark:text-gray-400">Saldo Original:</p>
+                <p class="text-sm text-slate-700 dark:text-gray-300">₡{{ apartado.saldoOriginal | number:'1.2-2' }}</p>
               </div>
               <div>
-                <p class="text-xs text-gray-400">Saldo Pendiente:</p>
-                <p class="text-sm text-gray-300">₡{{ apartado.saldoPendiente | number:'1.2-2' }}</p>
+                <p class="text-xs text-slate-600 dark:text-gray-400">Saldo Pendiente:</p>
+                <p class="text-sm text-slate-700 dark:text-gray-300">₡{{ apartado.saldoPendiente | number:'1.2-2' }}</p>
               </div>
             </div>
             
@@ -161,7 +161,7 @@
           </div>
           
           <!-- Empty state for mobile -->
-          <div *ngIf="filteredApartados.length === 0" class="p-8 text-center text-gray-400">
+          <div *ngIf="filteredApartados.length === 0" class="p-8 text-center text-slate-600 dark:text-gray-400">
             No se encontraron apartados pendientes con los criterios de búsqueda.
           </div>
         </div>
@@ -169,7 +169,7 @@
       
       <!-- Back Button -->
       <div class="mt-8 flex justify-start">
-        <button [routerLink]="['/cuentas-cobrar-opciones']" class="flex items-center px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors">
+        <button [routerLink]="['/cuentas-cobrar-opciones']" class="app-nav-btn">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
@@ -183,36 +183,36 @@
     <div *ngIf="showPaymentModal" class="fixed inset-0 z-[9999] overflow-y-auto" style="position: fixed; isolation: isolate;" aria-labelledby="modal-title" role="dialog" aria-modal="true">
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <!-- Background overlay -->
-        <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity z-[9998]" style="position: fixed;" aria-hidden="true" (click)="closePaymentModal()"></div>
+        <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity z-[9998]" style="position: fixed;" aria-hidden="true" (click)="closePaymentModal()"></div>
 
         <!-- Modal panel -->
-        <div class="inline-block align-bottom bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-700 relative z-[9999]">
-          <div class="bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
+        <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-700 relative z-[9999]">
+          <div class="bg-slate-100 dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
             <div class="flex justify-between items-center mb-4">
-              <h3 class="text-xl leading-6 font-medium text-blue-400" id="modal-title">
+              <h3 class="text-xl leading-6 font-medium text-sky-600 dark:text-sky-400" id="modal-title">
                 Realizar Pago de Apartado
               </h3>
               <button 
                 type="button" 
                 class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
                 (click)="closePaymentModal()">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 dark:text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
 
             <!-- Payment Info -->
-            <div class="bg-gray-900 rounded-lg p-4 mb-6">
+            <div class="bg-slate-50 dark:bg-gray-900 rounded-lg p-4 mb-6 border border-slate-200 dark:border-gray-700">
               <div class="grid grid-cols-2 gap-4 mb-4">
                 <div>
-                  <label class="block text-sm font-medium text-gray-400 mb-1">Monto Original</label>
-                  <div class="text-lg font-bold text-blue-400">
+                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Monto Original</label>
+                  <div class="text-lg font-bold text-sky-600 dark:text-sky-400">
                     ₡{{selectedApartado?.totalamount | number:'1.2-2'}}
                   </div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-400 mb-1">Monto Pendiente</label>
+                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Monto Pendiente</label>
                   <div class="text-lg font-bold text-yellow-400">
                     ₡{{selectedApartado?.pendingamount | number:'1.2-2'}}
                   </div>
@@ -223,10 +223,10 @@
               <div class="space-y-4">
                 <!-- Efectivo -->
                 <div>
-                  <label class="block text-sm font-medium text-gray-400 mb-1">Monto en Efectivo</label>
+                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Monto en Efectivo</label>
                   <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <span class="text-gray-400">₡</span>
+                      <span class="text-slate-600 dark:text-gray-400">₡</span>
                     </div>
                     <input 
                       type="number" 
@@ -239,10 +239,10 @@
 
                 <!-- Tarjeta/SINPE/Transferencia -->
                 <div>
-                  <label class="block text-sm font-medium text-gray-400 mb-1">Tarjeta/SINPE/Transferencia</label>
+                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Tarjeta/SINPE/Transferencia</label>
                   <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <span class="text-gray-400">₡</span>
+                      <span class="text-slate-600 dark:text-gray-400">₡</span>
                     </div>
                     <input 
                       type="number" 
@@ -253,10 +253,10 @@
                   </div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-400 mb-1">SINPE</label>
+                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">SINPE</label>
                   <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <span class="text-gray-400">₡</span>
+                      <span class="text-slate-600 dark:text-gray-400">₡</span>
                     </div>
                     <input 
                       type="number" 
@@ -267,10 +267,10 @@
                   </div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-400 mb-1">Transferencia</label>
+                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Transferencia</label>
                   <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <span class="text-gray-400">₡</span>
+                      <span class="text-slate-600 dark:text-gray-400">₡</span>
                     </div>
                     <input 
                       type="number" 
@@ -283,7 +283,7 @@
 
                 <!-- Total a Pagar -->
                 <div>
-                  <label class="block text-sm font-medium text-gray-400 mb-1">Total a Pagar</label>
+                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Total a Pagar</label>
                   <div class="text-lg font-bold text-green-400">
                     ₡{{paymentAmount | number:'1.2-2'}}
                   </div>
@@ -314,48 +314,48 @@
     <div *ngIf="showDetailsModal" class="fixed inset-0 z-[9999] overflow-y-auto" style="position: fixed; isolation: isolate;" aria-labelledby="modal-title" role="dialog" aria-modal="true">
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <!-- Background overlay -->
-        <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity z-[9998]" style="position: fixed;" aria-hidden="true" (click)="closeDetailsModal()"></div>
+        <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity z-[9998]" style="position: fixed;" aria-hidden="true" (click)="closeDetailsModal()"></div>
   
         <!-- Modal panel -->
-        <div class="inline-block align-bottom bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full border border-gray-700 relative z-[9999]">
-          <div class="bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
+        <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full border border-gray-700 relative z-[9999]">
+          <div class="bg-slate-100 dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
             <div class="flex justify-between items-center mb-4">
-              <h3 class="text-xl leading-6 font-medium text-blue-400" id="modal-title">
+              <h3 class="text-xl leading-6 font-medium text-sky-600 dark:text-sky-400" id="modal-title">
                 Detalles de la Factura
               </h3>
               <button 
                 type="button" 
                 class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
                 (click)="closeDetailsModal()">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 dark:text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
   
             <!-- Información de la Factura -->
-            <div class="bg-gray-900 rounded-lg p-4 mb-6">
+            <div class="bg-slate-50 dark:bg-gray-900 rounded-lg p-4 mb-6 border border-slate-200 dark:border-gray-700">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label class="block text-sm font-medium text-gray-400 mb-1">Cliente</label>
+                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Cliente</label>
                   <div class="text-lg font-medium text-white">
                     {{selectedApartado?.customername}}
                   </div>
-                  <div class="text-sm text-gray-400">
+                  <div class="text-sm text-slate-600 dark:text-gray-400">
                     Cédula: {{selectedApartado?.cedula}}
                   </div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-400 mb-1">Factura</label>
+                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Factura</label>
                   <div class="text-lg font-medium text-white">
                     {{selectedApartado?.invoiceconsecutive}}
                   </div>
-                  <div class="text-sm text-gray-400">
+                  <div class="text-sm text-slate-600 dark:text-gray-400">
                     Fecha: {{selectedApartado?.createddatetime | date:'dd/MM/yyyy'}}
                   </div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-400 mb-1">Estado</label>
+                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Estado</label>
                   <div class="flex items-center">
                     <span [ngClass]="{
                       'bg-green-900 text-green-200': selectedApartado?.estado_vencimiento === 'Al día',
@@ -365,7 +365,7 @@
                       {{selectedApartado?.estado_vencimiento}}
                     </span>
                   </div>
-                  <div class="text-sm text-gray-400 mt-1">
+                  <div class="text-sm text-slate-600 dark:text-gray-400 mt-1">
                     Vence: {{selectedApartado?.duedate | date:'dd/MM/yyyy'}}
                   </div>
                 </div>
@@ -373,19 +373,19 @@
               
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 border-t border-gray-700 pt-4">
                 <div>
-                  <label class="block text-sm font-medium text-gray-400 mb-1">Monto Original</label>
-                  <div class="text-lg font-medium text-blue-400">
+                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Monto Original</label>
+                  <div class="text-lg font-medium text-sky-600 dark:text-sky-400">
                     ₡{{selectedApartado?.totalamount | number:'1.2-2'}}
                   </div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-400 mb-1">Monto Pagado</label>
+                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Monto Pagado</label>
                   <div class="text-lg font-medium text-green-400">
                     ₡{{selectedApartado?.totalamount - selectedApartado?.pendingamount | number:'1.2-2'}}
                   </div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-400 mb-1">Monto Pendiente</label>
+                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Monto Pendiente</label>
                   <div class="text-lg font-medium text-yellow-400">
                     ₡{{selectedApartado?.pendingamount | number:'1.2-2'}}
                   </div>
@@ -394,37 +394,37 @@
             </div>
   
             <!-- Tabla de Detalles de Artículos -->
-            <div class="bg-gray-900 rounded-lg overflow-hidden">
-              <h4 class="text-lg font-medium text-blue-400 p-4 border-b border-gray-700">Artículos en la Factura</h4>
+            <div class="bg-slate-50 dark:bg-gray-900 rounded-lg overflow-hidden border border-slate-200 dark:border-gray-700">
+              <h4 class="text-lg font-medium text-sky-600 dark:text-sky-400 p-4 border-b border-gray-700">Artículos en la Factura</h4>
               
               <!-- Vista Desktop -->
               <div class="hidden md:block overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-700">
-                  <thead class="bg-gray-800">
+                  <thead class="bg-slate-100 dark:bg-gray-800">
                     <tr>
-                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Código</th>
-                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Descripción</th>
-                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Cantidad</th>
-                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Precio Unitario</th>
-                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Subtotal</th>
-                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Impuesto</th>
-                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Total</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Código</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Descripción</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Cantidad</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Precio Unitario</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Subtotal</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Impuesto</th>
+                      <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Total</th>
                     </tr>
                   </thead>
-                  <tbody class="bg-gray-900 divide-y divide-gray-700">
+                  <tbody class="bg-slate-50/90 dark:bg-gray-900 divide-y divide-slate-200 dark:divide-gray-700">
                     <tr *ngFor="let item of itemDetails">
-                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{item.itemid}}</td>
-                      <td class="px-6 py-4 text-sm text-gray-300">{{item.itemname}}</td>
-                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{item.quantity}}</td>
-                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{item.salesprice | number:'1.2-2'}}</td>
-                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{item.subtotal | number:'1.2-2'}}</td>
-                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{(item.subtotal * 0.13) | number:'1.2-2'}}</td>
-                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">₡{{item.total | number:'1.2-2'}}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{item.itemid}}</td>
+                      <td class="px-6 py-4 text-sm text-slate-700 dark:text-gray-300">{{item.itemname}}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{item.quantity}}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{item.salesprice | number:'1.2-2'}}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{item.subtotal | number:'1.2-2'}}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{(item.subtotal * 0.13) | number:'1.2-2'}}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{item.total | number:'1.2-2'}}</td>
                     </tr>
                     
                     <!-- Estado vacío -->
                     <tr *ngIf="!itemDetails || itemDetails.length === 0">
-                      <td colspan="7" class="px-6 py-10 text-center text-gray-400">
+                      <td colspan="7" class="px-6 py-10 text-center text-slate-600 dark:text-gray-400">
                         No hay detalles disponibles para esta factura.
                       </td>
                     </tr>
@@ -438,35 +438,35 @@
                   <div class="flex justify-between items-start mb-2">
                     <div>
                       <h3 class="text-white font-medium">{{item.itemname}}</h3>
-                      <p class="text-xs text-gray-400">Código: {{item.itemid}}</p>
+                      <p class="text-xs text-slate-600 dark:text-gray-400">Código: {{item.itemid}}</p>
                     </div>
                     <div class="text-right">
-                      <p class="text-sm text-blue-400">{{item.quantity}} unidades</p>
+                      <p class="text-sm text-sky-600 dark:text-sky-400">{{item.quantity}} unidades</p>
                     </div>
                   </div>
                   
                   <div class="grid grid-cols-2 gap-2 mt-3">
                     <div>
-                      <p class="text-xs text-gray-400">Precio Unitario:</p>
-                      <p class="text-sm text-gray-300">₡{{item.salesprice | number:'1.2-2'}}</p>
+                      <p class="text-xs text-slate-600 dark:text-gray-400">Precio Unitario:</p>
+                      <p class="text-sm text-slate-700 dark:text-gray-300">₡{{item.salesprice | number:'1.2-2'}}</p>
                     </div>
                     <div>
-                      <p class="text-xs text-gray-400">Subtotal:</p>
-                      <p class="text-sm text-gray-300">₡{{item.subtotal | number:'1.2-2'}}</p>
+                      <p class="text-xs text-slate-600 dark:text-gray-400">Subtotal:</p>
+                      <p class="text-sm text-slate-700 dark:text-gray-300">₡{{item.subtotal | number:'1.2-2'}}</p>
                     </div>
                     <div>
-                      <p class="text-xs text-gray-400">Impuesto:</p>
-                      <p class="text-sm text-gray-300">₡{{item.tax | number:'1.2-2'}}</p>
+                      <p class="text-xs text-slate-600 dark:text-gray-400">Impuesto:</p>
+                      <p class="text-sm text-slate-700 dark:text-gray-300">₡{{item.tax | number:'1.2-2'}}</p>
                     </div>
                     <div>
-                      <p class="text-xs text-gray-400">Total:</p>
+                      <p class="text-xs text-slate-600 dark:text-gray-400">Total:</p>
                       <p class="text-sm text-green-400 font-medium">₡{{item.total | number:'1.2-2'}}</p>
                     </div>
                   </div>
                 </div>
                 
                 <!-- Estado vacío para móvil -->
-                <div *ngIf="!itemDetails || itemDetails.length === 0" class="p-8 text-center text-gray-400">
+                <div *ngIf="!itemDetails || itemDetails.length === 0" class="p-8 text-center text-slate-600 dark:text-gray-400">
                   No hay detalles disponibles para esta factura.
                 </div>
               </div>
@@ -474,7 +474,7 @@
           </div>
           
           <!-- Botones de acción -->
-          <div class="bg-gray-900 px-4 py-3 sm:px-6 flex justify-end">
+          <div class="bg-slate-100 dark:bg-gray-900 px-4 py-3 sm:px-6 flex justify-end border-t border-slate-200 dark:border-gray-800">
             <button 
               type="button"
               (click)="closeDetailsModal()" 
@@ -489,7 +489,7 @@
     <div *ngIf="showPaymentReportModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true"> 
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0"> 
         <!-- Background overlay --> 
-        <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" (click)="closePaymentReportModal()"></div> 
+        <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="closePaymentReportModal()"></div> 
      
         <!-- Modal panel --> 
         <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full relative z-[9999]"> 
