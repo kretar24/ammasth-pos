@@ -600,7 +600,7 @@ calculateSpecificDueDate(daysToAdd: number): string {
 
 async createMovement (itemid: string, quantity: number, docType: string, invoice: string) {
   if (docType === 'Apartado') {
-    const result2 = await this.supabase.createItemMovementWithOrigin(itemid, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, environment.ALMACEN, environment.UBICACION, environment.APARTADO, quantity, this.companyId);
+    const result2 = await this.supabase.createItemMovementWithOrigin(itemid, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, environment.ALMACEN, environment.UBICACION, environment.APARTADO, quantity, this.companyId, 'Apartado: ' + invoice);
   } else {
     const result = await this.supabase.createItemMovementWithoutDestiny(itemid, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, quantity, this.companyId, invoice);
   }

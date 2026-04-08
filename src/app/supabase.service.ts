@@ -393,7 +393,7 @@ export class SupabaseService {
     return data;
   }
 
-  async createItemMovementWithOrigin (itemId: string, warehousenameorigin: string, locationnameorigin: string, shelfnameorigin: string, warehousename: string, locationname: string, shelfname: string, quantity: number, companyId: number) {
+  async createItemMovementWithOrigin (itemId: string, warehousenameorigin: string, locationnameorigin: string, shelfnameorigin: string, warehousename: string, locationname: string, shelfname: string, quantity: number, companyId: number, notes: string = '') {
     const { data, error } = await this.supabase.rpc('move_item_with_origin_and_destiny', {
                                                         itemid: itemId,
                                                         warehouseorigin: warehousenameorigin,
@@ -404,6 +404,7 @@ export class SupabaseService {
                                                         shelfdestiny: shelfname,
                                                         quantity: quantity,
                                                         companyid: companyId,
+                                                        notes: notes
                                                       });
 
     if (error) {
