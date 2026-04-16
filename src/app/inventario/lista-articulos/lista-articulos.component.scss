@@ -1,0 +1,71 @@
+/* Mantener alineado con los estilos embebidos en imprimirEtiqueta() (mismos tamaños en pt). */
+.etiqueta-preview {
+  width: 30mm;
+  height: 45mm;
+  max-width: 30mm;
+  box-sizing: border-box;
+  padding: 1.5mm;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  border: 1px solid #ccc;
+  border-radius: 2mm;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.etiqueta-preview__titulo {
+  margin: 0 0 0.35mm 0;
+  padding: 0;
+  text-align: center;
+  font-size: 7pt;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.etiqueta-preview__nombre {
+  margin: 0 0 0.35mm 0;
+  padding: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 5.75pt;
+  font-weight: 700;
+  line-height: 1.12;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+
+.etiqueta-preview__precio {
+  margin: 0 0 0.45mm 0;
+  padding: 0;
+  text-align: center;
+  font-size: 9pt;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.etiqueta-preview__barcode {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  width: 100%;
+  margin-top: 0;
+  min-height: 0;
+}
+
+.etiqueta-preview__barcode svg {
+  max-width: 100%;
+  height: auto;
+  max-height: 18mm;
+}

@@ -159,7 +159,17 @@
             <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
               Vista previa de etiqueta
             </h3>
-            <div class="flex space-x-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="flex items-center gap-2 text-sm text-gray-700">
+                <span>Cantidad</span>
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  [(ngModel)]="etiquetaCantidad"
+                  class="w-20 rounded border border-gray-300 px-2 py-1 text-gray-900"
+                />
+              </label>
               <button 
                 (click)="imprimirEtiqueta()" 
                 class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
@@ -175,23 +185,16 @@
               </button>
             </div>
           </div>
+          <p class="text-xs text-gray-500 mb-3">
+            Rollo de dos columnas: la impresión coloca hasta dos etiquetas por fila; si la cantidad es impar, la última fila deja la segunda columna en blanco (como BarTender).
+          </p>
           <div class="flex justify-center">
-            <div id="etiquetaParaImprimir" class="border border-gray-300 bg-white" style="width: 30mm; height: 45mm; max-width: 30mm; overflow: hidden; padding: 2mm; transform: rotate(90deg); transform-origin: top left; position: relative; left: 30mm;">
-              <div class="text-center" style="margin-bottom: 1mm;">
-                <h1 class="font-bold text-blue-600" style="margin: 0; font-size: 10pt;">Happy Place</h1>
-              </div>
-              <div class="text-center" style="margin-bottom: 1mm;">
-                <h2 class="font-bold" style="margin: 0; font-size: 9pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ selectedArticulo?.itemname }}</h2>
-              </div>
-              
-              <!-- Barcode con tamaño ajustado -->
-              <div class="flex justify-center" style="margin: 1mm 0;">
-                <svg #barcodeElement style="max-width: 90mm; height: 14mm;"></svg>
-              </div>
-              
-              <div style="margin-top: 1mm; display: flex; justify-content: space-between; align-items: center; padding: 0 1mm;">
-                <p style="margin: 0; font-size: 8pt; color: #4b5563; display: inline-block;">Código: {{ selectedArticulo?.itemid }}</p>
-                <p style="margin: 0; font-size: 11pt; font-weight: bold; color: #2563eb; display: inline-block;">₡{{ selectedArticulo?.price | number:'1.0-0' }}</p>
+            <div id="etiquetaParaImprimir" class="etiqueta-preview border border-gray-300">
+              <div class="etiqueta-preview__titulo">HAPPY PLACE</div>
+              <div class="etiqueta-preview__nombre">{{ selectedArticulo?.itemname }}</div>
+              <div class="etiqueta-preview__precio">{{ formatPrecioEtiqueta(selectedArticulo?.price) }}</div>
+              <div class="etiqueta-preview__barcode">
+                <svg #barcodeElement></svg>
               </div>
             </div>
           </div>
