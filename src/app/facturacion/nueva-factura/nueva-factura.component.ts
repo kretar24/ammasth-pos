@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -131,7 +131,7 @@ export class NuevaFacturaComponent {
   nombreFactura: string = '';
   calculaiva: boolean = false;
 
-  constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router) { }
+  constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router, private cdr: ChangeDetectorRef) { }
 
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
@@ -375,13 +375,24 @@ export class NuevaFacturaComponent {
   // Payment Methods
   async openPaymentModal() {
     if (!this.selectedClient || this.items.length === 0) return;
+    this.metodoPagoEfectivo = false;
+    this.metodoPagoSinpe = false;
+    this.metodoPagoTarjeta = false;
+    this.metodoPagoTransferencia = false;
+    this.montoEfectivo = 0;
+    this.montoSinpe = 0;
+    this.montoTarjeta = 0;
+    this.montoTransferencia = 0;
+    this.referenceSinpe = '';
+    this.referenceTarjeta = '';
+    this.referenceTransferencia = '';
     await this.loadSaldoAFavor();
     this.showPaymentModal = true;
     this.paymentMethod = '';
     this.cashAmount = 0;
     this.cashChange = 0;
     this.referenceNumber = '';
-    this.usarSaldoAFavor = false; 
+    this.usarSaldoAFavor = false;
   }
 
  async crearDovolucion() {
@@ -549,22 +560,25 @@ async completePayment() {
     const dueDate = this.calculateDueDate(daysToAdd);
     this.dueDateGlobal = dueDate;
     const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, pendingAmountForThis, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId, docType, dueDate);
-
-    if (result !== null) {
-      for (const item of this.items) {
-        const discountLocal = item.discount === null || item.discount === undefined ? 0 : item.discount;
-        const lineAmount = item.price * (item.quantity  * (1 - (discountLocal/100)));
-        const linea = await this.supabase.createInvoiceDetailByCompany(result, item.price, ((item.price * item.quantity) * 0.13), discountLocal, lineAmount,  item.quantity, item.itemid, this.companyId);
-        if (linea === 'Linea creada correctamente')
-          await this.createMovement(item.itemid, item.quantity, docType, formattedId);
-      }
+    if (result === null || result === undefined) {
+      throw new Error('No se pudo crear la cabecera de la factura.');
     }
+
+    for (const item of this.items) {
+      const discountLocal = item.discount === null || item.discount === undefined ? 0 : item.discount;
+      const lineAmount = item.price * (item.quantity  * (1 - (discountLocal/100)));
+      const linea = await this.supabase.createInvoiceDetailByCompany(result, item.price, ((item.price * item.quantity) * 0.13), discountLocal, lineAmount,  item.quantity, item.itemid, this.companyId);
+      if (linea !== 'Linea creada correctamente') {
+        throw new Error(`Error al guardar el producto: ${item.itemname}`);
+      }
+      await this.createMovement(item.itemid, item.quantity, docType, formattedId);
+    }
+
     const result2 = await this.supabase.updateSequenceByCompany("Factura", this.companyId);
 
     if (this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado) || this.isApartado) {
       await this.createPayment(result);
     }
-    this.isProcessingPayment = false;
     await this.showInvoiceReceipt();
     this.closePaymentModal();
   }
@@ -599,10 +613,14 @@ calculateSpecificDueDate(daysToAdd: number): string {
 
 
 async createMovement (itemid: string, quantity: number, docType: string, invoice: string) {
+  let movResult;
   if (docType === 'Apartado') {
-    const result2 = await this.supabase.createItemMovementWithOrigin(itemid, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, environment.ALMACEN, environment.UBICACION, environment.APARTADO, quantity, this.companyId, 'Apartado: ' + invoice);
+    movResult = await this.supabase.createItemMovementWithOrigin(itemid, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, environment.ALMACEN, environment.UBICACION, environment.APARTADO, quantity, this.companyId, 'Apartado: ' + invoice);
   } else {
-    const result = await this.supabase.createItemMovementWithoutDestiny(itemid, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, quantity, this.companyId, invoice);
+    movResult = await this.supabase.createItemMovementWithoutDestiny(itemid, environment.ALMACEN, environment.UBICACION, environment.ESTANTE, quantity, this.companyId, invoice);
+  }
+  if (movResult === null || movResult === undefined) {
+    throw new Error('Error al registrar el movimiento de inventario.');
   }
 }
 
@@ -619,10 +637,16 @@ async createPayment(invoiceid: number) {
   const formattedId = 'RE-' + String(paymentSequence).padStart(9, '0');
   
   if (this.usarSaldoAFavor) {
-    const result = await this.supabase.createPaymentByCompany(this.totalConSaldo, formattedId, this.selectedClient.customerid, this.companyId)
+    const result = await this.supabase.createPaymentByCompany(this.totalConSaldo, formattedId, this.selectedClient.customerid, this.companyId);
+    if (result === null || result === undefined) {
+      throw new Error('No se pudo crear el recibo de pago.');
+    }
 
     if (montoRecibo > 0) {
       const resultLine = await this.supabase.createTransactionByCompany(String(invoiceid), montoRecibo, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
+      if (resultLine === null || resultLine === undefined) {
+        throw new Error('No se pudo registrar la transacción de pago.');
+      }
       const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
       if (this.montoEfectivo > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo, this.companyId, '');
@@ -657,8 +681,14 @@ async createPayment(invoiceid: number) {
     }
   } else {
     const result = await this.supabase.createPaymentByCompany(montoRecibo, formattedId, this.selectedClient.customerid, this.companyId);
+    if (result === null || result === undefined) {
+      throw new Error('No se pudo crear el recibo de pago.');
+    }
     if (montoRecibo > 0) {
       const resultLine = await this.supabase.createTransactionByCompany(String(invoiceid), montoRecibo, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
+      if (resultLine === null || resultLine === undefined) {
+        throw new Error('No se pudo registrar la transacción de pago.');
+      }
       const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
       if (this.montoEfectivo > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo - this.cashChange, this.companyId, '');
@@ -696,6 +726,12 @@ async resetForm() {
   this.isApartado = false;
   this.numeroFacturaDevolucion = '';
   this.esDevolucion = false;
+  this.newProduct = { code: '', name: '', price: null, stock: null, quantity: null, discount: 0 };
+  this.usarSaldoAFavor = false;
+  this.saldoAplicado = 0;
+  this.totalConSaldo = 0;
+  this.saldoAFavor = 0;
+  this.transSaldoAFavorList = [];
   this.calculateTotals();
   await this.loadArticulos();
   await this.loadClients();
@@ -784,10 +820,14 @@ async resetForm() {
   // Show the invoice receipt modal
 async showInvoiceReceipt() {
   this.showInvoiceReceiptModal = true;
-  // Wait for the DOM to update
+  this.cdr.detectChanges();
   setTimeout(() => {
-    this.generateInvoiceBarcode();
-  }, 100);
+    try {
+      this.generateInvoiceBarcode();
+    } catch (e) {
+      console.warn('Error al generar código de barras:', e);
+    }
+  }, 150);
 }
 
 // Close the invoice receipt modal
@@ -798,6 +838,10 @@ closeInvoiceReceiptModal(): void {
 
 printInvoiceReceipt() {
   const printContent = document.getElementById('invoiceReceiptForPrinting');
+  if (!printContent) {
+    alert('No se pudo acceder al contenido de la factura para imprimir.');
+    return;
+  }
   const iframe = this.printFrame.nativeElement;
   const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
   
