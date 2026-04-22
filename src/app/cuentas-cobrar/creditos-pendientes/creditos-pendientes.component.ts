@@ -133,27 +133,40 @@ export class CreditosPendientesComponent implements OnInit {
   // Método para procesar el pago
   async processPayment(){
     if (!this.isPaymentValid()) return;
-    
-    const consecutive = await this.supabase.getSequenceByCompany('Recibo', this.companyId);
-    const formattedId = 'RE-' + String(consecutive).padStart(9, '0');
 
-    const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedCredit.customerid, this.companyId)
+    try {
+      const consecutive = await this.supabase.getSequenceByCompany('Recibo', this.companyId);
+      const formattedId = 'RE-' + String(consecutive).padStart(9, '0');
 
-    const resultLine = await this.supabase.createTransactionByCompany(String(this.selectedCredit.invoiceid), this.paymentAmount, 0, result, this.selectedCredit.customerid, this.companyId, 'Recibo');
+      const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedCredit.customerid, this.companyId)
 
-    if (this.cashPaymentAmount > 0) {
-      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId, '');
+      await this.supabase.createTransactionByCompany(String(this.selectedCredit.invoiceid), this.paymentAmount, 0, result, this.selectedCredit.customerid, this.companyId, 'Recibo');
+
+      if (this.cashPaymentAmount > 0) {
+        await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId, '');
+      }
+
+      if (this.cardPaymentAmount > 0) {
+        await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.cardPaymentAmount, this.companyId, '');
+      }
+
+      if (this.sinpePaymentAmount > 0) {
+        await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.sinpePaymentAmount, this.companyId, '');
+      }
+
+      if (this.transferPaymentAmount > 0) {
+        await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.transferPaymentAmount, this.companyId, '');
+      }
+
+      await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
+      alert('Pago creado correctamente');
+      this.showPaymentReportModal = true;
+      await this.loadCreditos();
+      this.closePaymentModal();
+    } catch (error) {
+      console.error('Error al procesar el pago:', error);
+      alert('Error al procesar el pago. Por favor, inténtalo de nuevo.');
     }
-
-    if (this.cardPaymentAmount > 0) {
-      const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta', this.cardPaymentAmount, this.companyId, '');
-    }
-
-    const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
-    alert('Pago creado correctamente');
-    this.showPaymentReportModal = true;
-    await this.loadCreditos();
-    this.closePaymentModal();
   }
 
     getTotalPendiente(): number {
