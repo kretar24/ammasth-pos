@@ -1070,6 +1070,16 @@
                   <span style="width: 25mm; text-align: right;">₡{{total - cashAmount | number:'1.0-0'}}</span>
                 </div>
               </div>
+              <div *ngIf="cashAmount > 0" style="margin-top: 10px; border-top: 1px dashed #000; padding-top: 5px;">
+                <div style="display: flex; justify-content: flex-start; margin-bottom: 5px;">
+                  <span style="width: 25mm;">RECIBIDO:</span>
+                  <span style="width: 25mm; text-align: right;">₡{{cashAmount | number:'1.0-0'}}</span>
+                </div>
+                <div *ngIf="cashChange > 0" style="display: flex; justify-content: flex-start;">
+                  <span style="width: 25mm;">VUELTO:</span>
+                  <span style="width: 25mm; text-align: right;">₡{{cashChange | number:'1.0-0'}}</span>
+                </div>
+              </div>
             </div>
         
             <!-- Método de pago -->
