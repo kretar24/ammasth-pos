@@ -338,7 +338,6 @@ export class NuevaFacturaComponent {
 
   // Calculation Methods
   calculateTotals() {
-    debugger;
   // Calculate subtotal without tax
   this.subtotalWithoutTax = this.items.reduce((sum, item) => {
     let priceWithoutTax;
@@ -837,160 +836,113 @@ closeInvoiceReceiptModal(): void {
 }
 
 printInvoiceReceipt() {
-  const printContent = document.getElementById('invoiceReceiptForPrinting');
-  if (!printContent) {
-    alert('No se pudo acceder al contenido de la factura para imprimir.');
-    return;
+  try {
+    const printContent = document.getElementById('invoiceReceiptForPrinting');
+    if (!printContent) {
+      alert('No se pudo acceder al contenido de la factura para imprimir.');
+      return;
+    }
+    if (!this.printFrame) return;
+
+    const iframe = this.printFrame.nativeElement;
+    const iframeDocument = iframe.contentDocument || iframe.contentWindow?.document;
+    if (!iframeDocument) return;
+
+    const printStyles = `
+      <style>
+        @page {
+          size: 80mm auto;
+          margin: 0mm;
+        }
+        body {
+          font-family: 'Courier New', monospace;
+          font-size: 12px;
+          margin: 0;
+          padding: 3mm;
+          width: 74mm;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+          color-adjust: exact;
+          font-weight: 600;
+          -webkit-font-smoothing: none;
+        }
+        .receipt { width: 100%; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .font-bold { font-weight: 700; }
+        .border-t, .border-b {
+          border-top: 1px dashed #000;
+          border-bottom: 1px dashed #000;
+          margin: 2mm 0;
+        }
+        .detail-header {
+          display: grid;
+          grid-template-columns: 30mm 10mm 15mm 15mm;
+          border-bottom: 1px dashed #000;
+          padding: 1mm 0;
+          font-weight: 700;
+          margin-bottom: 2mm;
+        }
+        .detail-row {
+          display: grid;
+          grid-template-columns: 30mm 10mm 15mm 15mm;
+          padding: 1mm 0;
+          border-bottom: 1px dotted #000;
+        }
+        .totals-section {
+          margin-top: 3mm;
+          border-top: 1px dashed #000;
+          padding-top: 2mm;
+        }
+        .total-row { display: flex; justify-content: flex-start; padding: 1mm 0; }
+        .total-label { font-weight: 700; width: 25mm; }
+        .total-amount { width: 25mm; text-align: right; }
+        .footer { text-align: center; margin-top: 5mm; font-size: 13px; font-weight: 700; }
+      </style>
+    `;
+
+    iframeDocument.open();
+    iframeDocument.write(`
+      <html>
+        <head>
+          <title>Factura #${this.invoiceNumber}</title>
+          ${printStyles}
+        </head>
+        <body>
+          <div class="receipt">
+            ${printContent.innerHTML}
+          </div>
+        </body>
+      </html>
+    `);
+    iframeDocument.close();
+
+    setTimeout(() => {
+      try {
+        iframe.contentWindow?.focus();
+
+        const handleAfterPrint = () => {
+          iframe.contentWindow?.removeEventListener('afterprint', handleAfterPrint);
+          setTimeout(() => {
+            try {
+              iframe.contentWindow?.print();
+            } catch (e) {
+              console.error('Error al imprimir copia:', e);
+            }
+          }, 300);
+        };
+
+        iframe.contentWindow?.addEventListener('afterprint', handleAfterPrint);
+        iframe.contentWindow?.print();
+      } catch (e) {
+        console.error('Error al ejecutar impresión:', e);
+      }
+    }, 250);
+
+  } catch (e) {
+    console.error('Error al preparar impresión:', e);
+    alert('Ocurrió un error al preparar la impresión. Puede cerrar la factura con el botón Cerrar.');
   }
-  const iframe = this.printFrame.nativeElement;
-  const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
-  
-  // Add print styles
-  const printStyles = `
-    <style>
-          @page {
-      size: 80mm 150mm;  /* Establecer un tamaño fijo para cada página */
-      margin: 0;
-    }
-    body {
-      font-family: 'Courier New', monospace;
-      font-size: 12px;
-      margin: 0;
-      padding: 3mm;
-      width: 74mm;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-      color-adjust: exact;
-      font-weight: 600;
-      -webkit-font-smoothing: none;
-    }
-    .receipt-copy {
-      height: 150mm;  /* Altura fija igual al tamaño de página */
-      page-break-after: always !important;
-      page-break-inside: avoid !important;
-      display: block;
-      position: relative;
-      overflow: hidden;
-    }
-    .receipt-copy:last-child {
-      page-break-after: avoid;
-    }
-      @page {
-        size: 80mm auto;
-        margin: 0mm;
-      }
-      body {
-        font-family: 'Courier New', monospace;
-        font-size: 12px;
-        margin: 0;
-        padding: 3mm;
-        width: 74mm;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        color-adjust: exact;
-        font-weight: 600;
-        -webkit-font-smoothing: none;
-      }
-      .receipt {
-        width: 100%;
-      }
-      .text-center {
-        text-align: center;
-      }
-      .text-right {
-        text-align: right;
-      }
-      .font-bold {
-        font-weight: 700;
-      }
-      .border-t, .border-b {
-        border-top: 1px dashed #000;
-        border-bottom: 1px dashed #000;
-        margin: 2mm 0;
-      }
-      /* Estilos para el detalle de productos */
-      .detail-header {
-        display: grid;
-        grid-template-columns: 30mm 10mm 15mm 15mm;
-        border-bottom: 1px dashed #000;
-        padding: 1mm 0;
-        font-weight: 700;
-        margin-bottom: 2mm;
-      }
-      .detail-row {
-        display: grid;
-        grid-template-columns: 30mm 10mm 15mm 15mm;
-        padding: 1mm 0;
-        border-bottom: 1px dotted #000;
-      }
-      /* Estilos para los totales */
-      .totals-section {
-        margin-top: 3mm;
-        border-top: 1px dashed #000;
-        padding-top: 2mm;
-      }
-      .total-row {
-        display: flex;
-        justify-content: flex-start;
-        padding: 1mm 0;
-      }
-      .total-label {
-        font-weight: 700;
-        width: 25mm;
-      }
-      .total-amount {
-        width: 25mm;
-        text-align: right;
-      }
-      /* Estilos para el pie de página */
-      .footer {
-        text-align: center;
-        margin-top: 5mm;
-        font-size: 13px;
-        font-weight: 700;
-      }
-    </style>
-  `;
-  
-  // Set up the iframe document
-  iframeDocument.open();
-  iframeDocument.write(`
-    <html>
-      <head>
-        <title>Factura #${this.invoiceNumber}</title>
-        ${printStyles}
-      </head>
-      <body>
-        <div class="receipt">
-          ${printContent?.innerHTML || ''}
-        </div>
-      </body>
-    </html>
-  `);
-  iframeDocument.close();
-  
-  // Wait for content to load before printing
-  setTimeout(() => {
-    iframe.contentWindow.focus();
-    
-    // Función para manejar el evento afterprint
-    const handleAfterPrint = () => {
-      // Remover el listener para evitar bucles infinitos
-      iframe.contentWindow.removeEventListener('afterprint', handleAfterPrint);
-      
-      // Ejecutar la segunda impresión después de un breve delay
-      setTimeout(() => {
-        iframe.contentWindow.print();
-      }, 300);
-    };
-    
-    // Agregar listener para detectar cuando termine la primera impresión
-    iframe.contentWindow.addEventListener('afterprint', handleAfterPrint);
-    
-    // Primera impresión
-    iframe.contentWindow.print();
-    
-  }, 250);
 }
 
 

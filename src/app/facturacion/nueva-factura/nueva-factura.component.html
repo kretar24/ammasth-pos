@@ -986,18 +986,16 @@
             Vista previa de factura
           </h3>
           <div class="flex space-x-2">
-            <button 
-              (click)="printInvoiceReceipt()" 
+            <button
+              (click)="printInvoiceReceipt()"
               class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
               Imprimir
             </button>
-            <button 
-              type="button" 
-              class="rounded-full p-1 hover:bg-gray-200 focus:outline-none transition-colors"
+            <button
+              type="button"
+              class="px-3 py-1 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition-colors"
               (click)="closeInvoiceReceiptModal()">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 hover:text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              Cerrar
             </button>
           </div>
         </div>
@@ -1087,7 +1085,7 @@
               <div>MÉTODO DE PAGO: {{paymentMethod | uppercase}}</div>
               <div *ngIf="referenceNumber">REF: {{referenceNumber}}</div>
               <div *ngIf="isApartado">**APARTADO**</div>
-              <div *ngIf="isApartado || selectedClient.customertype.toLowerCase() === 'crédito'">Fecha vencimiento: {{dueDateGlobal | date:'dd/MM/yyyy'}}</div>
+              <div *ngIf="isApartado || selectedClient?.customertype?.toLowerCase() === 'crédito'">Fecha vencimiento: {{dueDateGlobal | date:'dd/MM/yyyy'}}</div>
               <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
             </div>
         
@@ -1095,7 +1093,7 @@
             <div style="text-align: center; font-size: 11px; margin-top: 10px;">
               <div>¡GRACIAS POR SU COMPRA!</div>
               <div>Cliente: {{selectedClient?.customername}}</div>
-              <div *ngIf="isApartado || selectedClient.customertype.toLowerCase() === 'crédito'">Tel: {{selectedClient?.phone}}</div>
+              <div *ngIf="isApartado || selectedClient?.customertype?.toLowerCase() === 'crédito'">Tel: {{selectedClient?.phone}}</div>
               <div>Estimado cliente, para realizar cambios tendrá un plazo de 30 días presentado la factura original y las etiquetas de la prenda.</div>
               <!-- <div *ngIf="isApartado">Apartados NO aplican para cambio.</div>
               <div *ngIf="isApartado || (selectedClient.customertype.toLowerCase() === 'crédito' && !payAsContado)">Factura de Crédito o Apartado, luego de su vencimiento aplica un 6% de interés diario del saldo actual.</div> -->
