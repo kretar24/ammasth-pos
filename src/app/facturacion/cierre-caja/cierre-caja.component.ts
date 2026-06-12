@@ -315,13 +315,18 @@ async imprimirReporte() {
   `;
   
   // Escribir el contenido y cerrar el documento
-  ventanaImpresion.document.write(htmlReport);
-  ventanaImpresion.document.close();
-  
-  // Marcar como impreso y continuar con el proceso
-  this.isReportPrinted = true;
-  await this.crearCierre(htmlReport);
-  this.cerrarModalDespuesDeImprimir();
+  try {
+    ventanaImpresion.document.write(htmlReport);
+    ventanaImpresion.document.close();
+
+    this.isReportPrinted = true;
+    await this.crearCierre(htmlReport);
+    this.cerrarModalDespuesDeImprimir();
+  } catch (error) {
+    console.error('Error al procesar el cierre de caja:', error);
+    alert('Ocurrió un error al guardar el cierre. Por favor, intente nuevamente.');
+    this.isReportPrinted = false;
+  }
 }
 
   // Agregar estos métodos a tu clase
@@ -332,7 +337,10 @@ async imprimirReporte() {
 
   cerrarModal() {
     if (!this.isReportPrinted) {
-      alert("Debe hacer la impresión del reporte para cerrar esta pantalla")
+      const confirmar = confirm("Si cierra sin imprimir, el cierre de caja no quedará guardado. ¿Desea salir de todas formas?");
+      if (confirmar) {
+        this.mostrarModal = false;
+      }
     } else {
       this.mostrarModal = false;
     }
