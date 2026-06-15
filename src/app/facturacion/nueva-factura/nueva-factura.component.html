@@ -834,8 +834,8 @@
                 </div>
                 <div class="border-t border-gray-700 my-1 pt-1 flex justify-between font-medium">
                   <span class="text-slate-700 dark:text-gray-300">Total pagado:</span>
-                  <span class="text-green-400" *ngIf="!aplicarSaldoAFavor">₡{{ cashAmount | number }}</span>
-                  <span class="text-green-400" *ngIf="aplicarSaldoAFavor">₡{{ totalConSaldo | number }}</span>
+                  <span class="text-green-400" *ngIf="!usarSaldoAFavor">₡{{ cashAmount | number }}</span>
+                  <span class="text-green-400" *ngIf="usarSaldoAFavor">₡{{ totalConSaldo | number }}</span>
                 </div>
                 <div *ngIf="cashAmount > getPayableAmount()" class="flex justify-between">
                   <span class="text-slate-700 dark:text-gray-300">Cambio:</span>

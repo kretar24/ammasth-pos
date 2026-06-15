@@ -236,7 +236,7 @@ export class NuevaFacturaComponent {
 
   addProductByBarcode() {
     if (!this.barcodeInput) return;
-    
+
     const foundProduct = this.itemList.find(item => item.itemid === this.barcodeInput);
 
     if (!foundProduct) {
@@ -245,51 +245,75 @@ export class NuevaFacturaComponent {
       this.barcodeInput = '';
       return;
     }
-    this.items.push({
-      itemid: foundProduct.itemid,
-      itemname: foundProduct.itemname,
-      price: foundProduct.price,
-      stock: foundProduct.stock,
-      quantity: 1,
-      discount: 0
-    });
+
+    this.addOrIncrementItem(foundProduct);
     this.barcodeInput = '';
     this.calculateTotals();
-    
+
     // Focus back on the barcode field
     setTimeout(() => {
       this.barcodeField.nativeElement.focus();
     }, 0);
   }
 
+  // Agrega un producto a la factura o incrementa su cantidad si ya existe,
+  // respetando el stock disponible. Centraliza la lógica usada por el escáner,
+  // la búsqueda manual y el modal de productos para evitar comportamientos divergentes.
+  private addOrIncrementItem(product: any, quantity: number = 1, discount: number = 0): void {
+    const existingItem = this.items.find(item => item.itemid === product.itemid);
+
+    if (existingItem) {
+      const nuevaCantidad = existingItem.quantity + quantity;
+      existingItem.quantity = product.stock ? Math.min(nuevaCantidad, product.stock) : nuevaCantidad;
+    } else {
+      this.items.push({
+        itemid: product.itemid,
+        itemname: product.itemname,
+        price: product.price,
+        stock: product.stock,
+        quantity: product.stock ? Math.min(quantity, product.stock) : quantity,
+        discount: discount
+      });
+    }
+  }
+
   searchProductByCode(): void {
     if (!this.newProduct.code) return;
-    
-    // In a real app, you would search for the product by code
-    // For now, we'll simulate finding a product
+
+    // Buscar el producto real en el catálogo cargado en lugar de inventar datos.
+    const foundProduct = this.itemList.find(item => item.itemid === this.newProduct.code);
+
+    if (!foundProduct) {
+      this.showProductNotFoundModal = true;
+      this.notFoundBarcode = this.newProduct.code;
+      this.newProduct = { code: '', name: '', price: null, stock: null, quantity: null, discount: 0 };
+      return;
+    }
+
     this.newProduct = {
       ...this.newProduct,
-      name: 'Producto ' + this.newProduct.code,
-      price: Math.floor(Math.random() * 100) + 10,
-      stock: Math.floor(Math.random() * 50) + 1,
-      quantity: 1
+      name: foundProduct.itemname,
+      price: foundProduct.price,
+      stock: foundProduct.stock,
+      quantity: this.newProduct.quantity || 1
     };
   }
 
   addNewProduct(): void {
     if (!this.newProduct.code || !this.newProduct.name || !this.newProduct.quantity) return;
-    
-    const productToAdd = {
-      id: Math.floor(Math.random() * 1000),
-      code: this.newProduct.code,
-      name: this.newProduct.name,
-      price: this.newProduct.price,
-      stock: this.newProduct.stock,
-      quantity: this.newProduct.quantity,
-      discount: 0, // Add default discount
-    };
-    
-    this.items.push(productToAdd);
+
+    // Solo se permite agregar productos que existan realmente en el catálogo.
+    const foundProduct = this.itemList.find(item => item.itemid === this.newProduct.code);
+
+    if (!foundProduct) {
+      this.showProductNotFoundModal = true;
+      this.notFoundBarcode = this.newProduct.code;
+      this.newProduct = { code: '', name: '', price: null, stock: null, quantity: null, discount: 0 };
+      return;
+    }
+
+    this.addOrIncrementItem(foundProduct, this.newProduct.quantity, this.newProduct.discount || 0);
+
     this.newProduct = {
       code: '',
       name: '',
@@ -362,9 +386,9 @@ export class NuevaFacturaComponent {
   }
   this.total = Math.round(this.total * 100) / 100;
 
-  if (this.isApartado) {
-    this.total = this.total * 0.33;
-  }
+  // 'total' siempre representa el monto completo de la factura. El 33% del apartado
+  // se aplica donde corresponde (getPayableAmount, isPaymentValid, updateApartadoInfo)
+  // para no contaminar el resto de los cálculos ni la impresión del recibo.
 
   if (this.paymentMethod === 'efectivo' && this.cashAmount) {
     this.calculateChange();
@@ -538,6 +562,16 @@ async completePayment() {
 
   if (!this.isPaymentValid()) return;
 
+  // Validación previa (mitigación parcial de la falta de transacción): se verifica
+  // el stock disponible ANTES de crear la cabecera para reducir el riesgo de quedar
+  // con una factura a medio crear. La atomicidad real requiere un RPC transaccional.
+  for (const item of this.items) {
+    if (item.quantity > item.stock) {
+      alert(`Stock insuficiente para "${item.itemname}". Disponible: ${item.stock}.`);
+      return;
+    }
+  }
+
   try {
     this.isProcessingPayment = true;
     let pendingAmountForThis = 0;
@@ -565,8 +599,14 @@ async completePayment() {
 
     for (const item of this.items) {
       const discountLocal = item.discount === null || item.discount === undefined ? 0 : item.discount;
-      const lineAmount = item.price * (item.quantity  * (1 - (discountLocal/100)));
-      const linea = await this.supabase.createInvoiceDetailByCompany(result, item.price, ((item.price * item.quantity) * 0.13), discountLocal, lineAmount,  item.quantity, item.itemid, this.companyId);
+      const cantidadConDescuento = item.quantity * (1 - (discountLocal / 100));
+      const lineAmount = item.price * cantidadConDescuento;
+      // Si el precio incluye IVA, el impuesto de la línea es la porción contenida en el
+      // precio neto; si la empresa no calcula IVA, no se registra impuesto. Esto evita el
+      // doble cobro que ocurría al aplicar 13% sobre el precio que ya incluía impuesto.
+      const precioNeto = this.calculaiva ? item.price / 1.13 : item.price;
+      const taxAmount = this.calculaiva ? (precioNeto * cantidadConDescuento * 0.13) : 0;
+      const linea = await this.supabase.createInvoiceDetailByCompany(result, item.price, taxAmount, discountLocal, lineAmount,  item.quantity, item.itemid, this.companyId);
       if (linea !== 'Linea creada correctamente') {
         throw new Error(`Error al guardar el producto: ${item.itemname}`);
       }
@@ -592,22 +632,11 @@ async completePayment() {
 }
 
 calculateDueDate(daysToAdd: number): string {
-  // Obtener fecha actual
-  const currentDate = new Date();
-  const days = Number(daysToAdd);
-  // Sumar los días
-  currentDate.setDate(currentDate.getDate() + days);
-  
-  // Ajustar manualmente para zona horaria de Managua (GMT-6)
-  const managauDate = new Date(currentDate.getTime() - (6 * 60 * 60 * 1000));
-  
-  return managauDate.toISOString();
-}
-calculateSpecificDueDate(daysToAdd: number): string {
-  // Siempre devolver el 20 de diciembre del año actual
-  const year = new Date().getFullYear();
-  const fixedDate = new Date(`2025-12-20T00:00:00-06:00`);
-  return fixedDate.toISOString();
+  // Fecha actual + los días indicados. toISOString() ya entrega el instante en UTC,
+  // por lo que no se aplica ningún desfase horario manual (que distorsionaba la fecha).
+  const dueDate = new Date();
+  dueDate.setDate(dueDate.getDate() + Number(daysToAdd));
+  return dueDate.toISOString();
 }
 
 
@@ -789,29 +818,10 @@ async resetForm() {
   
   selectProduct(product: any) {
     if (product.stock <= 0) return;
-    
-    // Check if product already exists in items
-    const existingItem = this.items.find(item => item.itemid === product.itemid);
-    
-    if (existingItem) {
-      // If the product already exists, increase quantity if possible
-      if (existingItem.quantity < existingItem.stock) {
-        existingItem.quantity++;
-        this.calculateTotals();
-      }
-    } else {
-      // Add new product to items
-      this.items.push({
-        itemid: product.itemid,
-        itemname: product.itemname,
-        price: product.price,
-        stock: product.stock,
-        quantity: 1,
-        discount: 0
-      });
-      this.calculateTotals();
-    }
-    
+
+    this.addOrIncrementItem(product);
+    this.calculateTotals();
+
     // Close the modal after selecting a product
     this.closeProductModal();
   }
@@ -1075,10 +1085,11 @@ getItemPriceWithoutTax(item: any): number {
       status: 'Activo'
     };
   
-    const result = await this.supabase.saveCustomerWithCredit(
+    try {
+      const result = await this.supabase.saveCustomerWithCredit(
         clientData.customername,
         clientData.customertype,
-        1, 
+        1,
         3,
         clientData.phone,
         '',
@@ -1088,10 +1099,19 @@ getItemPriceWithoutTax(item: any): number {
         clientData.cedula,
         this.companyId
       );
-      
+
+      if (result === null || result === undefined) {
+        alert('No se pudo crear el cliente. Por favor, intente nuevamente.');
+        return;
+      }
+
       alert('Cliente creado exitosamente');
       await this.loadClients();
       this.closeCreateClientModal();
+    } catch (error) {
+      console.error('Error al crear el cliente:', error);
+      alert('Ocurrió un error al crear el cliente. Por favor, intente nuevamente.');
+    }
   }
   onDevolucionChange() {
     if (!this.esDevolucion) {
