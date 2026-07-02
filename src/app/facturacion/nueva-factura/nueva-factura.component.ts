@@ -1126,7 +1126,12 @@ getItemPriceWithoutTax(item: any): number {
       const facturaDevolucion = await this.supabase.getInvoiceToReturnbyCompany(this.numeroFacturaDevolucion, this.selectedClient.customerid, this.companyId);
 
       if (facturaDevolucion.length > 0) {
-        this.itemsParaDevolucion = facturaDevolucion[0].itemdetails;
+        this.itemsParaDevolucion = facturaDevolucion[0].itemdetails.map((item: any) => ({
+          ...item,
+          cantidadOriginal: item.quantity,
+          cantidadDevolver: item.quantity,
+          seleccionado: false
+        }));
         this.openDevolucionModal();
       } else {
         alert('No se encontró la factura para devolver.');
@@ -1146,21 +1151,40 @@ getItemPriceWithoutTax(item: any): number {
 
   procesarDevolucion() {
     const itemsSeleccionados = this.itemsParaDevolucion.filter(item => item.seleccionado);
-    
+
+    if (itemsSeleccionados.length === 0) {
+      alert('Debe seleccionar al menos un artículo para devolver.');
+      return;
+    }
+
+    // Validar las cantidades a devolver: entero, mayor a 0 y no mayor a lo facturado
+    const itemsInvalidos = itemsSeleccionados.filter(item => {
+      const cantidad = Number(item.cantidadDevolver);
+      return !Number.isInteger(cantidad) || cantidad <= 0 || cantidad > item.cantidadOriginal;
+    });
+
+    if (itemsInvalidos.length > 0) {
+      const detalle = itemsInvalidos
+        .map(item => `- ${item.itemname}: la cantidad a devolver debe ser un número entero entre 1 y ${item.cantidadOriginal}.`)
+        .join('\n');
+      alert(`Hay cantidades a devolver inválidas:\n${detalle}`);
+      return;
+    }
+
     for (const item of itemsSeleccionados) {
       this.items.push({
         itemid: item.itemid,
         itemname: item.itemname,
         price: item.salesprice,
-        stock: item.quantity, 
-        quantity: item.quantity,
+        stock: item.cantidadOriginal,
+        quantity: Number(item.cantidadDevolver),
         discount: 0
       });
     }
-    
+
     // Recalcular totales
     this.calculateTotals();
-    
+
     // Cerrar el modal de devolución
     this.closeDevolucionModal();
   }

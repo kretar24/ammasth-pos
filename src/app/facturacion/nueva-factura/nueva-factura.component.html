@@ -1319,9 +1319,21 @@
               <tr *ngFor="let item of itemsParaDevolucion; let i = index" class="border-b border-gray-700 hover:bg-slate-100 dark:bg-gray-800">
                 <td class="px-4 py-3 text-sm">{{ item.itemid }}</td>
                 <td class="px-4 py-3 text-sm">{{ item.itemname }}</td>
-                <td class="px-4 py-3 text-sm text-right">{{ item.quantity }}</td>
+                <td class="px-4 py-3 text-sm text-right">
+                  <ng-container *ngIf="item.seleccionado; else cantidadTexto">
+                    <input
+                      type="number"
+                      [(ngModel)]="item.cantidadDevolver"
+                      min="1"
+                      [max]="item.cantidadOriginal"
+                      step="1"
+                      class="w-20 bg-slate-50 dark:bg-gray-700 text-slate-700 dark:text-gray-200 text-right rounded px-2 py-1 border border-slate-300 dark:border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                    <span class="ml-1 text-xs text-slate-500 dark:text-gray-400">de {{ item.cantidadOriginal }}</span>
+                  </ng-container>
+                  <ng-template #cantidadTexto>{{ item.cantidadOriginal }}</ng-template>
+                </td>
                 <td class="px-4 py-3 text-sm text-right">₡{{ item.salesprice | number }}</td>
-                <td class="px-4 py-3 text-sm text-right">₡{{ item.subtotal | number }}</td>
+                <td class="px-4 py-3 text-sm text-right">₡{{ (item.cantidadDevolver * item.salesprice) | number }}</td>
                 <td class="px-4 py-3 text-sm text-center">
                   <label class="inline-flex items-center justify-center cursor-pointer">
                     <input 
