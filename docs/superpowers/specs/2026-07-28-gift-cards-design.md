@@ -29,6 +29,11 @@ El escaneo de códigos de barra en facturación no usa un listener de bajo nivel
 
 ## Modelo de datos (Supabase Postgres)
 
+> **Nota post-implementación:** el plan de implementación ([2026-07-28-gift-cards.md](../plans/2026-07-28-gift-cards.md)), escrito tras confirmar el esquema real de Supabase directamente contra la base de datos, refinó lo siguiente respecto a lo descrito aquí — el plan es la fuente de verdad para estos puntos:
+> - Nombres de tabla reales: `"GiftCard"` y `"GiftCardMovement"` (PascalCase entre comillas, como el resto del esquema), no `gift_cards`/`gift_card_movements`.
+> - Sin columnas `createdby`/parámetro `userid`: el esquema existente no rastrea "quién hizo qué" en ninguna otra tabla, así que Gift Cards tampoco lo hace, por consistencia.
+> - El ítem especial no usa una columna `isgiftcard` nueva: se sembró una fila normal en `"Item"` (`ItemId = 'GIFTCARD-' || CompanyId`, una por cada una de las 6 compañías activas, ya que `ItemId` es un identificador global) con `IsItemForSale = false`, evitando tocar el esquema de items existente.
+
 ### `gift_cards`
 
 | columna | tipo | notas |
