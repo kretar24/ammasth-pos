@@ -799,7 +799,7 @@
             </div>
           </div>
 
-          <div *ngIf="(selectedClient.customertype.toLowerCase() !== 'crédito' || payAsContado || (usarSaldoAFavor && totalConSaldo > 0) ) && (metodoPagoEfectivo || metodoPagoSinpe || metodoPagoTarjeta || metodoPagoTransferencia)" class="mb-4">
+          <div *ngIf="(selectedClient.customertype.toLowerCase() !== 'crédito' || payAsContado || (usarSaldoAFavor && totalConSaldo > 0) ) && (metodoPagoEfectivo || metodoPagoSinpe || metodoPagoTarjeta || metodoPagoTransferencia || metodoPagoGiftCard)" class="mb-4">
             <div *ngIf="metodoPagoEfectivo" class="mb-3">
               <label for="montoEfectivo" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Monto en Efectivo</label>
               <div class="relative">
