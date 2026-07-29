@@ -496,13 +496,22 @@
           </div>
           <div class="space-y-3">
             <div>
-              <label for="sellGiftCardCode" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Código de la tarjeta física</label>
-              <input
-                type="text"
-                id="sellGiftCardCode"
-                [(ngModel)]="sellGiftCardCode"
-                class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Escanear o digitar código">
+              <label for="sellGiftCardCode" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Código</label>
+              <div class="flex space-x-2">
+                <input
+                  type="text"
+                  id="sellGiftCardCode"
+                  [(ngModel)]="sellGiftCardCode"
+                  class="flex-1 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Escanear, digitar o generar">
+                <button
+                  type="button"
+                  (click)="generateGiftCardCode()"
+                  [disabled]="isGeneratingGiftCardCode"
+                  class="px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700 disabled:opacity-50 whitespace-nowrap">
+                  Generar
+                </button>
+              </div>
             </div>
             <div>
               <label for="sellGiftCardAmount" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Monto a cargar</label>
@@ -518,6 +527,23 @@
                   min="1"
                   step="100">
               </div>
+            </div>
+            <div>
+              <label for="sellGiftCardExpiresAt" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Fecha de vencimiento</label>
+              <input
+                type="date"
+                id="sellGiftCardExpiresAt"
+                [(ngModel)]="sellGiftCardExpiresAt"
+                class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+            <div>
+              <label for="sellGiftCardDetail" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Detalle (opcional)</label>
+              <textarea
+                id="sellGiftCardDetail"
+                [(ngModel)]="sellGiftCardDetail"
+                rows="2"
+                class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Ej: Para María, cumpleaños"></textarea>
             </div>
             <p *ngIf="sellGiftCardError" class="text-xs text-red-400">{{ sellGiftCardError }}</p>
           </div>
