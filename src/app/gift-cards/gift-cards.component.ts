@@ -21,6 +21,7 @@ export class GiftCardsComponent {
   filteredGiftCards: any[] = [];
   filterCode: string = '';
   filterStatus: string = 'todas';
+  loadError: string = '';
 
   selectedGiftCard: any = null;
   movements: any[] = [];
@@ -50,11 +51,13 @@ export class GiftCardsComponent {
 
   async loadGiftCards(): Promise<void> {
     this.isLoading = true;
+    this.loadError = '';
     try {
-      this.giftCards = await this.supabase.listGiftCardsByCompany(this.companyId);
+      this.giftCards = (await this.supabase.listGiftCardsByCompany(this.companyId)) ?? [];
       this.applyFilters();
     } catch (error) {
       console.error('Error al cargar las Gift Cards:', error);
+      this.loadError = 'Ocurrió un error al cargar las Gift Cards.';
     } finally {
       this.isLoading = false;
     }
@@ -80,6 +83,10 @@ export class GiftCardsComponent {
     this.movements = [];
     this.isLoadingDetail = true;
     try {
+      const fresh = await this.supabase.getGiftCardByCode(giftCard.code, this.companyId);
+      if (fresh && fresh.length > 0) {
+        this.selectedGiftCard = { ...giftCard, ...fresh[0] };
+      }
       this.movements = await this.supabase.listGiftCardMovementsByCompany(giftCard.giftcardid, this.companyId);
     } catch (error) {
       console.error('Error al cargar los movimientos:', error);
