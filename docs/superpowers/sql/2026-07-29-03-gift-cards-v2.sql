@@ -24,7 +24,7 @@ create or replace function public.create_giftcard_by_company(
     companyid integer,
     expiresat timestamp with time zone,
     invoiceid integer,
-    detail text
+    detail text default null
 )
 returns text
 language plpgsql
@@ -106,3 +106,7 @@ begin
     order by g."IssuedAt" desc;
 end
 $function$;
+
+-- Fuerza a PostgREST a recargar su caché de esquema inmediatamente después de
+-- los cambios de arriba (normalmente ocurre automático, esto es solo respaldo).
+notify pgrst, 'reload schema';
