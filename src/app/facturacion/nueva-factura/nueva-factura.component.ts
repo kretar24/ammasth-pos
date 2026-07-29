@@ -584,7 +584,8 @@ isPaymentValid(): boolean {
       if (this.metodoPagoTarjeta && !this.referenceTarjeta) return false;
       if (this.metodoPagoTransferencia && !this.referenceTransferencia) return false;
       if (this.metodoPagoGiftCard && (!this.referenceGiftCard || this.giftCardRedeemBalance === null || this.giftCardRedeemError)) return false;
-      
+      if (this.metodoPagoGiftCard && this.montoGiftCard > (this.giftCardRedeemBalance ?? 0)) return false;
+
       if (this.isApartado) {
         // Para apartado, el pago debe ser al menos 33% del total
         return this.cashAmount >= (this.total * 0.33) || (this.cashAmount < (this.total * 0.33) && this.autorizado);
@@ -736,6 +737,14 @@ async createPayment(invoiceid: number) {
         throw new Error('No se pudo registrar la transacción de pago.');
       }
       const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
+      if (this.montoGiftCard > 0) {
+        await this.supabase.redeemGiftCardByCompany(this.referenceGiftCard, this.montoGiftCard, invoiceid, this.companyId);
+        await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta de Regalo', this.montoGiftCard, this.companyId, this.referenceGiftCard);
+        if (this.paymentMethod === '')
+          this.paymentMethod = 'Tarjeta de Regalo';
+        else
+          this.paymentMethod += ', Tarjeta de Regalo';
+      }
       if (this.montoEfectivo > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo, this.companyId, '');
         this.paymentMethod = 'Efectivo';
@@ -761,14 +770,6 @@ async createPayment(invoiceid: number) {
         else
           this.paymentMethod += ', Transferencia';
       }
-      if (this.montoGiftCard > 0) {
-        await this.supabase.redeemGiftCardByCompany(this.referenceGiftCard, this.montoGiftCard, invoiceid, this.companyId);
-        await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta de Regalo', this.montoGiftCard, this.companyId, this.referenceGiftCard);
-        if (this.paymentMethod === '')
-          this.paymentMethod = 'Tarjeta de Regalo';
-        else
-          this.paymentMethod += ', Tarjeta de Regalo';
-      }
     }
 
     const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Vale de pago', this.saldoAplicado, this.companyId, '');
@@ -786,6 +787,14 @@ async createPayment(invoiceid: number) {
         throw new Error('No se pudo registrar la transacción de pago.');
       }
       const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
+      if (this.montoGiftCard > 0) {
+        await this.supabase.redeemGiftCardByCompany(this.referenceGiftCard, this.montoGiftCard, invoiceid, this.companyId);
+        await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta de Regalo', this.montoGiftCard, this.companyId, this.referenceGiftCard);
+        if (this.paymentMethod === '')
+          this.paymentMethod = 'Tarjeta de Regalo';
+        else
+          this.paymentMethod += ', Tarjeta de Regalo';
+      }
       if (this.montoEfectivo > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo - this.cashChange, this.companyId, '');
         this.paymentMethod = 'Efectivo';
@@ -810,14 +819,6 @@ async createPayment(invoiceid: number) {
           this.paymentMethod = 'Transferencia';
         else
           this.paymentMethod += ', Transferencia';
-      }
-      if (this.montoGiftCard > 0) {
-        await this.supabase.redeemGiftCardByCompany(this.referenceGiftCard, this.montoGiftCard, invoiceid, this.companyId);
-        await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta de Regalo', this.montoGiftCard, this.companyId, this.referenceGiftCard);
-        if (this.paymentMethod === '')
-          this.paymentMethod = 'Tarjeta de Regalo';
-        else
-          this.paymentMethod += ', Tarjeta de Regalo';
       }
     }
   }
