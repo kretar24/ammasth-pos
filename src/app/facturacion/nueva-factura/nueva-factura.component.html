@@ -127,6 +127,15 @@
                 </svg>
                 Buscar Producto
               </button>
+              <button
+                (click)="openSellGiftCardModal()"
+                [disabled]="esDevolucion"
+                class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Vender Gift Card
+              </button>
             </div>
           </div>
           <div class="overflow-x-auto bg-slate-100 dark:bg-gray-800 rounded-lg border border-gray-700 shadow-inner">
@@ -158,20 +167,22 @@
                       min="0">
                   </td>
                   <td class="px-4 py-3">
-                    <span class="px-2 py-1 rounded-full text-xs font-medium" [ngClass]="{
+                    <span *ngIf="!item.isGiftCardSale" class="px-2 py-1 rounded-full text-xs font-medium" [ngClass]="{
                       'bg-green-900 text-green-200': item.stock > 10,
                       'bg-yellow-900 text-yellow-200': item.stock > 0 && item.stock <= 10,
                       'bg-red-900 text-red-200': item.stock <= 0
                     }">{{item.stock}}</span>
+                    <span *ngIf="item.isGiftCardSale" class="px-2 py-1 rounded-full text-xs font-medium bg-purple-900 text-purple-200">Gift Card</span>
                   </td>
                   <td class="px-4 py-3">
                     <div class="flex items-center space-x-2">
-                      <input 
-                        type="number" 
-                        [(ngModel)]="item.quantity" 
+                      <input
+                        type="number"
+                        [(ngModel)]="item.quantity"
                         (keydown.enter)="focusNextRow(i)"
                         placeholder="Cant."
                         (ngModelChange)="calculateTotals()"
+                        [disabled]="item.isGiftCardSale"
                         class="w-16 bg-gray-700 text-center rounded px-2 py-1 border border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                         min="1"
                         [max]="item.stock">
@@ -179,11 +190,12 @@
                   </td>
                   <!-- Discount column -->
                   <td class="px-4 py-3">
-                    <input 
-                      type="number" 
-                      [(ngModel)]="item.discount" 
+                    <input
+                      type="number"
+                      [(ngModel)]="item.discount"
                       (ngModelChange)="calculateTotals()"
                       placeholder="0%"
+                      [disabled]="item.isGiftCardSale"
                       class="w-16 bg-gray-700 text-center rounded px-2 py-1 border border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                       min="0"
                       max="100">
@@ -462,6 +474,65 @@
             class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
             (click)="closeClientModal()">
             Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- Sell Gift Card Modal -->
+  <div *ngIf="showSellGiftCardModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="closeSellGiftCardModal()"></div>
+      <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full border border-gray-700 relative z-[9999]">
+        <div class="bg-slate-100 dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl leading-6 font-medium text-sky-600 dark:text-sky-400" id="modal-title">Vender Gift Card</h3>
+            <button type="button" class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors" (click)="closeSellGiftCardModal()">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 dark:text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label for="sellGiftCardCode" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Código de la tarjeta física</label>
+              <input
+                type="text"
+                id="sellGiftCardCode"
+                [(ngModel)]="sellGiftCardCode"
+                class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Escanear o digitar código">
+            </div>
+            <div>
+              <label for="sellGiftCardAmount" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Monto a cargar</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                  <span class="text-slate-600 dark:text-gray-400">₡</span>
+                </div>
+                <input
+                  type="number"
+                  id="sellGiftCardAmount"
+                  [(ngModel)]="sellGiftCardAmount"
+                  class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 pl-8 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  min="1"
+                  step="100">
+              </div>
+            </div>
+            <p *ngIf="sellGiftCardError" class="text-xs text-red-400">{{ sellGiftCardError }}</p>
+          </div>
+        </div>
+        <div class="bg-slate-100 dark:bg-gray-900 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t border-slate-200 dark:border-gray-800">
+          <button type="button"
+            [disabled]="isValidatingGiftCardSale"
+            class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-purple-600 text-base font-medium text-white hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50"
+            (click)="addGiftCardSale()">
+            Agregar a la Factura
+          </button>
+          <button type="button"
+            class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-700 shadow-sm px-4 py-2 bg-slate-100 dark:bg-gray-800 text-base font-medium text-slate-700 dark:text-gray-300 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+            (click)="closeSellGiftCardModal()">
+            Cancelar
           </button>
         </div>
       </div>
