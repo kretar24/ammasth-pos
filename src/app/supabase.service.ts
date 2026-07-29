@@ -1969,17 +1969,30 @@ export class SupabaseService {
     return data;
   }
 
-  async createGiftCardByCompany(code: string, amount: number, companyId: number, expiresAt: string, invoiceId: number) {
+  async createGiftCardByCompany(code: string, amount: number, companyId: number, expiresAt: string, invoiceId: number, detail: string | null) {
     const { data, error } = await this.supabase.rpc('create_giftcard_by_company',
       {
         code: code,
         amount: amount,
         companyid: companyId,
         expiresat: expiresAt,
-        invoiceid: invoiceId
+        invoiceid: invoiceId,
+        detail: detail
       });
     if (error) {
       console.error('Error al crear la Gift Card:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async listGiftCardsByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('list_giftcards_by_company',
+      {
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al listar las Gift Cards:', error.message);
       throw error;
     }
     return data;
