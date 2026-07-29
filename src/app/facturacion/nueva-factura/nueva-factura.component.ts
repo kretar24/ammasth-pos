@@ -747,7 +747,10 @@ async createPayment(invoiceid: number) {
       }
       if (this.montoEfectivo > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo, this.companyId, '');
-        this.paymentMethod = 'Efectivo';
+        if (this.paymentMethod === '')
+          this.paymentMethod = 'Efectivo';
+        else
+          this.paymentMethod += ', Efectivo';
       }
       if (this.montoSinpe > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.montoSinpe, this.companyId, '');
@@ -797,7 +800,10 @@ async createPayment(invoiceid: number) {
       }
       if (this.montoEfectivo > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.montoEfectivo - this.cashChange, this.companyId, '');
-        this.paymentMethod = 'Efectivo';
+        if (this.paymentMethod === '')
+          this.paymentMethod = 'Efectivo';
+        else
+          this.paymentMethod += ', Efectivo';
       }
       if (this.montoSinpe > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'SINPE', this.montoSinpe, this.companyId, '');
