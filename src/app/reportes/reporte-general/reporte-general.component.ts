@@ -31,6 +31,7 @@ export class ReporteGeneralComponent implements OnInit {
   montoTarjeta: number = 0;
   montoSinpe: number = 0;
   montoTransferencia: number = 0;
+  montoGiftCard: number = 0;
 
   totalInventario: number = 0;
   inventarioPorCategoria: any[] = [];
@@ -88,6 +89,7 @@ export class ReporteGeneralComponent implements OnInit {
       this.montoTarjeta = 0;
       this.montoSinpe = 0;
       this.montoTransferencia = 0;
+      this.montoGiftCard = 0;
       this.montoNC = 0;
       this.sumaAbonosApartados = 0;
       this.sumaAbonosCreditos = 0;
@@ -138,6 +140,8 @@ export class ReporteGeneralComponent implements OnInit {
           this.montoSinpe = payment.amount;
         } else if (payment.doctype === 'Transferencia') {
           this.montoTransferencia = payment.amount;
+        } else if (payment.doctype === 'Tarjeta de Regalo') {
+          this.montoGiftCard = payment.amount;
         } else if (payment.doctype === 'Vale de pago') {
           this.montoNC = payment.amount;
         }
@@ -297,7 +301,7 @@ export class ReporteGeneralComponent implements OnInit {
     const fechaFinalTZ = new Date(this.fechaFinal + 'T23:59:59').toISOString();
     
     try {
-      if (type === 'Efectivo' || type === 'Tarjeta' || type === 'SINPE' || type === 'Transferencia' || type === 'Vale de pago') {
+      if (type === 'Efectivo' || type === 'Tarjeta' || type === 'SINPE' || type === 'Transferencia' || type === 'Tarjeta de Regalo' || type === 'Vale de pago') {
         this.transactions = await this.supabase.getTransactionsForDateByPaymentByCompany(
           fechaInicialTZ,
           fechaFinalTZ,
