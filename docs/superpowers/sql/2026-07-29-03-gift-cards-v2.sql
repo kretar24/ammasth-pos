@@ -4,10 +4,15 @@
 -- Ejecutar manualmente en el SQL Editor de Supabase, DESPUÉS de los dos scripts del v1
 -- (2026-07-28-01 y 2026-07-28-02). Idempotente: se puede correr más de una vez.
 --
--- IMPORTANTE: coordinar con el despliegue del frontend actualizado — este script
--- elimina las firmas v1 de create_giftcard_by_company y get_giftcard_by_code antes
--- de recrearlas con nuevos parámetros/columnas, lo cual rompe un frontend que siga
--- llamándolas con la firma vieja.
+-- IMPORTANTE: crear list_giftcards_by_company y agregar la columna "Detail" es
+-- inofensivo en cualquier momento. create_giftcard_by_company también es seguro
+-- para un frontend desactualizado en transición: el nuevo parámetro "detail" tiene
+-- default null, así que una llamada vieja con 5 argumentos sigue resolviendo
+-- correctamente contra la firma v2. get_giftcard_by_code tampoco rompe nada: su
+-- lista de parámetros no cambió, solo gana una columna en el resultado, que un
+-- frontend viejo que lee campos por nombre simplemente ignora. Ya no hay un
+-- requisito estricto de desplegar el frontend en el mismo instante que este script,
+-- aunque sigue siendo buena práctica correr ambos con poca separación entre sí.
 
 -- 1) Columna nueva para la nota/detalle libre
 alter table public."GiftCard"

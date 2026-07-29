@@ -46,7 +46,11 @@ export class GiftCardsComponent {
   }
 
   async loadLiability(): Promise<void> {
-    this.liability = await this.supabase.getGiftCardLiabilityByCompany(this.companyId);
+    try {
+      this.liability = await this.supabase.getGiftCardLiabilityByCompany(this.companyId);
+    } catch (error) {
+      console.error('Error al cargar el pasivo de Gift Cards:', error);
+    }
   }
 
   async loadGiftCards(): Promise<void> {

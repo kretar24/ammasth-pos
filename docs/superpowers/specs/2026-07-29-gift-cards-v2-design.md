@@ -58,7 +58,7 @@ Decisión de diseño delegada al criterio del equipo de implementación (el usua
 
 ### Funciones RPC
 
-- **`create_giftcard_by_company`** — gana un parámetro nuevo `detail text` (nullable), insertado en la nueva columna. Signature completa nueva: `(code text, amount double precision, companyid integer, expiresat timestamp with time zone, invoiceid integer, detail text)`.
+- **`create_giftcard_by_company`** — gana un parámetro nuevo `detail text` (nullable), insertado en la nueva columna. Signature completa nueva: `(code text, amount double precision, companyid integer, expiresat timestamp with time zone, invoiceid integer, detail text default null)`. El `default null` existe específicamente para que un frontend con caché desactualizada que siga llamando con los 5 argumentos originales, durante una ventana de deploy, siga resolviendo correctamente contra la nueva firma.
 - **`get_giftcard_by_code`** — agrega `detail` a las columnas devueltas (`returns table(..., detail text)`), para que la validación de venta/redención y el panel admin puedan mostrarlo sin una llamada adicional.
 - **`list_giftcards_by_company(companyid integer)`** *(nueva)* — `returns table(giftcardid bigint, code text, balance double precision, status text, expiresat timestamptz, issuedat timestamptz, detail text)`, sin filtro de código, para cargar la cuadrícula completa del panel admin.
 
