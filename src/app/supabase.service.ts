@@ -1955,7 +1955,7 @@ export class SupabaseService {
 
     async cancelInvoiceByCompany(custTransId: number, companyId: number, invoiceId: number, reason: string) {
 
-    const { data, error } = await this.supabase.rpc('cancel_invoice_by_company', 
+    const { data, error } = await this.supabase.rpc('cancel_invoice_by_company',
       {
         custtransid: custTransId,
         companyid: companyId,
@@ -1964,6 +1964,116 @@ export class SupabaseService {
       });
     if (error) {
       console.error('Error al anular la factura:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async createGiftCardByCompany(code: string, amount: number, companyId: number, expiresAt: string, invoiceId: number) {
+    const { data, error } = await this.supabase.rpc('create_giftcard_by_company',
+      {
+        code: code,
+        amount: amount,
+        companyid: companyId,
+        expiresat: expiresAt,
+        invoiceid: invoiceId
+      });
+    if (error) {
+      console.error('Error al crear la Gift Card:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getGiftCardByCode(code: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_giftcard_by_code',
+      {
+        code: code,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al consultar la Gift Card:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async redeemGiftCardByCompany(code: string, amount: number, invoiceId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('redeem_giftcard_by_company',
+      {
+        code: code,
+        amount: amount,
+        invoiceid: invoiceId,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al redimir la Gift Card:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async adjustGiftCardByCompany(giftCardId: number, deltaAmount: number, reason: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('adjust_giftcard_by_company',
+      {
+        giftcardid: giftCardId,
+        deltaamount: deltaAmount,
+        reason: reason,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al ajustar la Gift Card:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async voidGiftCardByCompany(giftCardId: number, reason: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('void_giftcard_by_company',
+      {
+        giftcardid: giftCardId,
+        reason: reason,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al anular la Gift Card:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async listGiftCardMovementsByCompany(giftCardId: number, companyId: number) {
+    const { data, error } = await this.supabase.rpc('list_giftcard_movements_by_company',
+      {
+        giftcardid: giftCardId,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener los movimientos de la Gift Card:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getGiftCardLiabilityByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_giftcard_liability_by_company',
+      {
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener el pasivo de Gift Cards:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getGiftCardExpirationDaysByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_giftcard_expiration_days_by_company',
+      {
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener los días de vencimiento de Gift Card:', error.message);
       throw error;
     }
     return data;
