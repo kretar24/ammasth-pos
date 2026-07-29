@@ -137,8 +137,11 @@ export class NuevaFacturaComponent {
   showSellGiftCardModal: boolean = false;
   sellGiftCardCode: string = '';
   sellGiftCardAmount: number | null = null;
+  sellGiftCardExpiresAt: string = '';
+  sellGiftCardDetail: string = '';
   sellGiftCardError: string = '';
   isValidatingGiftCardSale: boolean = false;
+  isGeneratingGiftCardCode: boolean = false;
 
   // Redención de Gift Card (pago)
   metodoPagoGiftCard: boolean = false;
@@ -669,9 +672,10 @@ async completePayment() {
     }
 
     // Activar las Gift Cards vendidas en esta factura, ya con el InvoiceId real.
-    const giftCardExpiresAt = this.calculateDueDate(this.giftCardExpirationDays);
+    // Cada línea guarda su propia fecha de vencimiento y detalle, elegidos por el
+    // cajero al venderla (en vez de recalcular una fecha compartida aquí).
     for (const item of this.items.filter(i => i.isGiftCardSale)) {
-      await this.supabase.createGiftCardByCompany(item.giftCardCode, item.price, this.companyId, giftCardExpiresAt, result);
+      await this.supabase.createGiftCardByCompany(item.giftCardCode, item.price, this.companyId, item.giftCardExpiresAt, result, item.giftCardDetail);
     }
 
     const result2 = await this.supabase.updateSequenceByCompany("Factura", this.companyId);
@@ -912,8 +916,31 @@ async resetForm() {
   openSellGiftCardModal(): void {
     this.sellGiftCardCode = '';
     this.sellGiftCardAmount = null;
+    this.sellGiftCardExpiresAt = this.calculateDueDate(this.giftCardExpirationDays).split('T')[0];
+    this.sellGiftCardDetail = '';
     this.sellGiftCardError = '';
     this.showSellGiftCardModal = true;
+  }
+
+  async generateGiftCardCode(): Promise<void> {
+    this.sellGiftCardError = '';
+    this.isGeneratingGiftCardCode = true;
+    try {
+      for (let intento = 0; intento < 10; intento++) {
+        const candidato = Math.floor(1000000000 + Math.random() * 9000000000).toString();
+        const existing = await this.supabase.getGiftCardByCode(candidato, this.companyId);
+        if (!existing || existing.length === 0) {
+          this.sellGiftCardCode = candidato;
+          return;
+        }
+      }
+      this.sellGiftCardError = 'No se pudo generar un código único, intente de nuevo.';
+    } catch (error) {
+      console.error('Error al generar el código de la Gift Card:', error);
+      this.sellGiftCardError = 'Ocurrió un error al generar el código. Intente de nuevo.';
+    } finally {
+      this.isGeneratingGiftCardCode = false;
+    }
   }
 
   closeSellGiftCardModal(): void {
@@ -923,8 +950,8 @@ async resetForm() {
   async addGiftCardSale(): Promise<void> {
     this.sellGiftCardError = '';
 
-    if (!this.sellGiftCardCode || !this.sellGiftCardAmount || this.sellGiftCardAmount <= 0) {
-      this.sellGiftCardError = 'Ingrese un código y un monto válido.';
+    if (!this.sellGiftCardCode || !this.sellGiftCardAmount || this.sellGiftCardAmount <= 0 || !this.sellGiftCardExpiresAt) {
+      this.sellGiftCardError = 'Ingrese un código, un monto válido y una fecha de vencimiento.';
       return;
     }
 
@@ -950,7 +977,9 @@ async resetForm() {
         quantity: 1,
         discount: 0,
         isGiftCardSale: true,
-        giftCardCode: this.sellGiftCardCode
+        giftCardCode: this.sellGiftCardCode,
+        giftCardExpiresAt: new Date(this.sellGiftCardExpiresAt + 'T23:59:59').toISOString(),
+        giftCardDetail: this.sellGiftCardDetail || null
       });
 
       this.calculateTotals();
