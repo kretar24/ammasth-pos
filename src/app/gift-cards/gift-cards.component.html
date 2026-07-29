@@ -1,6 +1,6 @@
 <!-- src/app/gift-cards/gift-cards.component.html -->
 <div class="app-shell p-6">
-  <div class="max-w-4xl mx-auto">
+  <div class="max-w-6xl mx-auto">
     <div class="flex justify-between items-center mb-6">
       <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400">Gift Cards</h1>
       <button [routerLink]="['/dashboard']" class="app-nav-btn">Volver al Panel</button>
@@ -11,38 +11,66 @@
       <p class="text-2xl font-bold text-purple-500">₡{{ liability | number }}</p>
     </div>
 
-    <div class="app-card p-6 mb-6">
-      <label for="searchCode" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Buscar por código</label>
-      <div class="flex space-x-2">
+    <div class="app-card p-4 mb-6">
+      <div class="flex flex-col sm:flex-row gap-3 sm:items-center">
         <input
           type="text"
-          id="searchCode"
-          [(ngModel)]="searchCode"
-          (keydown.enter)="buscarGiftCard()"
-          class="flex-1 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          placeholder="Escanear o digitar código">
-        <button
-          type="button"
-          (click)="buscarGiftCard()"
-          [disabled]="isSearching"
-          class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
-          Buscar
-        </button>
+          [(ngModel)]="filterCode"
+          (ngModelChange)="applyFilters()"
+          placeholder="Filtrar por código..."
+          class="flex-1 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" (click)="setStatusFilter('todas')" class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors" [ngClass]="filterStatus === 'todas' ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-gray-700 text-slate-700 dark:text-gray-300'">Todas</button>
+          <button type="button" (click)="setStatusFilter('activa')" class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors" [ngClass]="filterStatus === 'activa' ? 'bg-green-600 text-white' : 'bg-slate-200 dark:bg-gray-700 text-slate-700 dark:text-gray-300'">Activas</button>
+          <button type="button" (click)="setStatusFilter('agotada')" class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors" [ngClass]="filterStatus === 'agotada' ? 'bg-amber-600 text-white' : 'bg-slate-200 dark:bg-gray-700 text-slate-700 dark:text-gray-300'">Agotadas</button>
+          <button type="button" (click)="setStatusFilter('anulada')" class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors" [ngClass]="filterStatus === 'anulada' ? 'bg-gray-600 text-white' : 'bg-slate-200 dark:bg-gray-700 text-slate-700 dark:text-gray-300'">Anuladas</button>
+        </div>
       </div>
-      <p *ngIf="searchError" class="text-xs mt-2 text-red-400">{{ searchError }}</p>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center text-slate-600 dark:text-gray-400 py-8">Cargando Gift Cards...</div>
+
+    <div *ngIf="!isLoading && filteredGiftCards.length === 0" class="text-center text-slate-600 dark:text-gray-400 py-8">
+      No hay Gift Cards que coincidan con el filtro.
+    </div>
+
+    <div *ngIf="!isLoading && filteredGiftCards.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+      <div
+        *ngFor="let gc of filteredGiftCards"
+        (click)="selectGiftCard(gc)"
+        class="relative rounded-xl p-5 cursor-pointer shadow-lg hover:scale-[1.02] transition-transform text-white overflow-hidden"
+        [ngClass]="{
+          'bg-gradient-to-br from-purple-600 to-indigo-700': gc.status === 'activa',
+          'bg-gradient-to-br from-slate-500 to-slate-700 opacity-70': gc.status === 'anulada',
+          'bg-gradient-to-br from-amber-600 to-orange-700': gc.status === 'agotada'
+        }">
+        <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-black/25">{{ gc.status }}</span>
+        <p class="font-mono text-lg tracking-widest mb-4">{{ gc.code }}</p>
+        <p class="text-2xl font-bold mb-1">₡{{ gc.balance | number }}</p>
+        <p class="text-xs text-white/80 truncate" *ngIf="gc.detail">{{ gc.detail }}</p>
+        <p class="text-xs text-white/70 mt-2" *ngIf="gc.expiresat">Vence: {{ gc.expiresat | date:'dd/MM/yyyy' }}</p>
+      </div>
     </div>
 
     <div *ngIf="selectedGiftCard" class="app-card p-6 mb-6">
       <div class="flex justify-between items-start mb-4">
         <div>
-          <p class="text-xl font-medium text-white">{{ selectedGiftCard.code }}</p>
+          <p class="text-xl font-medium text-white font-mono">{{ selectedGiftCard.code }}</p>
           <p class="text-sm text-slate-600 dark:text-gray-400">Estado: {{ selectedGiftCard.status }}</p>
           <p class="text-sm text-slate-600 dark:text-gray-400" *ngIf="selectedGiftCard.expiresat">
             Vence: {{ selectedGiftCard.expiresat | date:'dd/MM/yyyy' }}
           </p>
+          <p class="text-sm text-slate-600 dark:text-gray-400" *ngIf="selectedGiftCard.detail">
+            Detalle: {{ selectedGiftCard.detail }}
+          </p>
         </div>
-        <p class="text-2xl font-bold text-green-400">₡{{ selectedGiftCard.balance | number }}</p>
+        <div class="text-right">
+          <p class="text-2xl font-bold text-green-400">₡{{ selectedGiftCard.balance | number }}</p>
+          <button type="button" (click)="closeDetail()" class="text-xs text-slate-600 dark:text-gray-400 hover:text-white mt-1">Cerrar</button>
+        </div>
       </div>
+
+      <p *ngIf="detailError" class="text-xs text-red-400 mb-3">{{ detailError }}</p>
 
       <div class="flex space-x-2 mb-6">
         <button
@@ -62,7 +90,8 @@
       </div>
 
       <h3 class="text-sm font-medium text-sky-600 dark:text-sky-400 mb-2">Historial de Movimientos</h3>
-      <div class="overflow-x-auto">
+      <div *ngIf="isLoadingDetail" class="text-sm text-slate-600 dark:text-gray-400">Cargando historial...</div>
+      <div *ngIf="!isLoadingDetail" class="overflow-x-auto">
         <table class="w-full text-sm text-slate-700 dark:text-gray-300">
           <thead class="text-xs uppercase bg-slate-100 dark:bg-gray-900 text-sky-700 dark:text-sky-400">
             <tr>

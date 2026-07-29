@@ -15,13 +15,17 @@ import { StorageService } from '../storage.service';
 export class GiftCardsComponent {
   companyId: number = 0;
   liability: number = 0;
+  isLoading: boolean = false;
 
-  searchCode: string = '';
-  searchError: string = '';
-  isSearching: boolean = false;
+  giftCards: any[] = [];
+  filteredGiftCards: any[] = [];
+  filterCode: string = '';
+  filterStatus: string = 'todas';
 
   selectedGiftCard: any = null;
   movements: any[] = [];
+  isLoadingDetail: boolean = false;
+  detailError: string = '';
 
   showAdjustModal: boolean = false;
   adjustDelta: number | null = null;
@@ -37,36 +41,66 @@ export class GiftCardsComponent {
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
     await this.loadLiability();
+    await this.loadGiftCards();
   }
 
   async loadLiability(): Promise<void> {
     this.liability = await this.supabase.getGiftCardLiabilityByCompany(this.companyId);
   }
 
-  async buscarGiftCard(): Promise<void> {
-    this.searchError = '';
+  async loadGiftCards(): Promise<void> {
+    this.isLoading = true;
+    try {
+      this.giftCards = await this.supabase.listGiftCardsByCompany(this.companyId);
+      this.applyFilters();
+    } catch (error) {
+      console.error('Error al cargar las Gift Cards:', error);
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  applyFilters(): void {
+    const term = this.filterCode.trim().toLowerCase();
+    this.filteredGiftCards = this.giftCards.filter(gc => {
+      const matchesCode = !term || gc.code.toLowerCase().includes(term);
+      const matchesStatus = this.filterStatus === 'todas' || gc.status === this.filterStatus;
+      return matchesCode && matchesStatus;
+    });
+  }
+
+  setStatusFilter(status: string): void {
+    this.filterStatus = status;
+    this.applyFilters();
+  }
+
+  async selectGiftCard(giftCard: any): Promise<void> {
+    this.detailError = '';
+    this.selectedGiftCard = giftCard;
+    this.movements = [];
+    this.isLoadingDetail = true;
+    try {
+      this.movements = await this.supabase.listGiftCardMovementsByCompany(giftCard.giftcardid, this.companyId);
+    } catch (error) {
+      console.error('Error al cargar los movimientos:', error);
+      this.detailError = 'Ocurrió un error al cargar el historial de esta Gift Card.';
+    } finally {
+      this.isLoadingDetail = false;
+    }
+  }
+
+  closeDetail(): void {
     this.selectedGiftCard = null;
     this.movements = [];
+  }
 
-    if (!this.searchCode) {
-      this.searchError = 'Ingrese un código.';
-      return;
-    }
-
-    this.isSearching = true;
-    try {
-      const result = await this.supabase.getGiftCardByCode(this.searchCode, this.companyId);
-      if (!result || result.length === 0) {
-        this.searchError = 'Gift Card no encontrada.';
-        return;
-      }
-      this.selectedGiftCard = { ...result[0], code: this.searchCode };
-      this.movements = await this.supabase.listGiftCardMovementsByCompany(this.selectedGiftCard.giftcardid, this.companyId);
-    } catch (error) {
-      console.error('Error al buscar la Gift Card:', error);
-      this.searchError = 'Ocurrió un error al buscar la Gift Card.';
-    } finally {
-      this.isSearching = false;
+  private async refreshSelectedGiftCard(): Promise<void> {
+    const giftCardId = this.selectedGiftCard?.giftcardid;
+    await this.loadGiftCards();
+    await this.loadLiability();
+    const refreshed = this.giftCards.find(gc => gc.giftcardid === giftCardId);
+    if (refreshed) {
+      await this.selectGiftCard(refreshed);
     }
   }
 
@@ -91,8 +125,7 @@ export class GiftCardsComponent {
     try {
       await this.supabase.adjustGiftCardByCompany(this.selectedGiftCard.giftcardid, this.adjustDelta, this.adjustReason, this.companyId);
       this.closeAdjustModal();
-      await this.buscarGiftCard();
-      await this.loadLiability();
+      await this.refreshSelectedGiftCard();
     } catch (error: any) {
       console.error('Error al ajustar la Gift Card:', error);
       this.adjustError = error?.message || 'Ocurrió un error al ajustar la Gift Card.';
@@ -119,8 +152,7 @@ export class GiftCardsComponent {
     try {
       await this.supabase.voidGiftCardByCompany(this.selectedGiftCard.giftcardid, this.voidReason, this.companyId);
       this.closeVoidModal();
-      await this.buscarGiftCard();
-      await this.loadLiability();
+      await this.refreshSelectedGiftCard();
     } catch (error: any) {
       console.error('Error al anular la Gift Card:', error);
       this.voidError = error?.message || 'Ocurrió un error al anular la Gift Card.';
