@@ -18,6 +18,7 @@ import { ApartadosPendientesComponent } from './cuentas-cobrar/apartados-pendien
 import { CreditosPendientesComponent } from './cuentas-cobrar/creditos-pendientes/creditos-pendientes.component';
 import { ReporteGeneralComponent } from './reportes/reporte-general/reporte-general.component';
 import { GastosVariosComponent } from './gastos/gastos-varios/gastos-varios.component';
+import { GiftCardsComponent } from './gift-cards/gift-cards.component';
 
 
 export const routes: Routes = [
@@ -102,6 +103,11 @@ export const routes: Routes = [
     {
       path: 'gastos-varios',
       component: GastosVariosComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'gift-cards',
+      component: GiftCardsComponent,
       canActivate: [AuthGuard]
     },
     {

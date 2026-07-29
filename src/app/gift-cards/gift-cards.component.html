@@ -1,0 +1,152 @@
+<!-- src/app/gift-cards/gift-cards.component.html -->
+<div class="app-shell p-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400">Gift Cards</h1>
+      <button [routerLink]="['/dashboard']" class="app-nav-btn">Volver al Panel</button>
+    </div>
+
+    <div class="app-card p-4 mb-6 border-l-4 border-purple-500">
+      <p class="text-slate-600 dark:text-gray-400 text-sm">Saldo total pendiente en Gift Cards activas</p>
+      <p class="text-2xl font-bold text-purple-500">₡{{ liability | number }}</p>
+    </div>
+
+    <div class="app-card p-6 mb-6">
+      <label for="searchCode" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Buscar por código</label>
+      <div class="flex space-x-2">
+        <input
+          type="text"
+          id="searchCode"
+          [(ngModel)]="searchCode"
+          (keydown.enter)="buscarGiftCard()"
+          class="flex-1 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder="Escanear o digitar código">
+        <button
+          type="button"
+          (click)="buscarGiftCard()"
+          [disabled]="isSearching"
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+          Buscar
+        </button>
+      </div>
+      <p *ngIf="searchError" class="text-xs mt-2 text-red-400">{{ searchError }}</p>
+    </div>
+
+    <div *ngIf="selectedGiftCard" class="app-card p-6 mb-6">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <p class="text-xl font-medium text-white">{{ selectedGiftCard.code }}</p>
+          <p class="text-sm text-slate-600 dark:text-gray-400">Estado: {{ selectedGiftCard.status }}</p>
+          <p class="text-sm text-slate-600 dark:text-gray-400" *ngIf="selectedGiftCard.expiresat">
+            Vence: {{ selectedGiftCard.expiresat | date:'dd/MM/yyyy' }}
+          </p>
+        </div>
+        <p class="text-2xl font-bold text-green-400">₡{{ selectedGiftCard.balance | number }}</p>
+      </div>
+
+      <div class="flex space-x-2 mb-6">
+        <button
+          type="button"
+          (click)="openAdjustModal()"
+          [disabled]="selectedGiftCard.status === 'anulada'"
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+          Ajustar Saldo
+        </button>
+        <button
+          type="button"
+          (click)="openVoidModal()"
+          [disabled]="selectedGiftCard.status === 'anulada'"
+          class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
+          Anular
+        </button>
+      </div>
+
+      <h3 class="text-sm font-medium text-sky-600 dark:text-sky-400 mb-2">Historial de Movimientos</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-slate-700 dark:text-gray-300">
+          <thead class="text-xs uppercase bg-slate-100 dark:bg-gray-900 text-sky-700 dark:text-sky-400">
+            <tr>
+              <th class="px-3 py-2 text-left">Fecha</th>
+              <th class="px-3 py-2 text-left">Tipo</th>
+              <th class="px-3 py-2 text-right">Monto</th>
+              <th class="px-3 py-2 text-right">Saldo</th>
+              <th class="px-3 py-2 text-left">Motivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let mov of movements" class="border-b border-gray-700">
+              <td class="px-3 py-2">{{ mov.createddatetime | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td class="px-3 py-2">{{ mov.movementtype }}</td>
+              <td class="px-3 py-2 text-right">₡{{ mov.amount | number }}</td>
+              <td class="px-3 py-2 text-right">₡{{ mov.balanceafter | number }}</td>
+              <td class="px-3 py-2">{{ mov.reason || '-' }}</td>
+            </tr>
+            <tr *ngIf="movements.length === 0">
+              <td colspan="5" class="px-3 py-4 text-center text-slate-600 dark:text-gray-400">Sin movimientos</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Adjust Modal -->
+  <div *ngIf="showAdjustModal" class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px]" (click)="closeAdjustModal()"></div>
+      <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl sm:my-8 sm:align-middle sm:max-w-md sm:w-full border border-gray-700 relative z-[9999]">
+        <div class="p-6">
+          <h3 class="text-xl font-medium text-sky-600 dark:text-sky-400 mb-4">Ajustar Saldo</h3>
+          <label for="adjustDelta" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">
+            Monto (positivo para sumar, negativo para restar)
+          </label>
+          <input
+            type="number"
+            id="adjustDelta"
+            [(ngModel)]="adjustDelta"
+            class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3"
+            step="100">
+          <label for="adjustReason" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Motivo</label>
+          <input
+            type="text"
+            id="adjustReason"
+            [(ngModel)]="adjustReason"
+            class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="Ej: reclamo de cliente">
+          <p *ngIf="adjustError" class="text-xs mt-2 text-red-400">{{ adjustError }}</p>
+        </div>
+        <div class="bg-slate-100 dark:bg-gray-900 px-4 py-3 sm:flex sm:flex-row-reverse border-t border-slate-200 dark:border-gray-800">
+          <button type="button" class="w-full sm:w-auto sm:ml-3 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700" (click)="confirmAdjust()">Confirmar</button>
+          <button type="button" class="mt-3 sm:mt-0 w-full sm:w-auto px-4 py-2 bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300 rounded-md border border-gray-700 hover:bg-gray-700" (click)="closeAdjustModal()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Void Modal -->
+  <div *ngIf="showVoidModal" class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px]" (click)="closeVoidModal()"></div>
+      <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl sm:my-8 sm:align-middle sm:max-w-md sm:w-full border border-gray-700 relative z-[9999]">
+        <div class="p-6">
+          <h3 class="text-xl font-medium text-sky-600 dark:text-sky-400 mb-4">Anular Gift Card</h3>
+          <p class="text-sm text-slate-600 dark:text-gray-400 mb-3">
+            Esta acción deja el saldo en ₡0 y la Gift Card ya no podrá redimirse.
+          </p>
+          <label for="voidReason" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Motivo</label>
+          <input
+            type="text"
+            id="voidReason"
+            [(ngModel)]="voidReason"
+            class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="Ej: código comprometido">
+          <p *ngIf="voidError" class="text-xs mt-2 text-red-400">{{ voidError }}</p>
+        </div>
+        <div class="bg-slate-100 dark:bg-gray-900 px-4 py-3 sm:flex sm:flex-row-reverse border-t border-slate-200 dark:border-gray-800">
+          <button type="button" class="w-full sm:w-auto sm:ml-3 px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700" (click)="confirmVoid()">Anular</button>
+          <button type="button" class="mt-3 sm:mt-0 w-full sm:w-auto px-4 py-2 bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300 rounded-md border border-gray-700 hover:bg-gray-700" (click)="closeVoidModal()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
