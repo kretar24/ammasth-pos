@@ -140,6 +140,14 @@ export class NuevaFacturaComponent {
   sellGiftCardError: string = '';
   isValidatingGiftCardSale: boolean = false;
 
+  // Redención de Gift Card (pago)
+  metodoPagoGiftCard: boolean = false;
+  montoGiftCard: number = 0;
+  referenceGiftCard: string = '';
+  giftCardRedeemBalance: number | null = null;
+  giftCardRedeemError: string = '';
+  isValidatingGiftCardRedeem: boolean = false;
+
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router, private cdr: ChangeDetectorRef) { }
 
   async ngOnInit() {
@@ -426,13 +434,18 @@ export class NuevaFacturaComponent {
     this.metodoPagoSinpe = false;
     this.metodoPagoTarjeta = false;
     this.metodoPagoTransferencia = false;
+    this.metodoPagoGiftCard = false;
     this.montoEfectivo = 0;
     this.montoSinpe = 0;
     this.montoTarjeta = 0;
     this.montoTransferencia = 0;
+    this.montoGiftCard = 0;
     this.referenceSinpe = '';
     this.referenceTarjeta = '';
     this.referenceTransferencia = '';
+    this.referenceGiftCard = '';
+    this.giftCardRedeemBalance = null;
+    this.giftCardRedeemError = '';
     await this.loadSaldoAFavor();
     this.showPaymentModal = true;
     this.paymentMethod = '';
@@ -475,14 +488,19 @@ export class NuevaFacturaComponent {
     this.montoSinpe = 0;
     this.montoTarjeta = 0;
     this.montoTransferencia = 0;
+    this.montoGiftCard = 0;
     this.referenceSinpe = '';
     this.referenceTarjeta = '';
     this.referenceTransferencia = '';
+    this.referenceGiftCard = '';
+    this.giftCardRedeemBalance = null;
+    this.giftCardRedeemError = '';
 
     this.metodoPagoEfectivo = false;
     this.metodoPagoSinpe = false;
     this.metodoPagoTarjeta = false;
     this.metodoPagoTransferencia = false;
+    this.metodoPagoGiftCard = false;
 
     this.payAsContado = false;
   }
@@ -499,8 +517,13 @@ export class NuevaFacturaComponent {
     } else if (method === 'transferencia' && !this.metodoPagoTransferencia) {
       this.montoTransferencia = 0;
       this.referenceTransferencia = '';
+    } else if (method === 'giftcard' && !this.metodoPagoGiftCard) {
+      this.montoGiftCard = 0;
+      this.referenceGiftCard = '';
+      this.giftCardRedeemBalance = null;
+      this.giftCardRedeemError = '';
     }
-    
+
     // Si se marca una opción y el monto es 0, sugerir un valor
     const montoRestante = this.getPayableAmount() - this.cashAmount;
     if (method === 'efectivo' && this.metodoPagoEfectivo && this.montoEfectivo === 0 && montoRestante > 0) {
@@ -522,10 +545,12 @@ export class NuevaFacturaComponent {
       this.paymentMethod = 'tarjeta';
     } else if (this.metodoPagoTransferencia) {
       this.paymentMethod = 'transferencia';
+    } else if (this.metodoPagoGiftCard) {
+      this.paymentMethod = 'giftcard';
     } else {
       this.paymentMethod = '';
     }
-    
+
     this.calcularTotalPagos();
   }
 
@@ -545,19 +570,20 @@ isPaymentValid(): boolean {
   if (!this.selectedClient) return false;
   if (!this.autorizado) return false;
 
-  const hayMetodoPago = this.metodoPagoEfectivo || this.metodoPagoSinpe || this.metodoPagoTarjeta || this.metodoPagoTransferencia;
+  const hayMetodoPago = this.metodoPagoEfectivo || this.metodoPagoSinpe || this.metodoPagoTarjeta || this.metodoPagoTransferencia || this.metodoPagoGiftCard;
 
   if (!this.usarSaldoAFavor) {
     if (this.selectedClient && this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado) {
       return true;
     }
-    
+
     // Verificar que el monto total cubra el pago requerido
     if (hayMetodoPago) {
       // Verificar que cada método de pago tenga su referencia si es necesario
       if (this.metodoPagoSinpe && !this.referenceSinpe) return false;
       if (this.metodoPagoTarjeta && !this.referenceTarjeta) return false;
       if (this.metodoPagoTransferencia && !this.referenceTransferencia) return false;
+      if (this.metodoPagoGiftCard && (!this.referenceGiftCard || this.giftCardRedeemBalance === null || this.giftCardRedeemError)) return false;
       
       if (this.isApartado) {
         // Para apartado, el pago debe ser al menos 33% del total
@@ -578,7 +604,7 @@ isPaymentValid(): boolean {
 }
 
 calcularTotalPagos(): void {
-  this.cashAmount = this.montoEfectivo + this.montoSinpe + this.montoTarjeta + this.montoTransferencia;
+  this.cashAmount = this.montoEfectivo + this.montoSinpe + this.montoTarjeta + this.montoTransferencia + this.montoGiftCard;
   this.calculateChange();
 }
 
@@ -735,6 +761,14 @@ async createPayment(invoiceid: number) {
         else
           this.paymentMethod += ', Transferencia';
       }
+      if (this.montoGiftCard > 0) {
+        await this.supabase.redeemGiftCardByCompany(this.referenceGiftCard, this.montoGiftCard, invoiceid, this.companyId);
+        await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta de Regalo', this.montoGiftCard, this.companyId, this.referenceGiftCard);
+        if (this.paymentMethod === '')
+          this.paymentMethod = 'Tarjeta de Regalo';
+        else
+          this.paymentMethod += ', Tarjeta de Regalo';
+      }
     }
 
     const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Vale de pago', this.saldoAplicado, this.companyId, '');
@@ -776,6 +810,14 @@ async createPayment(invoiceid: number) {
           this.paymentMethod = 'Transferencia';
         else
           this.paymentMethod += ', Transferencia';
+      }
+      if (this.montoGiftCard > 0) {
+        await this.supabase.redeemGiftCardByCompany(this.referenceGiftCard, this.montoGiftCard, invoiceid, this.companyId);
+        await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta de Regalo', this.montoGiftCard, this.companyId, this.referenceGiftCard);
+        if (this.paymentMethod === '')
+          this.paymentMethod = 'Tarjeta de Regalo';
+        else
+          this.paymentMethod += ', Tarjeta de Regalo';
       }
     }
   }
@@ -911,6 +953,49 @@ async resetForm() {
       this.sellGiftCardError = 'Ocurrió un error al validar el código. Intente de nuevo.';
     } finally {
       this.isValidatingGiftCardSale = false;
+    }
+  }
+
+  async validarGiftCardRedencion(): Promise<void> {
+    this.giftCardRedeemError = '';
+    this.giftCardRedeemBalance = null;
+
+    if (!this.referenceGiftCard) {
+      this.giftCardRedeemError = 'Ingrese un código.';
+      return;
+    }
+
+    this.isValidatingGiftCardRedeem = true;
+    try {
+      const result = await this.supabase.getGiftCardByCode(this.referenceGiftCard, this.companyId);
+      if (!result || result.length === 0) {
+        this.giftCardRedeemError = 'Gift Card no encontrada.';
+        return;
+      }
+
+      const giftCard = result[0];
+      if (giftCard.status === 'anulada') {
+        this.giftCardRedeemError = 'Gift Card anulada.';
+        return;
+      }
+      if (giftCard.status === 'agotada' || giftCard.balance <= 0) {
+        this.giftCardRedeemError = 'Esta Gift Card no tiene saldo disponible.';
+        return;
+      }
+      if (giftCard.expiresat && new Date(giftCard.expiresat) < new Date()) {
+        this.giftCardRedeemError = 'Gift Card vencida el ' + new Date(giftCard.expiresat).toLocaleDateString('es-CR') + '.';
+        return;
+      }
+
+      this.giftCardRedeemBalance = giftCard.balance;
+      const montoRestante = this.getPayableAmount() - this.cashAmount;
+      this.montoGiftCard = Math.min(giftCard.balance, montoRestante > 0 ? montoRestante : this.getPayableAmount());
+      this.calcularTotalPagos();
+    } catch (error) {
+      console.error('Error al validar la Gift Card:', error);
+      this.giftCardRedeemError = 'Ocurrió un error al validar el código. Intente de nuevo.';
+    } finally {
+      this.isValidatingGiftCardRedeem = false;
     }
   }
 
