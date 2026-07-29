@@ -131,6 +131,15 @@ export class NuevaFacturaComponent {
   nombreFactura: string = '';
   calculaiva: boolean = false;
 
+  giftCardExpirationDays: number = 365;
+
+  // Venta de Gift Card
+  showSellGiftCardModal: boolean = false;
+  sellGiftCardCode: string = '';
+  sellGiftCardAmount: number | null = null;
+  sellGiftCardError: string = '';
+  isValidatingGiftCardSale: boolean = false;
+
   constructor(private supabase: SupabaseService, private storage: StorageService, private router: Router, private cdr: ChangeDetectorRef) { }
 
   async ngOnInit() {
@@ -147,6 +156,7 @@ export class NuevaFacturaComponent {
     await this.loadArticulos();
     await this.loadTipoClientes();
     await this.loadBanks();
+    this.giftCardExpirationDays = await this.supabase.getGiftCardExpirationDaysByCompany(this.companyId);
     this.calculateTotals();
   }
 
@@ -356,14 +366,23 @@ export class NuevaFacturaComponent {
   }
 
   removeItem(item: any): void {
-    this.items = this.items.filter(i => i.itemid !== item.itemid);
+    if (item.isGiftCardSale) {
+      this.items = this.items.filter(i => !(i.isGiftCardSale && i.giftCardCode === item.giftCardCode));
+    } else {
+      this.items = this.items.filter(i => i.itemid !== item.itemid);
+    }
     this.calculateTotals();
   }
 
   // Calculation Methods
   calculateTotals() {
+  // Las líneas de venta de Gift Card están exentas de impuesto y no participan
+  // del descuento global: se suman aparte y se agregan al total ya calculado.
+  const taxableItems = this.items.filter(item => !item.isGiftCardSale);
+  const giftCardSaleItems = this.items.filter(item => item.isGiftCardSale);
+
   // Calculate subtotal without tax
-  this.subtotalWithoutTax = this.items.reduce((sum, item) => {
+  this.subtotalWithoutTax = taxableItems.reduce((sum, item) => {
     let priceWithoutTax;
     if (this.calculaiva)
       priceWithoutTax = this.getItemPriceWithoutTax(item);
@@ -373,17 +392,22 @@ export class NuevaFacturaComponent {
     const discountedPrice = priceWithoutTax * (1 - discount/100);
     return sum + (item.quantity * discountedPrice);
   }, 0);
-  
+
+  const giftCardSaleTotal = giftCardSaleItems.reduce((sum, item) => sum + item.quantity * item.price, 0);
+
   // Apply global discount if any
   const afterGlobalDiscount = this.subtotalWithoutTax * (1 - this.discount / 100);
-  this.subtotal = afterGlobalDiscount;
   this.totalTax = afterGlobalDiscount * 0.13;
 
+  let totalTaxable;
   if (this.calculaiva) {
-    this.total = afterGlobalDiscount + this.totalTax;
+    totalTaxable = afterGlobalDiscount + this.totalTax;
   } else {
-    this.total = afterGlobalDiscount;
+    totalTaxable = afterGlobalDiscount;
   }
+
+  this.subtotal = afterGlobalDiscount + giftCardSaleTotal;
+  this.total = totalTaxable + giftCardSaleTotal;
   this.total = Math.round(this.total * 100) / 100;
 
   // 'total' siempre representa el monto completo de la factura. El 33% del apartado
@@ -565,8 +589,9 @@ async completePayment() {
   // Validación previa (mitigación parcial de la falta de transacción): se verifica
   // el stock disponible ANTES de crear la cabecera para reducir el riesgo de quedar
   // con una factura a medio crear. La atomicidad real requiere un RPC transaccional.
+  // Las líneas de venta de Gift Card no tienen stock real, se excluyen de esta validación.
   for (const item of this.items) {
-    if (item.quantity > item.stock) {
+    if (!item.isGiftCardSale && item.quantity > item.stock) {
       alert(`Stock insuficiente para "${item.itemname}". Disponible: ${item.stock}.`);
       return;
     }
@@ -604,13 +629,22 @@ async completePayment() {
       // Si el precio incluye IVA, el impuesto de la línea es la porción contenida en el
       // precio neto; si la empresa no calcula IVA, no se registra impuesto. Esto evita el
       // doble cobro que ocurría al aplicar 13% sobre el precio que ya incluía impuesto.
-      const precioNeto = this.calculaiva ? item.price / 1.13 : item.price;
-      const taxAmount = this.calculaiva ? (precioNeto * cantidadConDescuento * 0.13) : 0;
+      // Las líneas de venta de Gift Card están exentas de impuesto sin importar CalculaIVA.
+      const precioNeto = (this.calculaiva && !item.isGiftCardSale) ? item.price / 1.13 : item.price;
+      const taxAmount = (this.calculaiva && !item.isGiftCardSale) ? (precioNeto * cantidadConDescuento * 0.13) : 0;
       const linea = await this.supabase.createInvoiceDetailByCompany(result, item.price, taxAmount, discountLocal, lineAmount,  item.quantity, item.itemid, this.companyId);
       if (linea !== 'Linea creada correctamente') {
         throw new Error(`Error al guardar el producto: ${item.itemname}`);
       }
-      await this.createMovement(item.itemid, item.quantity, docType, formattedId);
+      if (!item.isGiftCardSale) {
+        await this.createMovement(item.itemid, item.quantity, docType, formattedId);
+      }
+    }
+
+    // Activar las Gift Cards vendidas en esta factura, ya con el InvoiceId real.
+    const giftCardExpiresAt = this.calculateDueDate(this.giftCardExpirationDays);
+    for (const item of this.items.filter(i => i.isGiftCardSale)) {
+      await this.supabase.createGiftCardByCompany(item.giftCardCode, item.price, this.companyId, giftCardExpiresAt, result);
     }
 
     const result2 = await this.supabase.updateSequenceByCompany("Factura", this.companyId);
@@ -824,6 +858,60 @@ async resetForm() {
 
     // Close the modal after selecting a product
     this.closeProductModal();
+  }
+
+  openSellGiftCardModal(): void {
+    this.sellGiftCardCode = '';
+    this.sellGiftCardAmount = null;
+    this.sellGiftCardError = '';
+    this.showSellGiftCardModal = true;
+  }
+
+  closeSellGiftCardModal(): void {
+    this.showSellGiftCardModal = false;
+  }
+
+  async addGiftCardSale(): Promise<void> {
+    this.sellGiftCardError = '';
+
+    if (!this.sellGiftCardCode || !this.sellGiftCardAmount || this.sellGiftCardAmount <= 0) {
+      this.sellGiftCardError = 'Ingrese un código y un monto válido.';
+      return;
+    }
+
+    const yaEnFactura = this.items.some(item => item.isGiftCardSale && item.giftCardCode === this.sellGiftCardCode);
+    if (yaEnFactura) {
+      this.sellGiftCardError = 'Este código ya fue agregado a esta factura.';
+      return;
+    }
+
+    this.isValidatingGiftCardSale = true;
+    try {
+      const existing = await this.supabase.getGiftCardByCode(this.sellGiftCardCode, this.companyId);
+      if (existing && existing.length > 0) {
+        this.sellGiftCardError = 'Este código ya está activo, use otro.';
+        return;
+      }
+
+      this.items.push({
+        itemid: 'GIFTCARD-' + this.companyId,
+        itemname: 'Gift Card - ' + this.sellGiftCardCode,
+        price: this.sellGiftCardAmount,
+        stock: null,
+        quantity: 1,
+        discount: 0,
+        isGiftCardSale: true,
+        giftCardCode: this.sellGiftCardCode
+      });
+
+      this.calculateTotals();
+      this.closeSellGiftCardModal();
+    } catch (error) {
+      console.error('Error al validar la Gift Card:', error);
+      this.sellGiftCardError = 'Ocurrió un error al validar el código. Intente de nuevo.';
+    } finally {
+      this.isValidatingGiftCardSale = false;
+    }
   }
 
   // Show the invoice receipt modal
