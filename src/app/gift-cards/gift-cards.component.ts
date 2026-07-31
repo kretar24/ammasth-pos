@@ -4,16 +4,18 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SupabaseService } from '../supabase.service';
 import { StorageService } from '../storage.service';
+import { GiftCardShareComponent, GiftCardShareData } from '../shared/gift-card-share/gift-card-share.component';
 
 @Component({
   selector: 'app-gift-cards',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, GiftCardShareComponent],
   templateUrl: './gift-cards.component.html',
   styleUrl: './gift-cards.component.scss'
 })
 export class GiftCardsComponent {
   companyId: number = 0;
+  companyName: string = '';
   liability: number = 0;
   isLoading: boolean = false;
 
@@ -37,10 +39,14 @@ export class GiftCardsComponent {
   voidReason: string = '';
   voidError: string = '';
 
+  showShareModal: boolean = false;
+  giftCardToShare: GiftCardShareData | null = null;
+
   constructor(private supabase: SupabaseService, private storage: StorageService) {}
 
   async ngOnInit() {
     this.companyId = this.storage.getItem('companyId');
+    this.companyName = this.storage.getItem('companyName');
     await this.loadLiability();
     await this.loadGiftCards();
   }
@@ -168,5 +174,21 @@ export class GiftCardsComponent {
       console.error('Error al anular la Gift Card:', error);
       this.voidError = error?.message || 'Ocurrió un error al anular la Gift Card.';
     }
+  }
+
+  openShare(): void {
+    if (!this.selectedGiftCard) return;
+    this.giftCardToShare = {
+      code: this.selectedGiftCard.code,
+      balance: this.selectedGiftCard.balance,
+      expiresAt: this.selectedGiftCard.expiresat,
+      detail: this.selectedGiftCard.detail
+    };
+    this.showShareModal = true;
+  }
+
+  closeShare(): void {
+    this.showShareModal = false;
+    this.giftCardToShare = null;
   }
 }
