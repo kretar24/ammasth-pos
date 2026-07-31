@@ -5,11 +5,12 @@ import { Router, RouterModule } from '@angular/router';
 import { SupabaseService } from '../../supabase.service';
 import { StorageService } from '../../storage.service';
 import { environment } from '../../../environments/environment';
+import { GiftCardShareComponent, GiftCardShareData } from '../../shared/gift-card-share/gift-card-share.component';
 
 @Component({
   selector: 'app-nueva-factura',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, GiftCardShareComponent],
   templateUrl: './nueva-factura.component.html'
 })
 export class NuevaFacturaComponent {
@@ -1052,6 +1053,28 @@ async showInvoiceReceipt() {
 closeInvoiceReceiptModal(): void {
   this.showInvoiceReceiptModal = false;
   this.resetForm();
+}
+
+showGiftCardShare: boolean = false;
+giftCardToShare: GiftCardShareData | null = null;
+
+openGiftCardShare(item: any): void {
+  this.giftCardToShare = {
+    code: item.giftCardCode,
+    balance: item.price,
+    expiresAt: item.giftCardExpiresAt,
+    detail: item.giftCardDetail
+  };
+  this.showGiftCardShare = true;
+}
+
+closeGiftCardShare(): void {
+  this.showGiftCardShare = false;
+  this.giftCardToShare = null;
+}
+
+hasGiftCardSaleItems(): boolean {
+  return !!this.items && this.items.some((i: any) => i.isGiftCardSale);
 }
 
 printInvoiceReceipt() {

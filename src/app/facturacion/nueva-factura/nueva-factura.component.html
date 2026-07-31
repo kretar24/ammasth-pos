@@ -1276,10 +1276,32 @@
 
           </div>
         </div>
+
+        <div *ngIf="hasGiftCardSaleItems()" class="mt-4 pt-4 border-t border-gray-200">
+          <h4 class="text-sm font-semibold text-gray-700 mb-2">Gift Cards vendidas</h4>
+          <div *ngFor="let item of items" class="flex justify-between items-center mb-2" [hidden]="!item.isGiftCardSale">
+            <div class="text-left">
+              <p class="text-sm font-mono text-gray-900">{{ item.giftCardCode }}</p>
+              <p class="text-xs text-gray-500">₡{{ item.price | number:'1.0-0' }}</p>
+            </div>
+            <button type="button"
+              class="px-3 py-1 text-xs bg-gray-900 text-white rounded hover:bg-black transition-colors"
+              (click)="openGiftCardShare(item)">
+              Compartir tarjeta
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </div>
+
+<app-gift-card-share
+  [show]="showGiftCardShare"
+  [giftCard]="giftCardToShare"
+  [companyName]="companyName"
+  (closed)="closeGiftCardShare()">
+</app-gift-card-share>
 
 <!-- Hidden iframe for printing -->
 <iframe #printFrame style="display: none;"></iframe>
