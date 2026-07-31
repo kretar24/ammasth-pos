@@ -95,7 +95,8 @@
         <button
           type="button"
           (click)="openShare()"
-          class="px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-black">
+          [disabled]="selectedGiftCard.status === 'anulada'"
+          class="px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-black disabled:opacity-50">
           Compartir
         </button>
       </div>
