@@ -140,6 +140,9 @@ export class ApartadosPendientesComponent implements OnInit {
     try {
       this.paymentNumber = '';
       const consecutive = await this.supabase.getSequenceByCompany('Recibo', this.companyId);
+      // Se incrementa el consecutivo inmediatamente después de leerlo, antes de crear el
+      // recibo, para reducir la ventana de carrera con otras sesiones/terminales.
+      await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
       const formattedId = 'RE-' + String(consecutive).padStart(9, '0');
       const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedApartado.customerid, this.companyId)
       this.paymentNumber = formattedId;
@@ -161,7 +164,6 @@ export class ApartadosPendientesComponent implements OnInit {
         await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.transferPaymentAmount, this.companyId, '');
       }
 
-      await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
       alert('Pago creado correctamente');
       this.showPaymentReportModal = true;
       await this.loadApartados();

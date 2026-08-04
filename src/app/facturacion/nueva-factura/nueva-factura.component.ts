@@ -460,6 +460,9 @@ export class NuevaFacturaComponent {
   }
 
  async crearDovolucion() {
+    // Mismo guard de reentrancia que completePayment(): evita procesar la devolución
+    // dos veces si el botón recibe un doble clic/tap antes de deshabilitarse en el DOM.
+    if (this.procesandoDevolucion) return;
     try {
       this.procesandoDevolucion = true;
       for (const item of this.items) {
@@ -614,6 +617,10 @@ calcularTotalPagos(): void {
 }
 
 async completePayment() {
+  // Guard de reentrancia: bloquea sincrónicamente cualquier ejecución concurrente
+  // (doble clic/doble tap antes de que Angular refleje el botón deshabilitado en el DOM),
+  // evitando que se cree la factura por duplicado.
+  if (this.isProcessingPayment) return;
 
   if (!this.isPaymentValid()) return;
 
@@ -634,6 +641,10 @@ async completePayment() {
 
     this.invoiceNumber = "";
     const invoice = await this.supabase.getSequenceByCompany("Factura", this.companyId);
+    // Se incrementa el consecutivo inmediatamente después de leerlo (antes de crear la
+    // factura) para reducir al mínimo la ventana en la que otra sesión/terminal podría
+    // leer el mismo número antes de que se marque como usado.
+    await this.supabase.updateSequenceByCompany("Factura", this.companyId);
     const formattedId = 'FAC-' + String(invoice).padStart(9, '0');
     this.invoiceNumber = formattedId;
 
@@ -678,8 +689,6 @@ async completePayment() {
     for (const item of this.items.filter(i => i.isGiftCardSale)) {
       await this.supabase.createGiftCardByCompany(item.giftCardCode, item.price, this.companyId, item.giftCardExpiresAt, result, item.giftCardDetail);
     }
-
-    const result2 = await this.supabase.updateSequenceByCompany("Factura", this.companyId);
 
     if (this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado) || this.isApartado) {
       await this.createPayment(result);
@@ -728,8 +737,11 @@ async createPayment(invoiceid: number) {
     montoRecibo = this.cashAmount > this.total? this.total : this.cashAmount;
 
   const paymentSequence = await this.supabase.getSequenceByCompany("Recibo", this.companyId);
+  // Se incrementa el consecutivo inmediatamente después de leerlo, antes de crear el
+  // recibo, para reducir la ventana de carrera con otras sesiones/terminales.
+  await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
   const formattedId = 'RE-' + String(paymentSequence).padStart(9, '0');
-  
+
   if (this.usarSaldoAFavor) {
     const result = await this.supabase.createPaymentByCompany(this.totalConSaldo, formattedId, this.selectedClient.customerid, this.companyId);
     if (result === null || result === undefined) {
@@ -741,7 +753,6 @@ async createPayment(invoiceid: number) {
       if (resultLine === null || resultLine === undefined) {
         throw new Error('No se pudo registrar la transacción de pago.');
       }
-      const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
       if (this.montoGiftCard > 0) {
         await this.supabase.redeemGiftCardByCompany(this.referenceGiftCard, this.montoGiftCard, invoiceid, this.companyId);
         await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta de Regalo', this.montoGiftCard, this.companyId, this.referenceGiftCard);
@@ -794,7 +805,6 @@ async createPayment(invoiceid: number) {
       if (resultLine === null || resultLine === undefined) {
         throw new Error('No se pudo registrar la transacción de pago.');
       }
-      const updateSequence = await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
       if (this.montoGiftCard > 0) {
         await this.supabase.redeemGiftCardByCompany(this.referenceGiftCard, this.montoGiftCard, invoiceid, this.companyId);
         await this.supabase.createPaymentSplitByCompany(result, 'Tarjeta de Regalo', this.montoGiftCard, this.companyId, this.referenceGiftCard);
