@@ -1454,6 +1454,46 @@ export class SupabaseService {
     return data;
   }
 
+  async createInvoiceWithDetailsByCompany(
+    customerId: number,
+    subtotal: number,
+    discount: number,
+    tax: number,
+    total: number,
+    invoiceType: string,
+    pendingAmount: number,
+    companyId: number,
+    paymentType: string,
+    docType: string,
+    dueDate: string,
+    lines: Array<{ salesprice: number; taxamount: number; discount: number; lineamount: number; quantity: number; itemid: string }>
+  ): Promise<{ invoice_id: number; invoice_consecutive: string }> {
+    // Guarda cabecera + CustTrans + líneas en una sola transacción. El consecutivo se
+    // genera dentro del RPC (bloqueo de fila sobre SysSequence), por eso ya no se pasa
+    // ni se leen las secuencias "Factura" desde el frontend. sequencename/consecutiveprefix
+    // usan los defaults del RPC ('Factura' / 'FAC-').
+    const { data, error } = await this.supabase.rpc('create_invoice_with_details_by_company',
+      {
+        customerid: customerId,
+        subtotal: subtotal,
+        discount: discount,
+        tax: tax,
+        total: total,
+        invoicetype: invoiceType,
+        pendingamount: pendingAmount,
+        companyid: companyId,
+        paymenttype: paymentType,
+        doctype: docType,
+        duedate: dueDate,
+        lines: lines
+      });
+    if (error) {
+      console.error('Error al guardar la factura:', error.message);
+      throw error;
+    }
+    return data as { invoice_id: number; invoice_consecutive: string };
+  }
+
   async getSequenceByCompany(sequenceName: string, companyId: number) {
     const { data, error } = await this.supabase.rpc('get_sequence_num_by_company', 
       {

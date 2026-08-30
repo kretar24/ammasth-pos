@@ -45707,6 +45707,29 @@ var SupabaseService = class _SupabaseService {
       return data;
     });
   }
+  createInvoiceWithDetailsByCompany(customerId, subtotal, discount, tax, total, invoiceType, pendingAmount, companyId, paymentType, docType, dueDate, lines) {
+    return __async(this, null, function* () {
+      const { data, error } = yield this.supabase.rpc("create_invoice_with_details_by_company", {
+        customerid: customerId,
+        subtotal,
+        discount,
+        tax,
+        total,
+        invoicetype: invoiceType,
+        pendingamount: pendingAmount,
+        companyid: companyId,
+        paymenttype: paymentType,
+        doctype: docType,
+        duedate: dueDate,
+        lines
+      });
+      if (error) {
+        console.error("Error al guardar la factura:", error.message);
+        throw error;
+      }
+      return data;
+    });
+  }
   getSequenceByCompany(sequenceName, companyId) {
     return __async(this, null, function* () {
       const { data, error } = yield this.supabase.rpc("get_sequence_num_by_company", {
@@ -46194,6 +46217,129 @@ var SupabaseService = class _SupabaseService {
       return data;
     });
   }
+  createGiftCardByCompany(code, amount, companyId, expiresAt2, invoiceId, detail) {
+    return __async(this, null, function* () {
+      const { data, error } = yield this.supabase.rpc("create_giftcard_by_company", {
+        code,
+        amount,
+        companyid: companyId,
+        expiresat: expiresAt2,
+        invoiceid: invoiceId,
+        detail
+      });
+      if (error) {
+        console.error("Error al crear la Gift Card:", error.message);
+        throw error;
+      }
+      return data;
+    });
+  }
+  listGiftCardsByCompany(companyId) {
+    return __async(this, null, function* () {
+      const { data, error } = yield this.supabase.rpc("list_giftcards_by_company", {
+        companyid: companyId
+      });
+      if (error) {
+        console.error("Error al listar las Gift Cards:", error.message);
+        throw error;
+      }
+      return data;
+    });
+  }
+  getGiftCardByCode(code, companyId) {
+    return __async(this, null, function* () {
+      const { data, error } = yield this.supabase.rpc("get_giftcard_by_code", {
+        code,
+        companyid: companyId
+      });
+      if (error) {
+        console.error("Error al consultar la Gift Card:", error.message);
+        throw error;
+      }
+      return data;
+    });
+  }
+  redeemGiftCardByCompany(code, amount, invoiceId, companyId) {
+    return __async(this, null, function* () {
+      const { data, error } = yield this.supabase.rpc("redeem_giftcard_by_company", {
+        code,
+        amount,
+        invoiceid: invoiceId,
+        companyid: companyId
+      });
+      if (error) {
+        console.error("Error al redimir la Gift Card:", error.message);
+        throw error;
+      }
+      return data;
+    });
+  }
+  adjustGiftCardByCompany(giftCardId, deltaAmount, reason, companyId) {
+    return __async(this, null, function* () {
+      const { data, error } = yield this.supabase.rpc("adjust_giftcard_by_company", {
+        giftcardid: giftCardId,
+        deltaamount: deltaAmount,
+        reason,
+        companyid: companyId
+      });
+      if (error) {
+        console.error("Error al ajustar la Gift Card:", error.message);
+        throw error;
+      }
+      return data;
+    });
+  }
+  voidGiftCardByCompany(giftCardId, reason, companyId) {
+    return __async(this, null, function* () {
+      const { data, error } = yield this.supabase.rpc("void_giftcard_by_company", {
+        giftcardid: giftCardId,
+        reason,
+        companyid: companyId
+      });
+      if (error) {
+        console.error("Error al anular la Gift Card:", error.message);
+        throw error;
+      }
+      return data;
+    });
+  }
+  listGiftCardMovementsByCompany(giftCardId, companyId) {
+    return __async(this, null, function* () {
+      const { data, error } = yield this.supabase.rpc("list_giftcard_movements_by_company", {
+        giftcardid: giftCardId,
+        companyid: companyId
+      });
+      if (error) {
+        console.error("Error al obtener los movimientos de la Gift Card:", error.message);
+        throw error;
+      }
+      return data;
+    });
+  }
+  getGiftCardLiabilityByCompany(companyId) {
+    return __async(this, null, function* () {
+      const { data, error } = yield this.supabase.rpc("get_giftcard_liability_by_company", {
+        companyid: companyId
+      });
+      if (error) {
+        console.error("Error al obtener el pasivo de Gift Cards:", error.message);
+        throw error;
+      }
+      return data;
+    });
+  }
+  getGiftCardExpirationDaysByCompany(companyId) {
+    return __async(this, null, function* () {
+      const { data, error } = yield this.supabase.rpc("get_giftcard_expiration_days_by_company", {
+        companyid: companyId
+      });
+      if (error) {
+        console.error("Error al obtener los d\xEDas de vencimiento de Gift Card:", error.message);
+        throw error;
+      }
+      return data;
+    });
+  }
   static \u0275fac = function SupabaseService_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _SupabaseService)();
   };
@@ -46215,6 +46361,7 @@ var _c2 = () => ["/inventario-opciones"];
 var _c3 = () => ["/cuentas-cobrar-opciones"];
 var _c4 = () => ["/reportes-generales"];
 var _c5 = () => ["/gastos-varios"];
+var _c6 = () => ["/gift-cards"];
 var DashboardComponent = class _DashboardComponent {
   supabase;
   router;
@@ -46231,7 +46378,7 @@ var DashboardComponent = class _DashboardComponent {
   static \u0275fac = function DashboardComponent_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _DashboardComponent)(\u0275\u0275directiveInject(SupabaseService), \u0275\u0275directiveInject(Router));
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _DashboardComponent, selectors: [["app-dashboard"]], decls: 65, vars: 12, consts: [[1, "app-shell", "p-6"], [1, "max-w-7xl", "mx-auto"], [1, "flex", "justify-between", "items-center", "mb-8"], [1, "text-3xl", "font-bold", "text-sky-600", "dark:text-sky-400"], ["type", "button", 1, "app-nav-btn", 3, "click"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-5", "w-5"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"], [1, "grid", "grid-cols-1", "md:grid-cols-2", "lg:grid-cols-3", "gap-6"], [1, "app-tile", 3, "routerLink"], [1, "flex", "items-center", "justify-between", "mb-4"], [1, "app-icon-wrap"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-8", "w-8", "text-sky-600", "dark:text-sky-400"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"], [1, "text-xl", "font-semibold", "text-sky-600", "dark:text-sky-400", "mb-2"], [1, "text-slate-600", "dark:text-gray-400", "text-sm"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"]], template: function DashboardComponent_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _DashboardComponent, selectors: [["app-dashboard"]], decls: 74, vars: 14, consts: [[1, "app-shell", "p-6"], [1, "max-w-7xl", "mx-auto"], [1, "flex", "justify-between", "items-center", "mb-8"], [1, "text-3xl", "font-bold", "text-sky-600", "dark:text-sky-400"], ["type", "button", 1, "app-nav-btn", 3, "click"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-5", "w-5"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"], [1, "grid", "grid-cols-1", "md:grid-cols-2", "lg:grid-cols-3", "gap-6"], [1, "app-tile", 3, "routerLink"], [1, "flex", "items-center", "justify-between", "mb-4"], [1, "app-icon-wrap"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-8", "w-8", "text-sky-600", "dark:text-sky-400"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"], [1, "text-xl", "font-semibold", "text-sky-600", "dark:text-sky-400", "mb-2"], [1, "text-slate-600", "dark:text-gray-400", "text-sm"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"]], template: function DashboardComponent_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275elementStart(0, "div", 0)(1, "div", 1)(2, "div", 2)(3, "h1", 3);
       \u0275\u0275text(4, "Panel de Control");
@@ -46319,120 +46466,145 @@ var DashboardComponent = class _DashboardComponent {
       \u0275\u0275elementEnd();
       \u0275\u0275elementStart(63, "p", 14);
       \u0275\u0275text(64, "Gestiona los gastos varios del negocio");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(65, "div", 8)(66, "div", 9)(67, "div", 10);
+      \u0275\u0275namespaceSVG();
+      \u0275\u0275elementStart(68, "svg", 11);
+      \u0275\u0275element(69, "path", 19);
+      \u0275\u0275elementEnd()()();
+      \u0275\u0275namespaceHTML();
+      \u0275\u0275elementStart(70, "h2", 13);
+      \u0275\u0275text(71, "Gift Cards");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(72, "p", 14);
+      \u0275\u0275text(73, "Consulta, ajusta o anula Gift Cards");
       \u0275\u0275elementEnd()()()()();
     }
     if (rf & 2) {
       \u0275\u0275advance(11);
-      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(6, _c0));
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(7, _c0));
       \u0275\u0275advance(9);
-      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(7, _c1));
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(8, _c1));
       \u0275\u0275advance(9);
-      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(8, _c2));
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(9, _c2));
       \u0275\u0275advance(9);
-      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(9, _c3));
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(10, _c3));
       \u0275\u0275advance(9);
-      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(10, _c4));
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(11, _c4));
       \u0275\u0275advance(9);
-      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(11, _c5));
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(12, _c5));
+      \u0275\u0275advance(9);
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(13, _c6));
     }
   }, dependencies: [CommonModule, RouterModule, RouterLink], encapsulation: 2 });
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(DashboardComponent, [{
     type: Component,
-    args: [{ selector: "app-dashboard", imports: [CommonModule, RouterModule], template: `<div class="app-shell p-6">
-  <div class="max-w-7xl mx-auto">
-    <div class="flex justify-between items-center mb-8">
-      <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400">Panel de Control</h1>
-      <button 
-          type="button"
-          (click)="logout()" 
-          class="app-nav-btn"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
-          <span>Cerrar Sesi\xF3n</span>
-        </button>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Clientes -->
-        <div [routerLink]="['/clientes-opciones']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Clientes</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Administra tu cartera de clientes y sus datos</p>
-        </div>
-  
-        <!-- Facturaci\xF3n -->
-        <div [routerLink]="['/facturacion-opciones']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Facturaci\xF3n</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Genera y gestiona facturas de ventas</p>
-        </div>
-  
-        <!-- Inventario -->
-        <div [routerLink]="['/inventario-opciones']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Inventario</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Administra productos y existencias</p>
-        </div>
-  
-        <!-- Cuentas por Cobrar -->
-        <div [routerLink]="['/cuentas-cobrar-opciones']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Cuentas por Cobrar</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Controla pagos pendientes y cr\xE9ditos</p>
-        </div>
-  
-        <!-- Reportes -->
-        <div [routerLink]="['/reportes-generales']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Reportes</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Visualiza estad\xEDsticas y reportes</p>
-        </div>
-        <div [routerLink]="['/gastos-varios']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Gastos</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Gestiona los gastos varios del negocio</p>
-        </div>
-      </div>
-    </div>
+    args: [{ selector: "app-dashboard", imports: [CommonModule, RouterModule], template: `<div class="app-shell p-6">\r
+  <div class="max-w-7xl mx-auto">\r
+    <div class="flex justify-between items-center mb-8">\r
+      <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400">Panel de Control</h1>\r
+      <button \r
+          type="button"\r
+          (click)="logout()" \r
+          class="app-nav-btn"\r
+        >\r
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">\r
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />\r
+          </svg>\r
+          <span>Cerrar Sesi\xF3n</span>\r
+        </button>\r
+      </div>\r
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">\r
+        <!-- Clientes -->\r
+        <div [routerLink]="['/clientes-opciones']" class="app-tile">\r
+          <div class="flex items-center justify-between mb-4">\r
+            <div class="app-icon-wrap">\r
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">\r
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />\r
+              </svg>\r
+            </div>\r
+          </div>\r
+          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Clientes</h2>\r
+          <p class="text-slate-600 dark:text-gray-400 text-sm">Administra tu cartera de clientes y sus datos</p>\r
+        </div>\r
+  \r
+        <!-- Facturaci\xF3n -->\r
+        <div [routerLink]="['/facturacion-opciones']" class="app-tile">\r
+          <div class="flex items-center justify-between mb-4">\r
+            <div class="app-icon-wrap">\r
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">\r
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />\r
+              </svg>\r
+            </div>\r
+          </div>\r
+          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Facturaci\xF3n</h2>\r
+          <p class="text-slate-600 dark:text-gray-400 text-sm">Genera y gestiona facturas de ventas</p>\r
+        </div>\r
+  \r
+        <!-- Inventario -->\r
+        <div [routerLink]="['/inventario-opciones']" class="app-tile">\r
+          <div class="flex items-center justify-between mb-4">\r
+            <div class="app-icon-wrap">\r
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">\r
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />\r
+              </svg>\r
+            </div>\r
+          </div>\r
+          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Inventario</h2>\r
+          <p class="text-slate-600 dark:text-gray-400 text-sm">Administra productos y existencias</p>\r
+        </div>\r
+  \r
+        <!-- Cuentas por Cobrar -->\r
+        <div [routerLink]="['/cuentas-cobrar-opciones']" class="app-tile">\r
+          <div class="flex items-center justify-between mb-4">\r
+            <div class="app-icon-wrap">\r
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">\r
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />\r
+              </svg>\r
+            </div>\r
+          </div>\r
+          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Cuentas por Cobrar</h2>\r
+          <p class="text-slate-600 dark:text-gray-400 text-sm">Controla pagos pendientes y cr\xE9ditos</p>\r
+        </div>\r
+  \r
+        <!-- Reportes -->\r
+        <div [routerLink]="['/reportes-generales']" class="app-tile">\r
+          <div class="flex items-center justify-between mb-4">\r
+            <div class="app-icon-wrap">\r
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">\r
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />\r
+              </svg>\r
+            </div>\r
+          </div>\r
+          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Reportes</h2>\r
+          <p class="text-slate-600 dark:text-gray-400 text-sm">Visualiza estad\xEDsticas y reportes</p>\r
+        </div>\r
+        <div [routerLink]="['/gastos-varios']" class="app-tile">\r
+          <div class="flex items-center justify-between mb-4">\r
+            <div class="app-icon-wrap">\r
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">\r
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />\r
+              </svg>\r
+            </div>\r
+          </div>\r
+          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Gastos</h2>\r
+          <p class="text-slate-600 dark:text-gray-400 text-sm">Gestiona los gastos varios del negocio</p>\r
+        </div>\r
+        <div [routerLink]="['/gift-cards']" class="app-tile">\r
+          <div class="flex items-center justify-between mb-4">\r
+            <div class="app-icon-wrap">\r
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">\r
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />\r
+              </svg>\r
+            </div>\r
+          </div>\r
+          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Gift Cards</h2>\r
+          <p class="text-slate-600 dark:text-gray-400 text-sm">Consulta, ajusta o anula Gift Cards</p>\r
+        </div>\r
+      </div>\r
+    </div>\r
   </div>` }]
   }], () => [{ type: SupabaseService }, { type: Router }], null);
 })();
@@ -53402,35 +53574,367 @@ var FacturaOpcionesComponent = class _FacturaOpcionesComponent {
   (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(FacturaOpcionesComponent, { className: "FacturaOpcionesComponent", filePath: "src/app/facturacion/factura-opciones/factura-opciones.component.ts", lineNumber: 11 });
 })();
 
+// src/app/shared/gift-card-share/gift-card-share.component.ts
+var _c03 = ["cardNode"];
+function GiftCardShareComponent_div_0_p_26_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 32);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const gc_r3 = \u0275\u0275nextContext().ngIf;
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(gc_r3.detail);
+  }
+}
+function GiftCardShareComponent_div_0_p_40_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 33);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(ctx_r1.shareError);
+  }
+}
+function GiftCardShareComponent_div_0_button_42_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r4 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "button", 34);
+    \u0275\u0275listener("click", function GiftCardShareComponent_div_0_button_42_Template_button_click_0_listener() {
+      \u0275\u0275restoreView(_r4);
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.onShare());
+    });
+    \u0275\u0275text(1, " Compartir ");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275property("disabled", ctx_r1.isGenerating);
+  }
+}
+function GiftCardShareComponent_div_0_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 2)(1, "div", 3)(2, "div", 4);
+    \u0275\u0275listener("click", function GiftCardShareComponent_div_0_Template_div_click_2_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.onClose());
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "div", 5)(4, "div", 6)(5, "div", 7)(6, "h3", 8);
+    \u0275\u0275text(7, "Compartir Gift Card");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(8, "button", 9);
+    \u0275\u0275listener("click", function GiftCardShareComponent_div_0_Template_button_click_8_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.onClose());
+    });
+    \u0275\u0275namespaceSVG();
+    \u0275\u0275elementStart(9, "svg", 10);
+    \u0275\u0275element(10, "path", 11);
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275namespaceHTML();
+    \u0275\u0275elementStart(11, "div", 12, 0);
+    \u0275\u0275element(13, "div", 13)(14, "div", 14);
+    \u0275\u0275elementStart(15, "div", 15)(16, "div")(17, "p", 16);
+    \u0275\u0275text(18);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(19, "p", 17);
+    \u0275\u0275text(20, "Gift Card");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275namespaceSVG();
+    \u0275\u0275elementStart(21, "svg", 18);
+    \u0275\u0275element(22, "path", 19);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275namespaceHTML();
+    \u0275\u0275elementStart(23, "div", 20)(24, "p", 21);
+    \u0275\u0275text(25);
+    \u0275\u0275elementEnd();
+    \u0275\u0275template(26, GiftCardShareComponent_div_0_p_26_Template, 2, 1, "p", 22);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(27, "div", 23)(28, "div")(29, "p", 24);
+    \u0275\u0275text(30, "Vence");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(31, "p", 25);
+    \u0275\u0275text(32);
+    \u0275\u0275pipe(33, "date");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(34, "div", 26)(35, "p", 24);
+    \u0275\u0275text(36, "Saldo");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(37, "p", 27);
+    \u0275\u0275text(38);
+    \u0275\u0275pipe(39, "number");
+    \u0275\u0275elementEnd()()()();
+    \u0275\u0275template(40, GiftCardShareComponent_div_0_p_40_Template, 2, 1, "p", 28);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(41, "div", 29);
+    \u0275\u0275template(42, GiftCardShareComponent_div_0_button_42_Template, 2, 1, "button", 30);
+    \u0275\u0275elementStart(43, "button", 31);
+    \u0275\u0275listener("click", function GiftCardShareComponent_div_0_Template_button_click_43_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.onDownload());
+    });
+    \u0275\u0275text(44, " Descargar imagen ");
+    \u0275\u0275elementEnd()()()()();
+  }
+  if (rf & 2) {
+    const gc_r3 = ctx.ngIf;
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance(18);
+    \u0275\u0275textInterpolate(ctx_r1.companyName || "Gift Card");
+    \u0275\u0275advance(7);
+    \u0275\u0275textInterpolate(gc_r3.code);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", gc_r3.detail);
+    \u0275\u0275advance(6);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(33, 8, gc_r3.expiresAt, "dd/MM/yyyy"));
+    \u0275\u0275advance(6);
+    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(39, 11, gc_r3.balance), "");
+    \u0275\u0275advance(2);
+    \u0275\u0275property("ngIf", ctx_r1.shareError);
+    \u0275\u0275advance(2);
+    \u0275\u0275property("ngIf", ctx_r1.canShareFiles);
+    \u0275\u0275advance();
+    \u0275\u0275property("disabled", ctx_r1.isGenerating);
+  }
+}
+var GiftCardShareComponent = class _GiftCardShareComponent {
+  show = false;
+  giftCard = null;
+  companyName = "";
+  closed = new EventEmitter();
+  cardNode;
+  isGenerating = false;
+  shareError = "";
+  get canShareFiles() {
+    const nav = navigator;
+    if (!nav.share || !nav.canShare)
+      return false;
+    try {
+      const probe = new File([new Blob(["x"], { type: "image/png" })], "probe.png", { type: "image/png" });
+      return nav.canShare({ files: [probe] });
+    } catch {
+      return false;
+    }
+  }
+  renderToBlob() {
+    return __async(this, null, function* () {
+      const html2canvasModule = yield import("./chunk-PPDFMFZU.js");
+      const html2canvas = html2canvasModule.default;
+      const canvas = yield html2canvas(this.cardNode.nativeElement, {
+        backgroundColor: null,
+        scale: 3
+      });
+      return new Promise((resolve2, reject) => {
+        canvas.toBlob((blob) => {
+          if (blob) {
+            resolve2(blob);
+          } else {
+            reject(new Error("No se pudo generar la imagen."));
+          }
+        }, "image/png");
+      });
+    });
+  }
+  onShare() {
+    return __async(this, null, function* () {
+      if (!this.giftCard)
+        return;
+      this.shareError = "";
+      this.isGenerating = true;
+      try {
+        const blob = yield this.renderToBlob();
+        const file = new File([blob], `gift-card-${this.giftCard.code}.png`, { type: "image/png" });
+        yield navigator.share({
+          files: [file],
+          title: "Gift Card",
+          text: `Tu Gift Card ${this.giftCard.code}`
+        });
+      } catch (error) {
+        if (error?.name !== "AbortError") {
+          console.error("Error al compartir la Gift Card:", error);
+          this.shareError = "No se pudo compartir la imagen. Intenta descargarla.";
+        }
+      } finally {
+        this.isGenerating = false;
+      }
+    });
+  }
+  onDownload() {
+    return __async(this, null, function* () {
+      if (!this.giftCard)
+        return;
+      this.shareError = "";
+      this.isGenerating = true;
+      try {
+        const blob = yield this.renderToBlob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `gift-card-${this.giftCard.code}.png`;
+        link.click();
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        console.error("Error al descargar la Gift Card:", error);
+        this.shareError = "No se pudo generar la imagen. Intenta de nuevo.";
+      } finally {
+        this.isGenerating = false;
+      }
+    });
+  }
+  onClose() {
+    this.shareError = "";
+    this.closed.emit();
+  }
+  static \u0275fac = function GiftCardShareComponent_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _GiftCardShareComponent)();
+  };
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GiftCardShareComponent, selectors: [["app-gift-card-share"]], viewQuery: function GiftCardShareComponent_Query(rf, ctx) {
+    if (rf & 1) {
+      \u0275\u0275viewQuery(_c03, 5);
+    }
+    if (rf & 2) {
+      let _t;
+      \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.cardNode = _t.first);
+    }
+  }, inputs: { show: "show", giftCard: "giftCard", companyName: "companyName" }, outputs: { closed: "closed" }, decls: 1, vars: 1, consts: [["cardNode", ""], ["class", "fixed inset-0 z-50 overflow-y-auto", "aria-labelledby", "share-modal-title", "role", "dialog", "aria-modal", "true", 4, "ngIf"], ["aria-labelledby", "share-modal-title", "role", "dialog", "aria-modal", "true", 1, "fixed", "inset-0", "z-50", "overflow-y-auto"], [1, "flex", "items-end", "justify-center", "min-h-screen", "pt-4", "px-4", "pb-20", "text-center", "sm:block", "sm:p-0"], ["aria-hidden", "true", 1, "fixed", "inset-0", "bg-slate-900/50", "dark:bg-black/70", "backdrop-blur-[1px]", "transition-opacity", 3, "click"], [1, "inline-block", "align-bottom", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "text-left", "overflow-hidden", "shadow-xl", "transform", "transition-all", "sm:my-8", "sm:align-middle", "sm:max-w-md", "sm:w-full", "border", "border-gray-700", "relative", "z-[9999]"], [1, "px-4", "pt-5", "pb-4", "sm:p-6"], [1, "flex", "justify-between", "items-center", "mb-4"], ["id", "share-modal-title", 1, "text-xl", "leading-6", "font-medium", "text-sky-600", "dark:text-sky-400"], ["type", "button", 1, "rounded-full", "p-1", "hover:bg-gray-700", "focus:outline-none", "transition-colors", 3, "click"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-5", "w-5", "text-slate-600", "dark:text-gray-400", "hover:text-white"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M6 18L18 6M6 6l12 12"], [1, "mx-auto", "rounded-2xl", "p-6", "shadow-2xl", "text-white", "relative", "overflow-hidden", 2, "width", "400px", "max-width", "100%", "height", "252px", "background", "linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 60%, #1f1f1f 100%)", "border", "1px solid #d4af7a"], [1, "absolute", "-right-10", "-top-10", "w-40", "h-40", "rounded-full", 2, "background", "radial-gradient(circle, rgba(212,175,122,0.15) 0%, rgba(212,175,122,0) 70%)"], [1, "absolute", "-left-8", "-bottom-10", "w-32", "h-32", "rounded-full", 2, "background", "radial-gradient(circle, rgba(212,175,122,0.08) 0%, rgba(212,175,122,0) 70%)"], [1, "relative", "flex", "justify-between", "items-start"], [1, "text-[10px]", "uppercase", "tracking-[0.2em]", 2, "color", "#d4af7a"], [1, "text-xs", "font-semibold", "uppercase", "tracking-widest", "mt-0.5", 2, "color", "rgba(255,255,255,0.7)"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-7", "w-7", 2, "color", "#d4af7a"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "1.5", "d", "M12 8v13m0-13V6a2 2 0 10-2-2c0 1.1 2 2 2 2zm0 0V6a2 2 0 112 2c0-1.1-2 2-2-2zm-9 6h18M5 8h14a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2v-9a2 2 0 012-2z"], [1, "relative", "mt-7"], [1, "font-mono", "text-2xl", "tracking-[0.25em]", 2, "color", "#f4e4c1"], ["class", "text-[11px] italic mt-1 truncate", "style", "color: rgba(255,255,255,0.6);", 4, "ngIf"], [1, "relative", "flex", "justify-between", "items-end", "mt-6"], [1, "text-[9px]", "uppercase", "tracking-widest", 2, "color", "rgba(255,255,255,0.5)"], [1, "text-sm", "font-medium", 2, "color", "#f4e4c1"], [1, "text-right"], [1, "text-xl", "font-bold", 2, "color", "#d4af7a"], ["class", "text-xs text-red-400 mt-3", 4, "ngIf"], [1, "bg-slate-100", "dark:bg-gray-900", "px-4", "py-3", "sm:px-6", "sm:flex", "sm:flex-row-reverse", "border-t", "border-slate-200", "dark:border-gray-800"], ["type", "button", "class", "w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-black hover:opacity-90 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50", "style", "background-color:#d4af7a;", 3, "disabled", "click", 4, "ngIf"], ["type", "button", 1, "mt-3", "w-full", "inline-flex", "justify-center", "rounded-md", "border", "border-gray-700", "shadow-sm", "px-4", "py-2", "bg-slate-100", "dark:bg-gray-800", "text-base", "font-medium", "text-slate-700", "dark:text-gray-300", "hover:bg-gray-700", "focus:outline-none", "sm:mt-0", "sm:ml-3", "sm:w-auto", "sm:text-sm", "disabled:opacity-50", 3, "click", "disabled"], [1, "text-[11px]", "italic", "mt-1", "truncate", 2, "color", "rgba(255,255,255,0.6)"], [1, "text-xs", "text-red-400", "mt-3"], ["type", "button", 1, "w-full", "inline-flex", "justify-center", "rounded-md", "border", "border-transparent", "shadow-sm", "px-4", "py-2", "text-base", "font-medium", "text-black", "hover:opacity-90", "focus:outline-none", "sm:ml-3", "sm:w-auto", "sm:text-sm", "disabled:opacity-50", 2, "background-color", "#d4af7a", 3, "click", "disabled"]], template: function GiftCardShareComponent_Template(rf, ctx) {
+    if (rf & 1) {
+      \u0275\u0275template(0, GiftCardShareComponent_div_0_Template, 45, 13, "div", 1);
+    }
+    if (rf & 2) {
+      \u0275\u0275property("ngIf", ctx.show && ctx.giftCard);
+    }
+  }, dependencies: [CommonModule, NgIf, DecimalPipe, DatePipe], encapsulation: 2 });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(GiftCardShareComponent, [{
+    type: Component,
+    args: [{ selector: "app-gift-card-share", standalone: true, imports: [CommonModule], template: `<div *ngIf="show && giftCard as gc" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="share-modal-title" role="dialog" aria-modal="true">
+  <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+    <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="onClose()"></div>
+
+    <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full border border-gray-700 relative z-[9999]">
+      <div class="px-4 pt-5 pb-4 sm:p-6">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-xl leading-6 font-medium text-sky-600 dark:text-sky-400" id="share-modal-title">Compartir Gift Card</h3>
+          <button type="button" class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors" (click)="onClose()">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 dark:text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Tarjeta premium negro/dorado (esto es lo que se captura como imagen) -->
+        <div class="mx-auto rounded-2xl p-6 shadow-2xl text-white relative overflow-hidden"
+             style="width: 400px; max-width: 100%; height: 252px; background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 60%, #1f1f1f 100%); border: 1px solid #d4af7a;"
+             #cardNode>
+          <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full" style="background: radial-gradient(circle, rgba(212,175,122,0.15) 0%, rgba(212,175,122,0) 70%);"></div>
+          <div class="absolute -left-8 -bottom-10 w-32 h-32 rounded-full" style="background: radial-gradient(circle, rgba(212,175,122,0.08) 0%, rgba(212,175,122,0) 70%);"></div>
+
+          <div class="relative flex justify-between items-start">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.2em]" style="color:#d4af7a;">{{ companyName || 'Gift Card' }}</p>
+              <p class="text-xs font-semibold uppercase tracking-widest mt-0.5" style="color: rgba(255,255,255,0.7);">Gift Card</p>
+            </div>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" style="color:#d4af7a;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v13m0-13V6a2 2 0 10-2-2c0 1.1 2 2 2 2zm0 0V6a2 2 0 112 2c0-1.1-2 2-2-2zm-9 6h18M5 8h14a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2v-9a2 2 0 012-2z" />
+            </svg>
+          </div>
+
+          <div class="relative mt-7">
+            <p class="font-mono text-2xl tracking-[0.25em]" style="color:#f4e4c1;">{{ gc.code }}</p>
+            <p class="text-[11px] italic mt-1 truncate" style="color: rgba(255,255,255,0.6);" *ngIf="gc.detail">{{ gc.detail }}</p>
+          </div>
+
+          <div class="relative flex justify-between items-end mt-6">
+            <div>
+              <p class="text-[9px] uppercase tracking-widest" style="color: rgba(255,255,255,0.5);">Vence</p>
+              <p class="text-sm font-medium" style="color:#f4e4c1;">{{ gc.expiresAt | date:'dd/MM/yyyy' }}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[9px] uppercase tracking-widest" style="color: rgba(255,255,255,0.5);">Saldo</p>
+              <p class="text-xl font-bold" style="color:#d4af7a;">\u20A1{{ gc.balance | number }}</p>
+            </div>
+          </div>
+        </div>
+
+        <p *ngIf="shareError" class="text-xs text-red-400 mt-3">{{ shareError }}</p>
+      </div>
+
+      <div class="bg-slate-100 dark:bg-gray-900 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t border-slate-200 dark:border-gray-800">
+        <button *ngIf="canShareFiles" type="button"
+          [disabled]="isGenerating"
+          class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-black hover:opacity-90 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50"
+          style="background-color:#d4af7a;"
+          (click)="onShare()">
+          Compartir
+        </button>
+        <button type="button"
+          [disabled]="isGenerating"
+          class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-700 shadow-sm px-4 py-2 bg-slate-100 dark:bg-gray-800 text-base font-medium text-slate-700 dark:text-gray-300 hover:bg-gray-700 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50"
+          (click)="onDownload()">
+          Descargar imagen
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+` }]
+  }], null, { show: [{
+    type: Input
+  }], giftCard: [{
+    type: Input
+  }], companyName: [{
+    type: Input
+  }], closed: [{
+    type: Output
+  }], cardNode: [{
+    type: ViewChild,
+    args: ["cardNode"]
+  }] });
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GiftCardShareComponent, { className: "GiftCardShareComponent", filePath: "src/app/shared/gift-card-share/gift-card-share.component.ts", lineNumber: 18 });
+})();
+
 // src/app/facturacion/nueva-factura/nueva-factura.component.ts
-var _c03 = ["barcodeField"];
+var _c04 = ["barcodeField"];
 var _c13 = ["invoiceBarcodeElement"];
 var _c23 = ["printFrame"];
 var _c32 = () => ["/facturacion-opciones"];
 var _c42 = (a0, a1, a2) => ({ "text-green-400": a0, "text-yellow-400": a1, "text-red-400": a2 });
 var _c52 = (a0, a1, a2) => ({ "bg-green-900 text-green-200": a0, "bg-yellow-900 text-yellow-200": a1, "bg-red-900 text-red-200": a2 });
-var _c6 = (a0, a1) => ({ "text-green-400": a0, "text-red-400": a1 });
+var _c62 = (a0, a1) => ({ "text-green-400": a0, "text-red-400": a1 });
 function NuevaFacturaComponent_div_24_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 73)(1, "p", 74);
+    \u0275\u0275elementStart(0, "div", 76)(1, "p", 77);
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 75)(4, "div", 76)(5, "p", 77);
+    \u0275\u0275elementStart(3, "div", 78)(4, "div", 79)(5, "p", 80);
     \u0275\u0275text(6, "N\xFAmero de identificaci\xF3n");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(7, "p", 78);
+    \u0275\u0275elementStart(7, "p", 81);
     \u0275\u0275text(8);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(9, "div", 76)(10, "p", 77);
+    \u0275\u0275elementStart(9, "div", 79)(10, "p", 80);
     \u0275\u0275text(11, "Condici\xF3n de pago");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(12, "p", 78);
+    \u0275\u0275elementStart(12, "p", 81);
     \u0275\u0275text(13);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(14, "div", 76)(15, "p", 77);
+    \u0275\u0275elementStart(14, "div", 79)(15, "p", 80);
     \u0275\u0275text(16, "Saldo");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(17, "p", 79);
+    \u0275\u0275elementStart(17, "p", 82);
     \u0275\u0275text(18);
     \u0275\u0275pipe(19, "number");
     \u0275\u0275elementEnd()()()();
@@ -53451,16 +53955,16 @@ function NuevaFacturaComponent_div_24_Template(rf, ctx) {
 }
 function NuevaFacturaComponent_div_25_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 80);
+    \u0275\u0275elementStart(0, "div", 83);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(1, "svg", 81);
+    \u0275\u0275elementStart(1, "svg", 84);
     \u0275\u0275element(2, "path", 17);
     \u0275\u0275elementEnd();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(3, "p", 82);
+    \u0275\u0275elementStart(3, "p", 85);
     \u0275\u0275text(4, "No se ha seleccionado un cliente");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "p", 83);
+    \u0275\u0275elementStart(5, "p", 86);
     \u0275\u0275text(6, 'Haga clic en "Seleccionar Cliente" para continuar');
     \u0275\u0275elementEnd()();
   }
@@ -53468,7 +53972,7 @@ function NuevaFacturaComponent_div_25_Template(rf, ctx) {
 function NuevaFacturaComponent_div_33_Template(rf, ctx) {
   if (rf & 1) {
     const _r3 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 84)(1, "div", 31)(2, "input", 85);
+    \u0275\u0275elementStart(0, "div", 87)(1, "div", 31)(2, "input", 88);
     \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_33_Template_input_ngModelChange_2_listener($event) {
       \u0275\u0275restoreView(_r3);
       const ctx_r1 = \u0275\u0275nextContext();
@@ -53476,14 +53980,14 @@ function NuevaFacturaComponent_div_33_Template(rf, ctx) {
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "button", 86);
+    \u0275\u0275elementStart(3, "button", 89);
     \u0275\u0275listener("click", function NuevaFacturaComponent_div_33_Template_button_click_3_listener() {
       \u0275\u0275restoreView(_r3);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.buscarFactura());
     });
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(4, "svg", 87);
+    \u0275\u0275elementStart(4, "svg", 90);
     \u0275\u0275element(5, "path", 20);
     \u0275\u0275elementEnd()()()();
   }
@@ -53496,7 +54000,7 @@ function NuevaFacturaComponent_div_33_Template(rf, ctx) {
 function NuevaFacturaComponent_button_44_Template(rf, ctx) {
   if (rf & 1) {
     const _r4 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 88);
+    \u0275\u0275elementStart(0, "button", 91);
     \u0275\u0275listener("click", function NuevaFacturaComponent_button_44_Template_button_click_0_listener() {
       \u0275\u0275restoreView(_r4);
       const ctx_r1 = \u0275\u0275nextContext();
@@ -53505,78 +54009,98 @@ function NuevaFacturaComponent_button_44_Template(rf, ctx) {
       return \u0275\u0275resetView(barcodeField_r5.focus());
     });
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(1, "svg", 89);
-    \u0275\u0275element(2, "path", 64);
+    \u0275\u0275elementStart(1, "svg", 92);
+    \u0275\u0275element(2, "path", 66);
     \u0275\u0275elementEnd()();
   }
 }
-function NuevaFacturaComponent_tr_70_Template(rf, ctx) {
+function NuevaFacturaComponent_tr_74_span_9_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 104);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const item_r7 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275property("ngClass", \u0275\u0275pureFunction3(2, _c52, item_r7.stock > 10, item_r7.stock > 0 && item_r7.stock <= 10, item_r7.stock <= 0));
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(item_r7.stock);
+  }
+}
+function NuevaFacturaComponent_tr_74_span_10_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 105);
+    \u0275\u0275text(1, "Gift Card");
+    \u0275\u0275elementEnd();
+  }
+}
+function NuevaFacturaComponent_tr_74_Template(rf, ctx) {
   if (rf & 1) {
     const _r6 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "tr", 90)(1, "td", 91);
+    \u0275\u0275elementStart(0, "tr", 93)(1, "td", 94);
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "td", 91);
+    \u0275\u0275elementStart(3, "td", 94);
     \u0275\u0275text(4);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "td", 39);
+    \u0275\u0275elementStart(5, "td", 41);
     \u0275\u0275text(6, " \u20A1 ");
-    \u0275\u0275elementStart(7, "input", 92);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_tr_70_Template_input_ngModelChange_7_listener($event) {
+    \u0275\u0275elementStart(7, "input", 95);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_tr_74_Template_input_ngModelChange_7_listener($event) {
       const item_r7 = \u0275\u0275restoreView(_r6).$implicit;
       \u0275\u0275twoWayBindingSet(item_r7.price, $event) || (item_r7.price = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_tr_70_Template_input_ngModelChange_7_listener() {
+    \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_tr_74_Template_input_ngModelChange_7_listener() {
       \u0275\u0275restoreView(_r6);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.calculateTotals());
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(8, "td", 39)(9, "span", 93);
-    \u0275\u0275text(10);
-    \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(11, "td", 39)(12, "div", 53)(13, "input", 94);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_tr_70_Template_input_ngModelChange_13_listener($event) {
+    \u0275\u0275elementStart(8, "td", 41);
+    \u0275\u0275template(9, NuevaFacturaComponent_tr_74_span_9_Template, 2, 6, "span", 96)(10, NuevaFacturaComponent_tr_74_span_10_Template, 2, 0, "span", 97);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(11, "td", 41)(12, "div", 55)(13, "input", 98);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_tr_74_Template_input_ngModelChange_13_listener($event) {
       const item_r7 = \u0275\u0275restoreView(_r6).$implicit;
       \u0275\u0275twoWayBindingSet(item_r7.quantity, $event) || (item_r7.quantity = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("keydown.enter", function NuevaFacturaComponent_tr_70_Template_input_keydown_enter_13_listener() {
+    \u0275\u0275listener("keydown.enter", function NuevaFacturaComponent_tr_74_Template_input_keydown_enter_13_listener() {
       const i_r8 = \u0275\u0275restoreView(_r6).index;
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.focusNextRow(i_r8));
-    })("ngModelChange", function NuevaFacturaComponent_tr_70_Template_input_ngModelChange_13_listener() {
+    })("ngModelChange", function NuevaFacturaComponent_tr_74_Template_input_ngModelChange_13_listener() {
       \u0275\u0275restoreView(_r6);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.calculateTotals());
     });
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(14, "td", 39)(15, "input", 95);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_tr_70_Template_input_ngModelChange_15_listener($event) {
+    \u0275\u0275elementStart(14, "td", 41)(15, "input", 99);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_tr_74_Template_input_ngModelChange_15_listener($event) {
       const item_r7 = \u0275\u0275restoreView(_r6).$implicit;
       \u0275\u0275twoWayBindingSet(item_r7.discount, $event) || (item_r7.discount = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_tr_70_Template_input_ngModelChange_15_listener() {
+    \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_tr_74_Template_input_ngModelChange_15_listener() {
       \u0275\u0275restoreView(_r6);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.calculateTotals());
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(16, "td", 96);
+    \u0275\u0275elementStart(16, "td", 100);
     \u0275\u0275text(17);
     \u0275\u0275pipe(18, "number");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(19, "td", 39)(20, "button", 97);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_tr_70_Template_button_click_20_listener() {
+    \u0275\u0275elementStart(19, "td", 41)(20, "button", 101);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_tr_74_Template_button_click_20_listener() {
       const item_r7 = \u0275\u0275restoreView(_r6).$implicit;
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.removeItem(item_r7));
     });
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(21, "svg", 98);
-    \u0275\u0275element(22, "path", 99);
+    \u0275\u0275elementStart(21, "svg", 102);
+    \u0275\u0275element(22, "path", 103);
     \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
@@ -53590,70 +54114,71 @@ function NuevaFacturaComponent_tr_70_Template(rf, ctx) {
     \u0275\u0275twoWayProperty("ngModel", item_r7.price);
     \u0275\u0275property("disabled", ctx_r1.esDevolucion);
     \u0275\u0275advance(2);
-    \u0275\u0275property("ngClass", \u0275\u0275pureFunction3(12, _c52, item_r7.stock > 10, item_r7.stock > 0 && item_r7.stock <= 10, item_r7.stock <= 0));
+    \u0275\u0275property("ngIf", !item_r7.isGiftCardSale);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(item_r7.stock);
+    \u0275\u0275property("ngIf", item_r7.isGiftCardSale);
     \u0275\u0275advance(3);
     \u0275\u0275twoWayProperty("ngModel", item_r7.quantity);
-    \u0275\u0275property("max", item_r7.stock);
+    \u0275\u0275property("disabled", item_r7.isGiftCardSale)("max", item_r7.stock);
     \u0275\u0275advance(2);
     \u0275\u0275twoWayProperty("ngModel", item_r7.discount);
+    \u0275\u0275property("disabled", item_r7.isGiftCardSale);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(18, 10, ctx_r1.getItemTotal(item_r7)), "");
+    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(18, 12, ctx_r1.getItemTotal(item_r7)), "");
   }
 }
-function NuevaFacturaComponent_tr_71_Template(rf, ctx) {
+function NuevaFacturaComponent_tr_75_Template(rf, ctx) {
   if (rf & 1) {
     const _r9 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "tr", 100)(1, "td", 39)(2, "input", 101);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_tr_71_Template_input_ngModelChange_2_listener($event) {
+    \u0275\u0275elementStart(0, "tr", 106)(1, "td", 41)(2, "input", 107);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_tr_75_Template_input_ngModelChange_2_listener($event) {
       \u0275\u0275restoreView(_r9);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.newProduct.code, $event) || (ctx_r1.newProduct.code = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("keydown.enter", function NuevaFacturaComponent_tr_71_Template_input_keydown_enter_2_listener() {
+    \u0275\u0275listener("keydown.enter", function NuevaFacturaComponent_tr_75_Template_input_keydown_enter_2_listener() {
       \u0275\u0275restoreView(_r9);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.searchProductByCode());
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(3, "td", 91);
+    \u0275\u0275elementStart(3, "td", 94);
     \u0275\u0275text(4);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "td", 39);
+    \u0275\u0275elementStart(5, "td", 41);
     \u0275\u0275text(6);
     \u0275\u0275pipe(7, "number");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(8, "td", 39)(9, "span", 102);
+    \u0275\u0275elementStart(8, "td", 41)(9, "span", 108);
     \u0275\u0275text(10);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(11, "td", 39)(12, "input", 103);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_tr_71_Template_input_ngModelChange_12_listener($event) {
+    \u0275\u0275elementStart(11, "td", 41)(12, "input", 109);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_tr_75_Template_input_ngModelChange_12_listener($event) {
       \u0275\u0275restoreView(_r9);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.newProduct.quantity, $event) || (ctx_r1.newProduct.quantity = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("keydown.enter", function NuevaFacturaComponent_tr_71_Template_input_keydown_enter_12_listener() {
+    \u0275\u0275listener("keydown.enter", function NuevaFacturaComponent_tr_75_Template_input_keydown_enter_12_listener() {
       \u0275\u0275restoreView(_r9);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.addNewProduct());
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(13, "td", 39)(14, "input", 104);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_tr_71_Template_input_ngModelChange_14_listener($event) {
+    \u0275\u0275elementStart(13, "td", 41)(14, "input", 99);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_tr_75_Template_input_ngModelChange_14_listener($event) {
       \u0275\u0275restoreView(_r9);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.newProduct.discount, $event) || (ctx_r1.newProduct.discount = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(15, "td", 96);
+    \u0275\u0275elementStart(15, "td", 100);
     \u0275\u0275text(16);
     \u0275\u0275pipe(17, "number");
     \u0275\u0275elementEnd();
-    \u0275\u0275element(18, "td", 39);
+    \u0275\u0275element(18, "td", 41);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -53678,28 +54203,28 @@ function NuevaFacturaComponent_tr_71_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(17, 13, (ctx_r1.newProduct.price || 0) * (ctx_r1.newProduct.quantity || 0) * (1 - (ctx_r1.newProduct.discount || 0) / 100)), "");
   }
 }
-function NuevaFacturaComponent_tr_72_Template(rf, ctx) {
+function NuevaFacturaComponent_tr_76_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "tr")(1, "td", 105);
+    \u0275\u0275elementStart(0, "tr")(1, "td", 110);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(2, "svg", 106);
+    \u0275\u0275elementStart(2, "svg", 111);
     \u0275\u0275element(3, "path", 30);
     \u0275\u0275elementEnd();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(4, "p", 51);
+    \u0275\u0275elementStart(4, "p", 53);
     \u0275\u0275text(5, "No hay productos agregados");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(6, "p", 107);
+    \u0275\u0275elementStart(6, "p", 112);
     \u0275\u0275text(7, "Escanee un c\xF3digo de barras o busque un producto para agregar");
     \u0275\u0275elementEnd()()();
   }
 }
-function NuevaFacturaComponent_div_97_Template(rf, ctx) {
+function NuevaFacturaComponent_div_101_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 50)(1, "span", 10);
+    \u0275\u0275elementStart(0, "div", 52)(1, "span", 10);
     \u0275\u0275text(2, "IVA (13%):");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "span", 51);
+    \u0275\u0275elementStart(3, "span", 53);
     \u0275\u0275text(4);
     \u0275\u0275pipe(5, "number");
     \u0275\u0275elementEnd()();
@@ -53710,18 +54235,18 @@ function NuevaFacturaComponent_div_97_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(5, 1, ctx_r1.totalTax), "");
   }
 }
-function NuevaFacturaComponent_button_106_Template(rf, ctx) {
+function NuevaFacturaComponent_button_110_Template(rf, ctx) {
   if (rf & 1) {
     const _r10 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 108);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_button_106_Template_button_click_0_listener() {
+    \u0275\u0275elementStart(0, "button", 113);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_button_110_Template_button_click_0_listener() {
       \u0275\u0275restoreView(_r10);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.openPaymentModal());
     });
     \u0275\u0275namespaceSVG();
     \u0275\u0275elementStart(1, "svg", 16);
-    \u0275\u0275element(2, "path", 48);
+    \u0275\u0275element(2, "path", 50);
     \u0275\u0275elementEnd();
     \u0275\u0275namespaceHTML();
     \u0275\u0275elementStart(3, "span");
@@ -53733,38 +54258,38 @@ function NuevaFacturaComponent_button_106_Template(rf, ctx) {
     \u0275\u0275property("disabled", !ctx_r1.selectedClient || ctx_r1.items.length === 0);
   }
 }
-function NuevaFacturaComponent_button_107_span_3_Template(rf, ctx) {
+function NuevaFacturaComponent_button_111_span_3_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "span");
     \u0275\u0275text(1, "Procesar Devoluci\xF3n");
     \u0275\u0275elementEnd();
   }
 }
-function NuevaFacturaComponent_button_107_span_4_Template(rf, ctx) {
+function NuevaFacturaComponent_button_111_span_4_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 109);
+    \u0275\u0275elementStart(0, "span", 114);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(1, "svg", 110);
-    \u0275\u0275element(2, "circle", 111)(3, "path", 112);
+    \u0275\u0275elementStart(1, "svg", 115);
+    \u0275\u0275element(2, "circle", 116)(3, "path", 117);
     \u0275\u0275elementEnd();
     \u0275\u0275text(4, " Procesando... ");
     \u0275\u0275elementEnd();
   }
 }
-function NuevaFacturaComponent_button_107_Template(rf, ctx) {
+function NuevaFacturaComponent_button_111_Template(rf, ctx) {
   if (rf & 1) {
     const _r11 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "button", 108);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_button_107_Template_button_click_0_listener() {
+    \u0275\u0275elementStart(0, "button", 113);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_button_111_Template_button_click_0_listener() {
       \u0275\u0275restoreView(_r11);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.crearDovolucion());
     });
     \u0275\u0275namespaceSVG();
     \u0275\u0275elementStart(1, "svg", 16);
-    \u0275\u0275element(2, "path", 48);
+    \u0275\u0275element(2, "path", 50);
     \u0275\u0275elementEnd();
-    \u0275\u0275template(3, NuevaFacturaComponent_button_107_span_3_Template, 2, 0, "span", 42)(4, NuevaFacturaComponent_button_107_span_4_Template, 5, 0, "span", 69);
+    \u0275\u0275template(3, NuevaFacturaComponent_button_111_span_3_Template, 2, 0, "span", 44)(4, NuevaFacturaComponent_button_111_span_4_Template, 5, 0, "span", 71);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -53776,54 +54301,54 @@ function NuevaFacturaComponent_button_107_Template(rf, ctx) {
     \u0275\u0275property("ngIf", ctx_r1.procesandoDevolucion);
   }
 }
-function NuevaFacturaComponent_p_117_Template(rf, ctx) {
+function NuevaFacturaComponent_p_121_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "p", 113);
+    \u0275\u0275elementStart(0, "p", 118);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(1, "svg", 114);
-    \u0275\u0275element(2, "path", 115);
+    \u0275\u0275elementStart(1, "svg", 119);
+    \u0275\u0275element(2, "path", 120);
     \u0275\u0275elementEnd();
     \u0275\u0275text(3, " Seleccione un cliente para continuar ");
     \u0275\u0275elementEnd();
   }
 }
-function NuevaFacturaComponent_p_118_Template(rf, ctx) {
+function NuevaFacturaComponent_p_122_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "p", 109);
+    \u0275\u0275elementStart(0, "p", 114);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(1, "svg", 114);
-    \u0275\u0275element(2, "path", 115);
+    \u0275\u0275elementStart(1, "svg", 119);
+    \u0275\u0275element(2, "path", 120);
     \u0275\u0275elementEnd();
     \u0275\u0275text(3, " Agregue productos a la factura ");
     \u0275\u0275elementEnd();
   }
 }
-function NuevaFacturaComponent_div_119_tr_38_Template(rf, ctx) {
+function NuevaFacturaComponent_div_123_tr_38_Template(rf, ctx) {
   if (rf & 1) {
     const _r13 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "tr", 139);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_119_tr_38_Template_tr_click_0_listener() {
+    \u0275\u0275elementStart(0, "tr", 144);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_123_tr_38_Template_tr_click_0_listener() {
       const client_r14 = \u0275\u0275restoreView(_r13).$implicit;
       const ctx_r1 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r1.selectClient(client_r14));
     });
-    \u0275\u0275elementStart(1, "td", 140);
+    \u0275\u0275elementStart(1, "td", 145);
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "td", 140);
+    \u0275\u0275elementStart(3, "td", 145);
     \u0275\u0275text(4);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "td", 140);
+    \u0275\u0275elementStart(5, "td", 145);
     \u0275\u0275text(6);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(7, "td", 141);
+    \u0275\u0275elementStart(7, "td", 146);
     \u0275\u0275text(8);
     \u0275\u0275pipe(9, "number");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(10, "td", 140);
+    \u0275\u0275elementStart(10, "td", 145);
     \u0275\u0275text(11);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(12, "td", 140)(13, "button", 142);
+    \u0275\u0275elementStart(12, "td", 145)(13, "button", 147);
     \u0275\u0275text(14, " Seleccionar ");
     \u0275\u0275elementEnd()()();
   }
@@ -53843,91 +54368,91 @@ function NuevaFacturaComponent_div_119_tr_38_Template(rf, ctx) {
     \u0275\u0275textInterpolate(client_r14.creditlimitdays);
   }
 }
-function NuevaFacturaComponent_div_119_tr_39_Template(rf, ctx) {
+function NuevaFacturaComponent_div_123_tr_39_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "tr")(1, "td", 143);
+    \u0275\u0275elementStart(0, "tr")(1, "td", 148);
     \u0275\u0275text(2, " No se encontraron clientes ");
     \u0275\u0275elementEnd()();
   }
 }
-function NuevaFacturaComponent_div_119_Template(rf, ctx) {
+function NuevaFacturaComponent_div_123_Template(rf, ctx) {
   if (rf & 1) {
     const _r12 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 116)(1, "div", 117)(2, "div", 118);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_119_Template_div_click_2_listener() {
+    \u0275\u0275elementStart(0, "div", 121)(1, "div", 122)(2, "div", 123);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_123_Template_div_click_2_listener() {
       \u0275\u0275restoreView(_r12);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeClientModal());
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 119)(4, "div", 120)(5, "div", 14)(6, "h3", 121);
+    \u0275\u0275elementStart(3, "div", 124)(4, "div", 125)(5, "div", 14)(6, "h3", 126);
     \u0275\u0275text(7, " Seleccionar Cliente ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(8, "div", 31)(9, "button", 122);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_119_Template_button_click_9_listener() {
+    \u0275\u0275elementStart(8, "div", 31)(9, "button", 127);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_123_Template_button_click_9_listener() {
       \u0275\u0275restoreView(_r12);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.openCreateClientModal());
     });
     \u0275\u0275namespaceSVG();
     \u0275\u0275elementStart(10, "svg", 19);
-    \u0275\u0275element(11, "path", 123);
+    \u0275\u0275element(11, "path", 128);
     \u0275\u0275elementEnd();
     \u0275\u0275text(12, " Crear Cliente ");
     \u0275\u0275elementEnd();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(13, "button", 124);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_119_Template_button_click_13_listener() {
+    \u0275\u0275elementStart(13, "button", 129);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_123_Template_button_click_13_listener() {
       \u0275\u0275restoreView(_r12);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeClientModal());
     });
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(14, "svg", 125);
-    \u0275\u0275element(15, "path", 64);
+    \u0275\u0275elementStart(14, "svg", 130);
+    \u0275\u0275element(15, "path", 66);
     \u0275\u0275elementEnd()()()();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(16, "div", 126)(17, "div", 32)(18, "input", 127);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_119_Template_input_ngModelChange_18_listener($event) {
+    \u0275\u0275elementStart(16, "div", 131)(17, "div", 32)(18, "input", 132);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_123_Template_input_ngModelChange_18_listener($event) {
       \u0275\u0275restoreView(_r12);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.clientSearchTerm, $event) || (ctx_r1.clientSearchTerm = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("input", function NuevaFacturaComponent_div_119_Template_input_input_18_listener() {
+    \u0275\u0275listener("input", function NuevaFacturaComponent_div_123_Template_input_input_18_listener() {
       \u0275\u0275restoreView(_r12);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.searchClients());
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(19, "div", 128);
+    \u0275\u0275elementStart(19, "div", 133);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(20, "svg", 129);
-    \u0275\u0275element(21, "path", 130);
+    \u0275\u0275elementStart(20, "svg", 134);
+    \u0275\u0275element(21, "path", 135);
     \u0275\u0275elementEnd()()()();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(22, "div", 131)(23, "table", 132)(24, "thead", 133)(25, "tr")(26, "th", 134);
+    \u0275\u0275elementStart(22, "div", 136)(23, "table", 137)(24, "thead", 138)(25, "tr")(26, "th", 139);
     \u0275\u0275text(27, "C\xE9dula");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(28, "th", 134);
+    \u0275\u0275elementStart(28, "th", 139);
     \u0275\u0275text(29, "Nombre");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(30, "th", 134);
+    \u0275\u0275elementStart(30, "th", 139);
     \u0275\u0275text(31, "Condici\xF3n");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(32, "th", 134);
+    \u0275\u0275elementStart(32, "th", 139);
     \u0275\u0275text(33, "Saldo");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(34, "th", 134);
+    \u0275\u0275elementStart(34, "th", 139);
     \u0275\u0275text(35, "D\xEDas");
     \u0275\u0275elementEnd();
-    \u0275\u0275element(36, "th", 134);
+    \u0275\u0275element(36, "th", 139);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(37, "tbody", 135);
-    \u0275\u0275template(38, NuevaFacturaComponent_div_119_tr_38_Template, 15, 12, "tr", 136)(39, NuevaFacturaComponent_div_119_tr_39_Template, 3, 0, "tr", 42);
+    \u0275\u0275elementStart(37, "tbody", 140);
+    \u0275\u0275template(38, NuevaFacturaComponent_div_123_tr_38_Template, 15, 12, "tr", 141)(39, NuevaFacturaComponent_div_123_tr_39_Template, 3, 0, "tr", 44);
     \u0275\u0275elementEnd()()()();
-    \u0275\u0275elementStart(40, "div", 137)(41, "button", 138);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_119_Template_button_click_41_listener() {
+    \u0275\u0275elementStart(40, "div", 142)(41, "button", 143);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_123_Template_button_click_41_listener() {
       \u0275\u0275restoreView(_r12);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeClientModal());
@@ -53945,51 +54470,189 @@ function NuevaFacturaComponent_div_119_Template(rf, ctx) {
     \u0275\u0275property("ngIf", ctx_r1.filteredClients.length === 0);
   }
 }
-function NuevaFacturaComponent_div_120_div_11_p_15_Template(rf, ctx) {
+function NuevaFacturaComponent_div_124_p_43_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "p", 179);
+    \u0275\u0275elementStart(0, "p", 176);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(ctx_r1.sellGiftCardError);
+  }
+}
+function NuevaFacturaComponent_div_124_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r15 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 121)(1, "div", 122)(2, "div", 123);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_124_Template_div_click_2_listener() {
+      \u0275\u0275restoreView(_r15);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.closeSellGiftCardModal());
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "div", 149)(4, "div", 125)(5, "div", 14)(6, "h3", 126);
+    \u0275\u0275text(7, "Vender Gift Card");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(8, "button", 129);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_124_Template_button_click_8_listener() {
+      \u0275\u0275restoreView(_r15);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.closeSellGiftCardModal());
+    });
+    \u0275\u0275namespaceSVG();
+    \u0275\u0275elementStart(9, "svg", 130);
+    \u0275\u0275element(10, "path", 66);
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275namespaceHTML();
+    \u0275\u0275elementStart(11, "div", 150);
+    \u0275\u0275element(12, "div", 151)(13, "div", 152);
+    \u0275\u0275elementStart(14, "div", 153)(15, "span", 154);
+    \u0275\u0275text(16, "Gift Card");
+    \u0275\u0275elementEnd();
+    \u0275\u0275namespaceSVG();
+    \u0275\u0275elementStart(17, "svg", 155);
+    \u0275\u0275element(18, "path", 156);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275namespaceHTML();
+    \u0275\u0275elementStart(19, "div", 157)(20, "label", 158);
+    \u0275\u0275text(21, "N\xFAmero de tarjeta");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(22, "div", 55)(23, "input", 159);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_124_Template_input_ngModelChange_23_listener($event) {
+      \u0275\u0275restoreView(_r15);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.sellGiftCardCode, $event) || (ctx_r1.sellGiftCardCode = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(24, "button", 160);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_124_Template_button_click_24_listener() {
+      \u0275\u0275restoreView(_r15);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.generateGiftCardCode());
+    });
+    \u0275\u0275text(25, " Generar ");
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275elementStart(26, "div", 161)(27, "div", 162)(28, "label", 163);
+    \u0275\u0275text(29, "Vence");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(30, "input", 164);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_124_Template_input_ngModelChange_30_listener($event) {
+      \u0275\u0275restoreView(_r15);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.sellGiftCardExpiresAt, $event) || (ctx_r1.sellGiftCardExpiresAt = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(31, "div", 165)(32, "label", 166);
+    \u0275\u0275text(33, "Saldo");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(34, "div", 167)(35, "span", 168);
+    \u0275\u0275text(36, "\u20A1");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(37, "input", 169);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_124_Template_input_ngModelChange_37_listener($event) {
+      \u0275\u0275restoreView(_r15);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.sellGiftCardAmount, $event) || (ctx_r1.sellGiftCardAmount = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd()()()()();
+    \u0275\u0275elementStart(38, "div", 170)(39, "div")(40, "label", 171);
+    \u0275\u0275text(41, "Detalle (opcional)");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(42, "textarea", 172);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_124_Template_textarea_ngModelChange_42_listener($event) {
+      \u0275\u0275restoreView(_r15);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.sellGiftCardDetail, $event) || (ctx_r1.sellGiftCardDetail = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd()();
+    \u0275\u0275template(43, NuevaFacturaComponent_div_124_p_43_Template, 2, 1, "p", 173);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(44, "div", 142)(45, "button", 174);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_124_Template_button_click_45_listener() {
+      \u0275\u0275restoreView(_r15);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.addGiftCardSale());
+    });
+    \u0275\u0275text(46, " Agregar a la Factura ");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(47, "button", 175);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_124_Template_button_click_47_listener() {
+      \u0275\u0275restoreView(_r15);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.closeSellGiftCardModal());
+    });
+    \u0275\u0275text(48, " Cancelar ");
+    \u0275\u0275elementEnd()()()()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance(23);
+    \u0275\u0275twoWayProperty("ngModel", ctx_r1.sellGiftCardCode);
+    \u0275\u0275advance();
+    \u0275\u0275property("disabled", ctx_r1.isGeneratingGiftCardCode);
+    \u0275\u0275advance(6);
+    \u0275\u0275twoWayProperty("ngModel", ctx_r1.sellGiftCardExpiresAt);
+    \u0275\u0275advance(7);
+    \u0275\u0275twoWayProperty("ngModel", ctx_r1.sellGiftCardAmount);
+    \u0275\u0275advance(5);
+    \u0275\u0275twoWayProperty("ngModel", ctx_r1.sellGiftCardDetail);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r1.sellGiftCardError);
+    \u0275\u0275advance(2);
+    \u0275\u0275property("disabled", ctx_r1.isValidatingGiftCardSale);
+  }
+}
+function NuevaFacturaComponent_div_125_div_11_p_15_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 210);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext(3);
-    \u0275\u0275property("ngClass", \u0275\u0275pureFunction2(2, _c6, ctx_r1.autorizado, !ctx_r1.autorizado));
+    \u0275\u0275property("ngClass", \u0275\u0275pureFunction2(2, _c62, ctx_r1.autorizado, !ctx_r1.autorizado));
     \u0275\u0275advance();
     \u0275\u0275textInterpolate1(" ", ctx_r1.mensajeAutorizacion, " ");
   }
 }
-function NuevaFacturaComponent_div_120_div_11_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_11_Template(rf, ctx) {
   if (rf & 1) {
-    const _r16 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 167)(1, "div", 168)(2, "div", 169);
+    const _r17 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 198)(1, "div", 199)(2, "div", 200);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(3, "svg", 170);
-    \u0275\u0275element(4, "path", 171);
+    \u0275\u0275elementStart(3, "svg", 201);
+    \u0275\u0275element(4, "path", 202);
     \u0275\u0275elementEnd()();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(5, "div", 172)(6, "p", 173);
+    \u0275\u0275elementStart(5, "div", 203)(6, "p", 204);
     \u0275\u0275text(7, "Cliente posee facturas vencidas");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(8, "p", 174);
+    \u0275\u0275elementStart(8, "p", 205);
     \u0275\u0275text(9, "Favor de digitar la clave de autorizaci\xF3n para continuar");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(10, "div", 175)(11, "div", 31)(12, "input", 176);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_div_11_Template_input_ngModelChange_12_listener($event) {
-      \u0275\u0275restoreView(_r16);
+    \u0275\u0275elementStart(10, "div", 206)(11, "div", 31)(12, "input", 207);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_div_11_Template_input_ngModelChange_12_listener($event) {
+      \u0275\u0275restoreView(_r17);
       const ctx_r1 = \u0275\u0275nextContext(2);
       \u0275\u0275twoWayBindingSet(ctx_r1.claveAutorizacion, $event) || (ctx_r1.claveAutorizacion = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(13, "button", 177);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_120_div_11_Template_button_click_13_listener() {
-      \u0275\u0275restoreView(_r16);
+    \u0275\u0275elementStart(13, "button", 208);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_125_div_11_Template_button_click_13_listener() {
+      \u0275\u0275restoreView(_r17);
       const ctx_r1 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r1.verificarAutorizacion());
     });
     \u0275\u0275text(14, " Verificar ");
     \u0275\u0275elementEnd()();
-    \u0275\u0275template(15, NuevaFacturaComponent_div_120_div_11_p_15_Template, 2, 5, "p", 178);
+    \u0275\u0275template(15, NuevaFacturaComponent_div_125_div_11_p_15_Template, 2, 5, "p", 209);
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
@@ -54000,23 +54663,23 @@ function NuevaFacturaComponent_div_120_div_11_Template(rf, ctx) {
     \u0275\u0275property("ngIf", ctx_r1.mensajeAutorizacion);
   }
 }
-function NuevaFacturaComponent_div_120_div_12_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_12_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 180)(1, "div", 168)(2, "div", 169);
+    \u0275\u0275elementStart(0, "div", 211)(1, "div", 199)(2, "div", 200);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(3, "svg", 181);
-    \u0275\u0275element(4, "path", 182);
+    \u0275\u0275elementStart(3, "svg", 212);
+    \u0275\u0275element(4, "path", 213);
     \u0275\u0275elementEnd()();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(5, "div", 172)(6, "p", 173);
+    \u0275\u0275elementStart(5, "div", 203)(6, "p", 204);
     \u0275\u0275text(7, "L\xEDmite de cr\xE9dito excedido");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(8, "p", 174);
+    \u0275\u0275elementStart(8, "p", 205);
     \u0275\u0275text(9);
     \u0275\u0275pipe(10, "number");
     \u0275\u0275pipe(11, "number");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(12, "p", 183);
+    \u0275\u0275elementStart(12, "p", 214);
     \u0275\u0275text(13, "No es posible generar la factura a cr\xE9dito. Por favor seleccione la opci\xF3n de pago de contado.");
     \u0275\u0275elementEnd()()()();
   }
@@ -54026,51 +54689,51 @@ function NuevaFacturaComponent_div_120_div_12_Template(rf, ctx) {
     \u0275\u0275textInterpolate2("El monto total (\u20A1", \u0275\u0275pipeBind1(10, 2, ctx_r1.total), ") excede el l\xEDmite de cr\xE9dito disponible (\u20A1", \u0275\u0275pipeBind1(11, 4, ctx_r1.selectedClient.creditlimit - ctx_r1.selectedClient.montopendiente), ")");
   }
 }
-function NuevaFacturaComponent_div_120_div_13_p_15_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_13_p_15_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "p", 179);
+    \u0275\u0275elementStart(0, "p", 210);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext(3);
-    \u0275\u0275property("ngClass", \u0275\u0275pureFunction2(2, _c6, ctx_r1.autorizado, !ctx_r1.autorizado));
+    \u0275\u0275property("ngClass", \u0275\u0275pureFunction2(2, _c62, ctx_r1.autorizado, !ctx_r1.autorizado));
     \u0275\u0275advance();
     \u0275\u0275textInterpolate1(" ", ctx_r1.mensajeAutorizacion, " ");
   }
 }
-function NuevaFacturaComponent_div_120_div_13_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_13_Template(rf, ctx) {
   if (rf & 1) {
-    const _r17 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 167)(1, "div", 168)(2, "div", 169);
+    const _r18 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 198)(1, "div", 199)(2, "div", 200);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(3, "svg", 170);
-    \u0275\u0275element(4, "path", 171);
+    \u0275\u0275elementStart(3, "svg", 201);
+    \u0275\u0275element(4, "path", 202);
     \u0275\u0275elementEnd()();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(5, "div", 172)(6, "p", 173);
+    \u0275\u0275elementStart(5, "div", 203)(6, "p", 204);
     \u0275\u0275text(7, "Cliente sobrepasa el l\xEDmite de cr\xE9dito");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(8, "p", 174);
+    \u0275\u0275elementStart(8, "p", 205);
     \u0275\u0275text(9, "Favor de digitar la clave de autorizaci\xF3n para continuar");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(10, "div", 175)(11, "div", 31)(12, "input", 176);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_div_13_Template_input_ngModelChange_12_listener($event) {
-      \u0275\u0275restoreView(_r17);
+    \u0275\u0275elementStart(10, "div", 206)(11, "div", 31)(12, "input", 207);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_div_13_Template_input_ngModelChange_12_listener($event) {
+      \u0275\u0275restoreView(_r18);
       const ctx_r1 = \u0275\u0275nextContext(2);
       \u0275\u0275twoWayBindingSet(ctx_r1.claveAutorizacion, $event) || (ctx_r1.claveAutorizacion = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(13, "button", 177);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_120_div_13_Template_button_click_13_listener() {
-      \u0275\u0275restoreView(_r17);
+    \u0275\u0275elementStart(13, "button", 208);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_125_div_13_Template_button_click_13_listener() {
+      \u0275\u0275restoreView(_r18);
       const ctx_r1 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r1.verificarAutorizacion());
     });
     \u0275\u0275text(14, " Verificar ");
     \u0275\u0275elementEnd()();
-    \u0275\u0275template(15, NuevaFacturaComponent_div_120_div_13_p_15_Template, 2, 5, "p", 178);
+    \u0275\u0275template(15, NuevaFacturaComponent_div_125_div_13_p_15_Template, 2, 5, "p", 209);
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
@@ -54081,9 +54744,9 @@ function NuevaFacturaComponent_div_120_div_13_Template(rf, ctx) {
     \u0275\u0275property("ngIf", ctx_r1.mensajeAutorizacion);
   }
 }
-function NuevaFacturaComponent_div_120_div_21_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_21_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 184);
+    \u0275\u0275elementStart(0, "div", 215);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
@@ -54093,26 +54756,26 @@ function NuevaFacturaComponent_div_120_div_21_Template(rf, ctx) {
     \u0275\u0275textInterpolate1(" Cliente: ", ctx_r1.selectedClient.customername, " ");
   }
 }
-function NuevaFacturaComponent_div_120_div_22_div_13_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_22_div_13_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 191)(1, "div", 192)(2, "span");
+    \u0275\u0275elementStart(0, "div", 222)(1, "div", 223)(2, "span");
     \u0275\u0275text(3, "Total original:");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(4, "span");
     \u0275\u0275text(5);
     \u0275\u0275pipe(6, "number");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "div", 192)(8, "span");
+    \u0275\u0275elementStart(7, "div", 223)(8, "span");
     \u0275\u0275text(9, "Saldo aplicado:");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(10, "span");
     \u0275\u0275text(11);
     \u0275\u0275pipe(12, "number");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(13, "div", 193)(14, "span");
+    \u0275\u0275elementStart(13, "div", 224)(14, "span");
     \u0275\u0275text(15, "Nuevo total a pagar:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(16, "span", 59);
+    \u0275\u0275elementStart(16, "span", 61);
     \u0275\u0275text(17);
     \u0275\u0275pipe(18, "number");
     \u0275\u0275elementEnd()()();
@@ -54127,32 +54790,32 @@ function NuevaFacturaComponent_div_120_div_22_div_13_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind2(18, 9, ctx_r1.totalConSaldo, "1.0-0"), "");
   }
 }
-function NuevaFacturaComponent_div_120_div_22_div_14_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_22_div_14_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 194);
+    \u0275\u0275elementStart(0, "div", 225);
     \u0275\u0275text(1, " El saldo a favor es mayor que el total de la factura. No se puede aplicar completamente. ");
     \u0275\u0275elementEnd();
   }
 }
-function NuevaFacturaComponent_div_120_div_22_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_22_Template(rf, ctx) {
   if (rf & 1) {
-    const _r18 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 185)(1, "div", 148)(2, "span", 149);
+    const _r19 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 216)(1, "div", 180)(2, "span", 181);
     \u0275\u0275text(3, "Saldo a favor:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(4, "span", 186);
+    \u0275\u0275elementStart(4, "span", 217);
     \u0275\u0275text(5);
     \u0275\u0275pipe(6, "number");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "div", 187)(8, "label", 25)(9, "input", 188);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_div_22_Template_input_ngModelChange_9_listener($event) {
-      \u0275\u0275restoreView(_r18);
+    \u0275\u0275elementStart(7, "div", 218)(8, "label", 25)(9, "input", 219);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_div_22_Template_input_ngModelChange_9_listener($event) {
+      \u0275\u0275restoreView(_r19);
       const ctx_r1 = \u0275\u0275nextContext(2);
       \u0275\u0275twoWayBindingSet(ctx_r1.usarSaldoAFavor, $event) || (ctx_r1.usarSaldoAFavor = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("change", function NuevaFacturaComponent_div_120_div_22_Template_input_change_9_listener() {
-      \u0275\u0275restoreView(_r18);
+    \u0275\u0275listener("change", function NuevaFacturaComponent_div_125_div_22_Template_input_change_9_listener() {
+      \u0275\u0275restoreView(_r19);
       const ctx_r1 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r1.aplicarSaldoAFavor());
     });
@@ -54161,7 +54824,7 @@ function NuevaFacturaComponent_div_120_div_22_Template(rf, ctx) {
     \u0275\u0275elementStart(11, "span", 28);
     \u0275\u0275text(12, "Aplicar saldo a favor");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275template(13, NuevaFacturaComponent_div_120_div_22_div_13_Template, 19, 12, "div", 189)(14, NuevaFacturaComponent_div_120_div_22_div_14_Template, 2, 0, "div", 190);
+    \u0275\u0275template(13, NuevaFacturaComponent_div_125_div_22_div_13_Template, 19, 12, "div", 220)(14, NuevaFacturaComponent_div_125_div_22_div_14_Template, 2, 0, "div", 221);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -54177,18 +54840,18 @@ function NuevaFacturaComponent_div_120_div_22_Template(rf, ctx) {
     \u0275\u0275property("ngIf", ctx_r1.selectedClient.saldoAFavor > ctx_r1.total);
   }
 }
-function NuevaFacturaComponent_div_120_div_23_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_23_Template(rf, ctx) {
   if (rf & 1) {
-    const _r19 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 175)(1, "label", 25)(2, "input", 26);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_div_23_Template_input_ngModelChange_2_listener($event) {
-      \u0275\u0275restoreView(_r19);
+    const _r20 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 206)(1, "label", 25)(2, "input", 26);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_div_23_Template_input_ngModelChange_2_listener($event) {
+      \u0275\u0275restoreView(_r20);
       const ctx_r1 = \u0275\u0275nextContext(2);
       \u0275\u0275twoWayBindingSet(ctx_r1.payAsContado, $event) || (ctx_r1.payAsContado = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("change", function NuevaFacturaComponent_div_120_div_23_Template_input_change_2_listener() {
-      \u0275\u0275restoreView(_r19);
+    \u0275\u0275listener("change", function NuevaFacturaComponent_div_125_div_23_Template_input_change_2_listener() {
+      \u0275\u0275restoreView(_r20);
       const ctx_r1 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r1.updatePaymentMethod());
     });
@@ -54204,23 +54867,23 @@ function NuevaFacturaComponent_div_120_div_23_Template(rf, ctx) {
     \u0275\u0275twoWayProperty("ngModel", ctx_r1.payAsContado);
   }
 }
-function NuevaFacturaComponent_div_120_div_24_div_6_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_24_div_6_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 191)(1, "div", 192)(2, "span");
+    \u0275\u0275elementStart(0, "div", 222)(1, "div", 223)(2, "span");
     \u0275\u0275text(3, "Total completo:");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(4, "span");
     \u0275\u0275text(5);
     \u0275\u0275pipe(6, "number");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "div", 192)(8, "span");
+    \u0275\u0275elementStart(7, "div", 223)(8, "span");
     \u0275\u0275text(9, "Monto m\xEDnimo (33%):");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(10, "span");
     \u0275\u0275text(11);
     \u0275\u0275pipe(12, "number");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(13, "div", 192)(14, "span");
+    \u0275\u0275elementStart(13, "div", 223)(14, "span");
     \u0275\u0275text(15, "Saldo pendiente:");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(16, "span");
@@ -54238,18 +54901,18 @@ function NuevaFacturaComponent_div_120_div_24_div_6_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind2(18, 9, ctx_r1.total - ctx_r1.cashAmount, "1.0-0"), "");
   }
 }
-function NuevaFacturaComponent_div_120_div_24_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_24_Template(rf, ctx) {
   if (rf & 1) {
-    const _r20 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 175)(1, "label", 25)(2, "input", 26);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_div_24_Template_input_ngModelChange_2_listener($event) {
-      \u0275\u0275restoreView(_r20);
+    const _r21 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 206)(1, "label", 25)(2, "input", 26);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_div_24_Template_input_ngModelChange_2_listener($event) {
+      \u0275\u0275restoreView(_r21);
       const ctx_r1 = \u0275\u0275nextContext(2);
       \u0275\u0275twoWayBindingSet(ctx_r1.isApartado, $event) || (ctx_r1.isApartado = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("change", function NuevaFacturaComponent_div_120_div_24_Template_input_change_2_listener() {
-      \u0275\u0275restoreView(_r20);
+    \u0275\u0275listener("change", function NuevaFacturaComponent_div_125_div_24_Template_input_change_2_listener() {
+      \u0275\u0275restoreView(_r21);
       const ctx_r1 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r1.updateApartadoInfo());
     });
@@ -54258,7 +54921,7 @@ function NuevaFacturaComponent_div_120_div_24_Template(rf, ctx) {
     \u0275\u0275elementStart(4, "span", 28);
     \u0275\u0275text(5, "Apartado (33% del total)");
     \u0275\u0275elementEnd()();
-    \u0275\u0275template(6, NuevaFacturaComponent_div_120_div_24_div_6_Template, 19, 12, "div", 189);
+    \u0275\u0275template(6, NuevaFacturaComponent_div_125_div_24_div_6_Template, 19, 12, "div", 220);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -54269,24 +54932,24 @@ function NuevaFacturaComponent_div_120_div_24_Template(rf, ctx) {
     \u0275\u0275property("ngIf", ctx_r1.isApartado);
   }
 }
-function NuevaFacturaComponent_div_120_div_57_div_1_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_64_div_1_Template(rf, ctx) {
   if (rf & 1) {
-    const _r21 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 203)(1, "label", 204);
+    const _r22 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 234)(1, "label", 235);
     \u0275\u0275text(2, "Monto en Efectivo");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 32)(4, "div", 205)(5, "span", 149);
+    \u0275\u0275elementStart(3, "div", 32)(4, "div", 236)(5, "span", 181);
     \u0275\u0275text(6, "\u20A1");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "input", 206);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_div_57_div_1_Template_input_ngModelChange_7_listener($event) {
-      \u0275\u0275restoreView(_r21);
+    \u0275\u0275elementStart(7, "input", 237);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_div_64_div_1_Template_input_ngModelChange_7_listener($event) {
+      \u0275\u0275restoreView(_r22);
       const ctx_r1 = \u0275\u0275nextContext(3);
       \u0275\u0275twoWayBindingSet(ctx_r1.montoEfectivo, $event) || (ctx_r1.montoEfectivo = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_div_120_div_57_div_1_Template_input_ngModelChange_7_listener() {
-      \u0275\u0275restoreView(_r21);
+    \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_div_125_div_64_div_1_Template_input_ngModelChange_7_listener() {
+      \u0275\u0275restoreView(_r22);
       const ctx_r1 = \u0275\u0275nextContext(3);
       return \u0275\u0275resetView(ctx_r1.calcularTotalPagos());
     });
@@ -54298,34 +54961,34 @@ function NuevaFacturaComponent_div_120_div_57_div_1_Template(rf, ctx) {
     \u0275\u0275twoWayProperty("ngModel", ctx_r1.montoEfectivo);
   }
 }
-function NuevaFacturaComponent_div_120_div_57_div_2_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_64_div_2_Template(rf, ctx) {
   if (rf & 1) {
-    const _r22 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 203)(1, "label", 207);
+    const _r23 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 234)(1, "label", 238);
     \u0275\u0275text(2, "Monto SINPE");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 32)(4, "div", 205)(5, "span", 149);
+    \u0275\u0275elementStart(3, "div", 32)(4, "div", 236)(5, "span", 181);
     \u0275\u0275text(6, "\u20A1");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "input", 208);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_div_57_div_2_Template_input_ngModelChange_7_listener($event) {
-      \u0275\u0275restoreView(_r22);
+    \u0275\u0275elementStart(7, "input", 239);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_div_64_div_2_Template_input_ngModelChange_7_listener($event) {
+      \u0275\u0275restoreView(_r23);
       const ctx_r1 = \u0275\u0275nextContext(3);
       \u0275\u0275twoWayBindingSet(ctx_r1.montoSinpe, $event) || (ctx_r1.montoSinpe = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_div_120_div_57_div_2_Template_input_ngModelChange_7_listener() {
-      \u0275\u0275restoreView(_r22);
+    \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_div_125_div_64_div_2_Template_input_ngModelChange_7_listener() {
+      \u0275\u0275restoreView(_r23);
       const ctx_r1 = \u0275\u0275nextContext(3);
       return \u0275\u0275resetView(ctx_r1.calcularTotalPagos());
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(8, "div", 187)(9, "label", 209);
+    \u0275\u0275elementStart(8, "div", 218)(9, "label", 240);
     \u0275\u0275text(10, "N\xFAmero de Comprobante SINPE");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(11, "input", 210);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_div_57_div_2_Template_input_ngModelChange_11_listener($event) {
-      \u0275\u0275restoreView(_r22);
+    \u0275\u0275elementStart(11, "input", 241);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_div_64_div_2_Template_input_ngModelChange_11_listener($event) {
+      \u0275\u0275restoreView(_r23);
       const ctx_r1 = \u0275\u0275nextContext(3);
       \u0275\u0275twoWayBindingSet(ctx_r1.referenceSinpe, $event) || (ctx_r1.referenceSinpe = $event);
       return \u0275\u0275resetView($event);
@@ -54340,52 +55003,52 @@ function NuevaFacturaComponent_div_120_div_57_div_2_Template(rf, ctx) {
     \u0275\u0275twoWayProperty("ngModel", ctx_r1.referenceSinpe);
   }
 }
-function NuevaFacturaComponent_div_120_div_57_div_3_option_12_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_64_div_3_option_12_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "option", 216);
+    \u0275\u0275elementStart(0, "option", 247);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const bank_r24 = ctx.$implicit;
-    \u0275\u0275property("value", bank_r24.bankname);
+    const bank_r25 = ctx.$implicit;
+    \u0275\u0275property("value", bank_r25.bankname);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(bank_r24.bankname);
+    \u0275\u0275textInterpolate(bank_r25.bankname);
   }
 }
-function NuevaFacturaComponent_div_120_div_57_div_3_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_64_div_3_Template(rf, ctx) {
   if (rf & 1) {
-    const _r23 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 203)(1, "label", 211);
+    const _r24 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 234)(1, "label", 242);
     \u0275\u0275text(2, "Monto Tarjeta");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 32)(4, "div", 205)(5, "span", 149);
+    \u0275\u0275elementStart(3, "div", 32)(4, "div", 236)(5, "span", 181);
     \u0275\u0275text(6, "\u20A1");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "input", 212);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_div_57_div_3_Template_input_ngModelChange_7_listener($event) {
-      \u0275\u0275restoreView(_r23);
+    \u0275\u0275elementStart(7, "input", 243);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_div_64_div_3_Template_input_ngModelChange_7_listener($event) {
+      \u0275\u0275restoreView(_r24);
       const ctx_r1 = \u0275\u0275nextContext(3);
       \u0275\u0275twoWayBindingSet(ctx_r1.montoTarjeta, $event) || (ctx_r1.montoTarjeta = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_div_120_div_57_div_3_Template_input_ngModelChange_7_listener() {
-      \u0275\u0275restoreView(_r23);
+    \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_div_125_div_64_div_3_Template_input_ngModelChange_7_listener() {
+      \u0275\u0275restoreView(_r24);
       const ctx_r1 = \u0275\u0275nextContext(3);
       return \u0275\u0275resetView(ctx_r1.calcularTotalPagos());
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(8, "div", 187)(9, "label", 213);
+    \u0275\u0275elementStart(8, "div", 218)(9, "label", 244);
     \u0275\u0275text(10, "N\xFAmero de Autorizaci\xF3n");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(11, "select", 214);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_div_57_div_3_Template_select_ngModelChange_11_listener($event) {
-      \u0275\u0275restoreView(_r23);
+    \u0275\u0275elementStart(11, "select", 245);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_div_64_div_3_Template_select_ngModelChange_11_listener($event) {
+      \u0275\u0275restoreView(_r24);
       const ctx_r1 = \u0275\u0275nextContext(3);
       \u0275\u0275twoWayBindingSet(ctx_r1.referenceTarjeta, $event) || (ctx_r1.referenceTarjeta = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275template(12, NuevaFacturaComponent_div_120_div_57_div_3_option_12_Template, 2, 2, "option", 215);
+    \u0275\u0275template(12, NuevaFacturaComponent_div_125_div_64_div_3_option_12_Template, 2, 2, "option", 246);
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
@@ -54398,34 +55061,34 @@ function NuevaFacturaComponent_div_120_div_57_div_3_Template(rf, ctx) {
     \u0275\u0275property("ngForOf", ctx_r1.bankNameList);
   }
 }
-function NuevaFacturaComponent_div_120_div_57_div_4_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_64_div_4_Template(rf, ctx) {
   if (rf & 1) {
-    const _r25 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 203)(1, "label", 217);
+    const _r26 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 234)(1, "label", 248);
     \u0275\u0275text(2, "Monto Transferencia");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 32)(4, "div", 205)(5, "span", 149);
+    \u0275\u0275elementStart(3, "div", 32)(4, "div", 236)(5, "span", 181);
     \u0275\u0275text(6, "\u20A1");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "input", 218);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_div_57_div_4_Template_input_ngModelChange_7_listener($event) {
-      \u0275\u0275restoreView(_r25);
+    \u0275\u0275elementStart(7, "input", 249);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_div_64_div_4_Template_input_ngModelChange_7_listener($event) {
+      \u0275\u0275restoreView(_r26);
       const ctx_r1 = \u0275\u0275nextContext(3);
       \u0275\u0275twoWayBindingSet(ctx_r1.montoTransferencia, $event) || (ctx_r1.montoTransferencia = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_div_120_div_57_div_4_Template_input_ngModelChange_7_listener() {
-      \u0275\u0275restoreView(_r25);
+    \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_div_125_div_64_div_4_Template_input_ngModelChange_7_listener() {
+      \u0275\u0275restoreView(_r26);
       const ctx_r1 = \u0275\u0275nextContext(3);
       return \u0275\u0275resetView(ctx_r1.calcularTotalPagos());
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(8, "div", 187)(9, "label", 219);
+    \u0275\u0275elementStart(8, "div", 218)(9, "label", 250);
     \u0275\u0275text(10, "N\xFAmero de Transferencia");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(11, "input", 220);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_div_57_div_4_Template_input_ngModelChange_11_listener($event) {
-      \u0275\u0275restoreView(_r25);
+    \u0275\u0275elementStart(11, "input", 251);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_div_64_div_4_Template_input_ngModelChange_11_listener($event) {
+      \u0275\u0275restoreView(_r26);
       const ctx_r1 = \u0275\u0275nextContext(3);
       \u0275\u0275twoWayBindingSet(ctx_r1.referenceTransferencia, $event) || (ctx_r1.referenceTransferencia = $event);
       return \u0275\u0275resetView($event);
@@ -54440,12 +55103,111 @@ function NuevaFacturaComponent_div_120_div_57_div_4_Template(rf, ctx) {
     \u0275\u0275twoWayProperty("ngModel", ctx_r1.referenceTransferencia);
   }
 }
-function NuevaFacturaComponent_div_120_div_57_div_9_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_64_div_5_p_7_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 192)(1, "span", 149);
+    \u0275\u0275elementStart(0, "p", 258);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(4);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(ctx_r1.giftCardRedeemError);
+  }
+}
+function NuevaFacturaComponent_div_125_div_64_div_5_p_8_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 259);
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "number");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(4);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" Saldo disponible: \u20A1", \u0275\u0275pipeBind1(2, 1, ctx_r1.giftCardRedeemBalance), " ");
+  }
+}
+function NuevaFacturaComponent_div_125_div_64_div_5_div_9_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r28 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 218)(1, "label", 260);
+    \u0275\u0275text(2, "Monto a Aplicar");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "div", 32)(4, "div", 236)(5, "span", 181);
+    \u0275\u0275text(6, "\u20A1");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(7, "input", 261);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_div_64_div_5_div_9_Template_input_ngModelChange_7_listener($event) {
+      \u0275\u0275restoreView(_r28);
+      const ctx_r1 = \u0275\u0275nextContext(4);
+      \u0275\u0275twoWayBindingSet(ctx_r1.montoGiftCard, $event) || (ctx_r1.montoGiftCard = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_div_125_div_64_div_5_div_9_Template_input_ngModelChange_7_listener() {
+      \u0275\u0275restoreView(_r28);
+      const ctx_r1 = \u0275\u0275nextContext(4);
+      return \u0275\u0275resetView(ctx_r1.calcularTotalPagos());
+    });
+    \u0275\u0275elementEnd()()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(4);
+    \u0275\u0275advance(7);
+    \u0275\u0275twoWayProperty("ngModel", ctx_r1.montoGiftCard);
+    \u0275\u0275property("max", ctx_r1.giftCardRedeemBalance);
+  }
+}
+function NuevaFacturaComponent_div_125_div_64_div_5_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r27 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 234)(1, "label", 252);
+    \u0275\u0275text(2, "C\xF3digo de Gift Card");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "div", 31)(4, "input", 253);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_div_64_div_5_Template_input_ngModelChange_4_listener($event) {
+      \u0275\u0275restoreView(_r27);
+      const ctx_r1 = \u0275\u0275nextContext(3);
+      \u0275\u0275twoWayBindingSet(ctx_r1.referenceGiftCard, $event) || (ctx_r1.referenceGiftCard = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275listener("keydown.enter", function NuevaFacturaComponent_div_125_div_64_div_5_Template_input_keydown_enter_4_listener() {
+      \u0275\u0275restoreView(_r27);
+      const ctx_r1 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r1.validarGiftCardRedencion());
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(5, "button", 254);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_125_div_64_div_5_Template_button_click_5_listener() {
+      \u0275\u0275restoreView(_r27);
+      const ctx_r1 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r1.validarGiftCardRedencion());
+    });
+    \u0275\u0275text(6, " Validar ");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275template(7, NuevaFacturaComponent_div_125_div_64_div_5_p_7_Template, 2, 1, "p", 255)(8, NuevaFacturaComponent_div_125_div_64_div_5_p_8_Template, 3, 3, "p", 256)(9, NuevaFacturaComponent_div_125_div_64_div_5_div_9_Template, 8, 2, "div", 257);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(3);
+    \u0275\u0275advance(4);
+    \u0275\u0275twoWayProperty("ngModel", ctx_r1.referenceGiftCard);
+    \u0275\u0275advance();
+    \u0275\u0275property("disabled", ctx_r1.isValidatingGiftCardRedeem || !ctx_r1.referenceGiftCard);
+    \u0275\u0275advance(2);
+    \u0275\u0275property("ngIf", ctx_r1.giftCardRedeemError);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r1.giftCardRedeemBalance !== null && !ctx_r1.giftCardRedeemError);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r1.giftCardRedeemBalance !== null && !ctx_r1.giftCardRedeemError);
+  }
+}
+function NuevaFacturaComponent_div_125_div_64_div_10_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 223)(1, "span", 181);
     \u0275\u0275text(2, "Efectivo:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "span", 58);
+    \u0275\u0275elementStart(3, "span", 60);
     \u0275\u0275text(4);
     \u0275\u0275pipe(5, "number");
     \u0275\u0275elementEnd()();
@@ -54456,12 +55218,12 @@ function NuevaFacturaComponent_div_120_div_57_div_9_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(5, 1, ctx_r1.montoEfectivo), "");
   }
 }
-function NuevaFacturaComponent_div_120_div_57_div_10_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_64_div_11_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 192)(1, "span", 149);
+    \u0275\u0275elementStart(0, "div", 223)(1, "span", 181);
     \u0275\u0275text(2, "SINPE:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "span", 58);
+    \u0275\u0275elementStart(3, "span", 60);
     \u0275\u0275text(4);
     \u0275\u0275pipe(5, "number");
     \u0275\u0275elementEnd()();
@@ -54472,12 +55234,12 @@ function NuevaFacturaComponent_div_120_div_57_div_10_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(5, 1, ctx_r1.montoSinpe), "");
   }
 }
-function NuevaFacturaComponent_div_120_div_57_div_11_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_64_div_12_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 192)(1, "span", 149);
+    \u0275\u0275elementStart(0, "div", 223)(1, "span", 181);
     \u0275\u0275text(2, "Tarjeta:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "span", 58);
+    \u0275\u0275elementStart(3, "span", 60);
     \u0275\u0275text(4);
     \u0275\u0275pipe(5, "number");
     \u0275\u0275elementEnd()();
@@ -54488,12 +55250,12 @@ function NuevaFacturaComponent_div_120_div_57_div_11_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(5, 1, ctx_r1.montoTarjeta), "");
   }
 }
-function NuevaFacturaComponent_div_120_div_57_div_12_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_64_div_13_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 192)(1, "span", 149);
+    \u0275\u0275elementStart(0, "div", 223)(1, "span", 181);
     \u0275\u0275text(2, "Transferencia:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "span", 58);
+    \u0275\u0275elementStart(3, "span", 60);
     \u0275\u0275text(4);
     \u0275\u0275pipe(5, "number");
     \u0275\u0275elementEnd()();
@@ -54504,9 +55266,25 @@ function NuevaFacturaComponent_div_120_div_57_div_12_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(5, 1, ctx_r1.montoTransferencia), "");
   }
 }
-function NuevaFacturaComponent_div_120_div_57_span_16_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_64_div_14_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 221);
+    \u0275\u0275elementStart(0, "div", 223)(1, "span", 181);
+    \u0275\u0275text(2, "Gift Card:");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "span", 60);
+    \u0275\u0275text(4);
+    \u0275\u0275pipe(5, "number");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(3);
+    \u0275\u0275advance(4);
+    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(5, 1, ctx_r1.montoGiftCard), "");
+  }
+}
+function NuevaFacturaComponent_div_125_div_64_span_18_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 262);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "number");
     \u0275\u0275elementEnd();
@@ -54517,9 +55295,9 @@ function NuevaFacturaComponent_div_120_div_57_span_16_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(2, 1, ctx_r1.cashAmount), "");
   }
 }
-function NuevaFacturaComponent_div_120_div_57_span_17_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_64_span_19_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 221);
+    \u0275\u0275elementStart(0, "span", 262);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "number");
     \u0275\u0275elementEnd();
@@ -54530,12 +55308,12 @@ function NuevaFacturaComponent_div_120_div_57_span_17_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(2, 1, ctx_r1.totalConSaldo), "");
   }
 }
-function NuevaFacturaComponent_div_120_div_57_div_18_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_64_div_20_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 192)(1, "span", 201);
+    \u0275\u0275elementStart(0, "div", 223)(1, "span", 232);
     \u0275\u0275text(2, "Cambio:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "span", 222);
+    \u0275\u0275elementStart(3, "span", 263);
     \u0275\u0275text(4);
     \u0275\u0275pipe(5, "number");
     \u0275\u0275elementEnd()();
@@ -54546,12 +55324,12 @@ function NuevaFacturaComponent_div_120_div_57_div_18_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(5, 1, ctx_r1.cashChange), "");
   }
 }
-function NuevaFacturaComponent_div_120_div_57_div_19_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_64_div_21_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 192)(1, "span", 201);
+    \u0275\u0275elementStart(0, "div", 223)(1, "span", 232);
     \u0275\u0275text(2, "Pendiente:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "span", 223);
+    \u0275\u0275elementStart(3, "span", 264);
     \u0275\u0275text(4);
     \u0275\u0275pipe(5, "number");
     \u0275\u0275elementEnd()();
@@ -54562,21 +55340,21 @@ function NuevaFacturaComponent_div_120_div_57_div_19_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(5, 1, ctx_r1.getPayableAmount() - ctx_r1.cashAmount), "");
   }
 }
-function NuevaFacturaComponent_div_120_div_57_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_64_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 126);
-    \u0275\u0275template(1, NuevaFacturaComponent_div_120_div_57_div_1_Template, 8, 1, "div", 195)(2, NuevaFacturaComponent_div_120_div_57_div_2_Template, 12, 2, "div", 195)(3, NuevaFacturaComponent_div_120_div_57_div_3_Template, 13, 3, "div", 195)(4, NuevaFacturaComponent_div_120_div_57_div_4_Template, 12, 2, "div", 195);
-    \u0275\u0275elementStart(5, "div", 196)(6, "div", 197);
-    \u0275\u0275text(7, "Resumen de Pagos");
+    \u0275\u0275elementStart(0, "div", 131);
+    \u0275\u0275template(1, NuevaFacturaComponent_div_125_div_64_div_1_Template, 8, 1, "div", 226)(2, NuevaFacturaComponent_div_125_div_64_div_2_Template, 12, 2, "div", 226)(3, NuevaFacturaComponent_div_125_div_64_div_3_Template, 13, 3, "div", 226)(4, NuevaFacturaComponent_div_125_div_64_div_4_Template, 12, 2, "div", 226)(5, NuevaFacturaComponent_div_125_div_64_div_5_Template, 10, 5, "div", 226);
+    \u0275\u0275elementStart(6, "div", 227)(7, "div", 228);
+    \u0275\u0275text(8, "Resumen de Pagos");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(8, "div", 198);
-    \u0275\u0275template(9, NuevaFacturaComponent_div_120_div_57_div_9_Template, 6, 3, "div", 199)(10, NuevaFacturaComponent_div_120_div_57_div_10_Template, 6, 3, "div", 199)(11, NuevaFacturaComponent_div_120_div_57_div_11_Template, 6, 3, "div", 199)(12, NuevaFacturaComponent_div_120_div_57_div_12_Template, 6, 3, "div", 199);
-    \u0275\u0275elementStart(13, "div", 200)(14, "span", 201);
-    \u0275\u0275text(15, "Total pagado:");
+    \u0275\u0275elementStart(9, "div", 229);
+    \u0275\u0275template(10, NuevaFacturaComponent_div_125_div_64_div_10_Template, 6, 3, "div", 230)(11, NuevaFacturaComponent_div_125_div_64_div_11_Template, 6, 3, "div", 230)(12, NuevaFacturaComponent_div_125_div_64_div_12_Template, 6, 3, "div", 230)(13, NuevaFacturaComponent_div_125_div_64_div_13_Template, 6, 3, "div", 230)(14, NuevaFacturaComponent_div_125_div_64_div_14_Template, 6, 3, "div", 230);
+    \u0275\u0275elementStart(15, "div", 231)(16, "span", 232);
+    \u0275\u0275text(17, "Total pagado:");
     \u0275\u0275elementEnd();
-    \u0275\u0275template(16, NuevaFacturaComponent_div_120_div_57_span_16_Template, 3, 3, "span", 202)(17, NuevaFacturaComponent_div_120_div_57_span_17_Template, 3, 3, "span", 202);
+    \u0275\u0275template(18, NuevaFacturaComponent_div_125_div_64_span_18_Template, 3, 3, "span", 233)(19, NuevaFacturaComponent_div_125_div_64_span_19_Template, 3, 3, "span", 233);
     \u0275\u0275elementEnd();
-    \u0275\u0275template(18, NuevaFacturaComponent_div_120_div_57_div_18_Template, 6, 3, "div", 199)(19, NuevaFacturaComponent_div_120_div_57_div_19_Template, 6, 3, "div", 199);
+    \u0275\u0275template(20, NuevaFacturaComponent_div_125_div_64_div_20_Template, 6, 3, "div", 230)(21, NuevaFacturaComponent_div_125_div_64_div_21_Template, 6, 3, "div", 230);
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
@@ -54589,6 +55367,8 @@ function NuevaFacturaComponent_div_120_div_57_Template(rf, ctx) {
     \u0275\u0275property("ngIf", ctx_r1.metodoPagoTarjeta);
     \u0275\u0275advance();
     \u0275\u0275property("ngIf", ctx_r1.metodoPagoTransferencia);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r1.metodoPagoGiftCard);
     \u0275\u0275advance(5);
     \u0275\u0275property("ngIf", ctx_r1.metodoPagoEfectivo);
     \u0275\u0275advance();
@@ -54597,6 +55377,8 @@ function NuevaFacturaComponent_div_120_div_57_Template(rf, ctx) {
     \u0275\u0275property("ngIf", ctx_r1.metodoPagoTarjeta);
     \u0275\u0275advance();
     \u0275\u0275property("ngIf", ctx_r1.metodoPagoTransferencia);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r1.metodoPagoGiftCard);
     \u0275\u0275advance(4);
     \u0275\u0275property("ngIf", !ctx_r1.usarSaldoAFavor);
     \u0275\u0275advance();
@@ -54607,16 +55389,16 @@ function NuevaFacturaComponent_div_120_div_57_Template(rf, ctx) {
     \u0275\u0275property("ngIf", ctx_r1.cashAmount < ctx_r1.getPayableAmount());
   }
 }
-function NuevaFacturaComponent_div_120_div_58_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_65_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 126)(1, "div", 224)(2, "p");
+    \u0275\u0275elementStart(0, "div", 131)(1, "div", 265)(2, "p");
     \u0275\u0275text(3, "Cliente a cr\xE9dito - No se requiere pago inmediato");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(4, "p", 107);
+    \u0275\u0275elementStart(4, "p", 112);
     \u0275\u0275text(5);
     \u0275\u0275pipe(6, "number");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(7, "p", 225);
+    \u0275\u0275elementStart(7, "p", 266);
     \u0275\u0275text(8);
     \u0275\u0275elementEnd()()();
   }
@@ -54628,162 +55410,184 @@ function NuevaFacturaComponent_div_120_div_58_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("D\xEDas de cr\xE9dito: ", ctx_r1.selectedClient.creditlimitdays, "");
   }
 }
-function NuevaFacturaComponent_div_120_div_61_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_div_68_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "div", 226);
+    \u0275\u0275element(0, "div", 267);
   }
 }
-function NuevaFacturaComponent_div_120__svg_svg_62_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125__svg_svg_69_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(0, "svg", 63);
-    \u0275\u0275element(1, "path", 227);
+    \u0275\u0275elementStart(0, "svg", 65);
+    \u0275\u0275element(1, "path", 268);
     \u0275\u0275elementEnd();
   }
 }
-function NuevaFacturaComponent_div_120_Template(rf, ctx) {
+function NuevaFacturaComponent_div_125_Template(rf, ctx) {
   if (rf & 1) {
-    const _r15 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 116)(1, "div", 117)(2, "div", 118);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_120_Template_div_click_2_listener() {
-      \u0275\u0275restoreView(_r15);
+    const _r16 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 121)(1, "div", 122)(2, "div", 123);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_125_Template_div_click_2_listener() {
+      \u0275\u0275restoreView(_r16);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closePaymentModal());
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 144)(4, "div", 120)(5, "div", 14)(6, "h3", 121);
+    \u0275\u0275elementStart(3, "div", 149)(4, "div", 125)(5, "div", 14)(6, "h3", 126);
     \u0275\u0275text(7, " Procesar Pago ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(8, "button", 124);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_120_Template_button_click_8_listener() {
-      \u0275\u0275restoreView(_r15);
+    \u0275\u0275elementStart(8, "button", 129);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_125_Template_button_click_8_listener() {
+      \u0275\u0275restoreView(_r16);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closePaymentModal());
     });
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(9, "svg", 125);
-    \u0275\u0275element(10, "path", 64);
+    \u0275\u0275elementStart(9, "svg", 130);
+    \u0275\u0275element(10, "path", 66);
     \u0275\u0275elementEnd()()();
-    \u0275\u0275template(11, NuevaFacturaComponent_div_120_div_11_Template, 16, 2, "div", 145)(12, NuevaFacturaComponent_div_120_div_12_Template, 14, 6, "div", 146)(13, NuevaFacturaComponent_div_120_div_13_Template, 16, 2, "div", 145);
+    \u0275\u0275template(11, NuevaFacturaComponent_div_125_div_11_Template, 16, 2, "div", 177)(12, NuevaFacturaComponent_div_125_div_12_Template, 14, 6, "div", 178)(13, NuevaFacturaComponent_div_125_div_13_Template, 16, 2, "div", 177);
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(14, "div", 147)(15, "div", 148)(16, "span", 149);
+    \u0275\u0275elementStart(14, "div", 179)(15, "div", 180)(16, "span", 181);
     \u0275\u0275text(17, "Total a pagar:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(18, "span", 150);
+    \u0275\u0275elementStart(18, "span", 182);
     \u0275\u0275text(19);
     \u0275\u0275pipe(20, "number");
     \u0275\u0275elementEnd()();
-    \u0275\u0275template(21, NuevaFacturaComponent_div_120_div_21_Template, 2, 1, "div", 151)(22, NuevaFacturaComponent_div_120_div_22_Template, 15, 7, "div", 152)(23, NuevaFacturaComponent_div_120_div_23_Template, 6, 1, "div", 153)(24, NuevaFacturaComponent_div_120_div_24_Template, 7, 2, "div", 153);
+    \u0275\u0275template(21, NuevaFacturaComponent_div_125_div_21_Template, 2, 1, "div", 183)(22, NuevaFacturaComponent_div_125_div_22_Template, 15, 7, "div", 184)(23, NuevaFacturaComponent_div_125_div_23_Template, 6, 1, "div", 185)(24, NuevaFacturaComponent_div_125_div_24_Template, 7, 2, "div", 185);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(25, "div", 126)(26, "label", 154);
+    \u0275\u0275elementStart(25, "div", 131)(26, "label", 186);
     \u0275\u0275text(27, "M\xE9todo de Pago");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(28, "div", 155)(29, "label", 156)(30, "input", 26);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_Template_input_ngModelChange_30_listener($event) {
-      \u0275\u0275restoreView(_r15);
+    \u0275\u0275elementStart(28, "div", 187)(29, "label", 188)(30, "input", 26);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_Template_input_ngModelChange_30_listener($event) {
+      \u0275\u0275restoreView(_r16);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.metodoPagoEfectivo, $event) || (ctx_r1.metodoPagoEfectivo = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("change", function NuevaFacturaComponent_div_120_Template_input_change_30_listener() {
-      \u0275\u0275restoreView(_r15);
+    \u0275\u0275listener("change", function NuevaFacturaComponent_div_125_Template_input_change_30_listener() {
+      \u0275\u0275restoreView(_r16);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.onPaymentMethodChange("efectivo"));
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(31, "div", 157);
+    \u0275\u0275elementStart(31, "div", 189);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(32, "svg", 158);
-    \u0275\u0275element(33, "path", 48);
+    \u0275\u0275elementStart(32, "svg", 190);
+    \u0275\u0275element(33, "path", 50);
     \u0275\u0275elementEnd();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(34, "span", 159);
+    \u0275\u0275elementStart(34, "span", 191);
     \u0275\u0275text(35, "Efectivo");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(36, "label", 156)(37, "input", 26);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_Template_input_ngModelChange_37_listener($event) {
-      \u0275\u0275restoreView(_r15);
+    \u0275\u0275elementStart(36, "label", 188)(37, "input", 26);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_Template_input_ngModelChange_37_listener($event) {
+      \u0275\u0275restoreView(_r16);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.metodoPagoSinpe, $event) || (ctx_r1.metodoPagoSinpe = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("change", function NuevaFacturaComponent_div_120_Template_input_change_37_listener() {
-      \u0275\u0275restoreView(_r15);
+    \u0275\u0275listener("change", function NuevaFacturaComponent_div_125_Template_input_change_37_listener() {
+      \u0275\u0275restoreView(_r16);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.onPaymentMethodChange("sinpe"));
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(38, "div", 157);
+    \u0275\u0275elementStart(38, "div", 189);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(39, "svg", 158);
-    \u0275\u0275element(40, "path", 160);
+    \u0275\u0275elementStart(39, "svg", 190);
+    \u0275\u0275element(40, "path", 192);
     \u0275\u0275elementEnd();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(41, "span", 159);
+    \u0275\u0275elementStart(41, "span", 191);
     \u0275\u0275text(42, "SINPE");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(43, "label", 156)(44, "input", 26);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_Template_input_ngModelChange_44_listener($event) {
-      \u0275\u0275restoreView(_r15);
+    \u0275\u0275elementStart(43, "label", 188)(44, "input", 26);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_Template_input_ngModelChange_44_listener($event) {
+      \u0275\u0275restoreView(_r16);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.metodoPagoTarjeta, $event) || (ctx_r1.metodoPagoTarjeta = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("change", function NuevaFacturaComponent_div_120_Template_input_change_44_listener() {
-      \u0275\u0275restoreView(_r15);
+    \u0275\u0275listener("change", function NuevaFacturaComponent_div_125_Template_input_change_44_listener() {
+      \u0275\u0275restoreView(_r16);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.onPaymentMethodChange("tarjeta"));
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(45, "div", 157);
+    \u0275\u0275elementStart(45, "div", 189);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(46, "svg", 158);
-    \u0275\u0275element(47, "path", 161);
+    \u0275\u0275elementStart(46, "svg", 190);
+    \u0275\u0275element(47, "path", 193);
     \u0275\u0275elementEnd();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(48, "span", 159);
+    \u0275\u0275elementStart(48, "span", 191);
     \u0275\u0275text(49, "Tarjeta");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(50, "label", 156)(51, "input", 26);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_120_Template_input_ngModelChange_51_listener($event) {
-      \u0275\u0275restoreView(_r15);
+    \u0275\u0275elementStart(50, "label", 188)(51, "input", 26);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_Template_input_ngModelChange_51_listener($event) {
+      \u0275\u0275restoreView(_r16);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.metodoPagoTransferencia, $event) || (ctx_r1.metodoPagoTransferencia = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("change", function NuevaFacturaComponent_div_120_Template_input_change_51_listener() {
-      \u0275\u0275restoreView(_r15);
+    \u0275\u0275listener("change", function NuevaFacturaComponent_div_125_Template_input_change_51_listener() {
+      \u0275\u0275restoreView(_r16);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.onPaymentMethodChange("transferencia"));
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(52, "div", 157);
+    \u0275\u0275elementStart(52, "div", 189);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(53, "svg", 158);
-    \u0275\u0275element(54, "path", 161);
+    \u0275\u0275elementStart(53, "svg", 190);
+    \u0275\u0275element(54, "path", 193);
     \u0275\u0275elementEnd();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(55, "span", 159);
+    \u0275\u0275elementStart(55, "span", 191);
     \u0275\u0275text(56, "Transferencia Bancaria");
-    \u0275\u0275elementEnd()()()()();
-    \u0275\u0275template(57, NuevaFacturaComponent_div_120_div_57_Template, 20, 12, "div", 162)(58, NuevaFacturaComponent_div_120_div_58_Template, 9, 4, "div", 162);
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275elementStart(57, "label", 188)(58, "input", 26);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_125_Template_input_ngModelChange_58_listener($event) {
+      \u0275\u0275restoreView(_r16);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.metodoPagoGiftCard, $event) || (ctx_r1.metodoPagoGiftCard = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275listener("change", function NuevaFacturaComponent_div_125_Template_input_change_58_listener() {
+      \u0275\u0275restoreView(_r16);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.onPaymentMethodChange("giftcard"));
+    });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(59, "div", 137)(60, "button", 163);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_120_Template_button_click_60_listener() {
-      \u0275\u0275restoreView(_r15);
+    \u0275\u0275elementStart(59, "div", 189);
+    \u0275\u0275namespaceSVG();
+    \u0275\u0275elementStart(60, "svg", 190);
+    \u0275\u0275element(61, "path", 37);
+    \u0275\u0275elementEnd();
+    \u0275\u0275namespaceHTML();
+    \u0275\u0275elementStart(62, "span", 191);
+    \u0275\u0275text(63, "Gift Card");
+    \u0275\u0275elementEnd()()()()();
+    \u0275\u0275template(64, NuevaFacturaComponent_div_125_div_64_Template, 22, 14, "div", 194)(65, NuevaFacturaComponent_div_125_div_65_Template, 9, 4, "div", 194);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(66, "div", 142)(67, "button", 195);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_125_Template_button_click_67_listener() {
+      \u0275\u0275restoreView(_r16);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.completePayment());
     });
-    \u0275\u0275template(61, NuevaFacturaComponent_div_120_div_61_Template, 1, 0, "div", 164)(62, NuevaFacturaComponent_div_120__svg_svg_62_Template, 2, 0, "svg", 165);
-    \u0275\u0275text(63);
+    \u0275\u0275template(68, NuevaFacturaComponent_div_125_div_68_Template, 1, 0, "div", 196)(69, NuevaFacturaComponent_div_125__svg_svg_69_Template, 2, 0, "svg", 197);
+    \u0275\u0275text(70);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(64, "button", 166);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_120_Template_button_click_64_listener() {
-      \u0275\u0275restoreView(_r15);
+    \u0275\u0275elementStart(71, "button", 175);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_125_Template_button_click_71_listener() {
+      \u0275\u0275restoreView(_r16);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closePaymentModal());
     });
-    \u0275\u0275text(65, " Cancelar ");
+    \u0275\u0275text(72, " Cancelar ");
     \u0275\u0275elementEnd()()()()();
   }
   if (rf & 2) {
@@ -54795,7 +55599,7 @@ function NuevaFacturaComponent_div_120_Template(rf, ctx) {
     \u0275\u0275advance();
     \u0275\u0275property("ngIf", !ctx_r1.autorizado && ctx_r1.selectedClient.customertype.toLowerCase() === "cr\xE9dito" && !ctx_r1.payAsContado && ctx_r1.total > ctx_r1.selectedClient.creditlimit - ctx_r1.selectedClient.montopendiente);
     \u0275\u0275advance(6);
-    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(20, 18, ctx_r1.total), "");
+    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(20, 19, ctx_r1.total), "");
     \u0275\u0275advance(2);
     \u0275\u0275property("ngIf", ctx_r1.selectedClient);
     \u0275\u0275advance();
@@ -54812,8 +55616,10 @@ function NuevaFacturaComponent_div_120_Template(rf, ctx) {
     \u0275\u0275twoWayProperty("ngModel", ctx_r1.metodoPagoTarjeta);
     \u0275\u0275advance(7);
     \u0275\u0275twoWayProperty("ngModel", ctx_r1.metodoPagoTransferencia);
+    \u0275\u0275advance(7);
+    \u0275\u0275twoWayProperty("ngModel", ctx_r1.metodoPagoGiftCard);
     \u0275\u0275advance(6);
-    \u0275\u0275property("ngIf", (ctx_r1.selectedClient.customertype.toLowerCase() !== "cr\xE9dito" || ctx_r1.payAsContado || ctx_r1.usarSaldoAFavor && ctx_r1.totalConSaldo > 0) && (ctx_r1.metodoPagoEfectivo || ctx_r1.metodoPagoSinpe || ctx_r1.metodoPagoTarjeta || ctx_r1.metodoPagoTransferencia));
+    \u0275\u0275property("ngIf", (ctx_r1.selectedClient.customertype.toLowerCase() !== "cr\xE9dito" || ctx_r1.payAsContado || ctx_r1.usarSaldoAFavor && ctx_r1.totalConSaldo > 0) && (ctx_r1.metodoPagoEfectivo || ctx_r1.metodoPagoSinpe || ctx_r1.metodoPagoTarjeta || ctx_r1.metodoPagoTransferencia || ctx_r1.metodoPagoGiftCard));
     \u0275\u0275advance();
     \u0275\u0275property("ngIf", ctx_r1.selectedClient.customertype.toLowerCase() === "cr\xE9dito" && !ctx_r1.payAsContado && !ctx_r1.usarSaldoAFavor);
     \u0275\u0275advance(2);
@@ -54826,117 +55632,117 @@ function NuevaFacturaComponent_div_120_Template(rf, ctx) {
     \u0275\u0275textInterpolate1(" ", ctx_r1.isProcessingPayment ? "Procesando..." : "Completar Pago", " ");
   }
 }
-function NuevaFacturaComponent_div_121_tr_31_Template(rf, ctx) {
+function NuevaFacturaComponent_div_126_tr_31_Template(rf, ctx) {
   if (rf & 1) {
-    const _r27 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "tr", 233)(1, "td", 140);
+    const _r30 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "tr", 274)(1, "td", 145);
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "td", 234);
+    \u0275\u0275elementStart(3, "td", 275);
     \u0275\u0275text(4);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "td", 141);
+    \u0275\u0275elementStart(5, "td", 146);
     \u0275\u0275text(6);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(7, "td", 140);
+    \u0275\u0275elementStart(7, "td", 145);
     \u0275\u0275text(8);
     \u0275\u0275pipe(9, "number");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(10, "td", 140)(11, "button", 235);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_121_tr_31_Template_button_click_11_listener() {
-      const product_r28 = \u0275\u0275restoreView(_r27).$implicit;
+    \u0275\u0275elementStart(10, "td", 145)(11, "button", 276);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_126_tr_31_Template_button_click_11_listener() {
+      const product_r31 = \u0275\u0275restoreView(_r30).$implicit;
       const ctx_r1 = \u0275\u0275nextContext(2);
-      return \u0275\u0275resetView(ctx_r1.selectProduct(product_r28));
+      return \u0275\u0275resetView(ctx_r1.selectProduct(product_r31));
     });
     \u0275\u0275text(12, " Agregar ");
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
-    const product_r28 = ctx.$implicit;
+    const product_r31 = ctx.$implicit;
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(product_r28.itemid);
+    \u0275\u0275textInterpolate(product_r31.itemid);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(product_r28.itemname);
+    \u0275\u0275textInterpolate(product_r31.itemname);
     \u0275\u0275advance();
-    \u0275\u0275property("ngClass", \u0275\u0275pureFunction3(8, _c42, product_r28.stock > 10, product_r28.stock > 0 && product_r28.stock <= 10, product_r28.stock <= 0));
+    \u0275\u0275property("ngClass", \u0275\u0275pureFunction3(8, _c42, product_r31.stock > 10, product_r31.stock > 0 && product_r31.stock <= 10, product_r31.stock <= 0));
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(product_r28.stock);
+    \u0275\u0275textInterpolate(product_r31.stock);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(9, 6, product_r28.price), "");
+    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(9, 6, product_r31.price), "");
     \u0275\u0275advance(3);
-    \u0275\u0275property("disabled", product_r28.stock <= 0);
+    \u0275\u0275property("disabled", product_r31.stock <= 0);
   }
 }
-function NuevaFacturaComponent_div_121_tr_32_Template(rf, ctx) {
+function NuevaFacturaComponent_div_126_tr_32_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "tr")(1, "td", 236);
+    \u0275\u0275elementStart(0, "tr")(1, "td", 277);
     \u0275\u0275text(2, " No se encontraron productos ");
     \u0275\u0275elementEnd()();
   }
 }
-function NuevaFacturaComponent_div_121_Template(rf, ctx) {
+function NuevaFacturaComponent_div_126_Template(rf, ctx) {
   if (rf & 1) {
-    const _r26 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 228)(1, "div", 117)(2, "div", 118);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_121_Template_div_click_2_listener() {
-      \u0275\u0275restoreView(_r26);
+    const _r29 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 269)(1, "div", 122)(2, "div", 123);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_126_Template_div_click_2_listener() {
+      \u0275\u0275restoreView(_r29);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeProductModal());
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 229)(4, "div", 120)(5, "div", 14)(6, "h3", 121);
+    \u0275\u0275elementStart(3, "div", 270)(4, "div", 125)(5, "div", 14)(6, "h3", 126);
     \u0275\u0275text(7, " Buscar Producto ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(8, "button", 124);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_121_Template_button_click_8_listener() {
-      \u0275\u0275restoreView(_r26);
+    \u0275\u0275elementStart(8, "button", 129);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_126_Template_button_click_8_listener() {
+      \u0275\u0275restoreView(_r29);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeProductModal());
     });
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(9, "svg", 125);
-    \u0275\u0275element(10, "path", 64);
+    \u0275\u0275elementStart(9, "svg", 130);
+    \u0275\u0275element(10, "path", 66);
     \u0275\u0275elementEnd()()();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(11, "div", 126)(12, "div", 32)(13, "input", 230);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_121_Template_input_ngModelChange_13_listener($event) {
-      \u0275\u0275restoreView(_r26);
+    \u0275\u0275elementStart(11, "div", 131)(12, "div", 32)(13, "input", 271);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_126_Template_input_ngModelChange_13_listener($event) {
+      \u0275\u0275restoreView(_r29);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.productSearchTerm, $event) || (ctx_r1.productSearchTerm = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("input", function NuevaFacturaComponent_div_121_Template_input_input_13_listener() {
-      \u0275\u0275restoreView(_r26);
+    \u0275\u0275listener("input", function NuevaFacturaComponent_div_126_Template_input_input_13_listener() {
+      \u0275\u0275restoreView(_r29);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.searchProducts());
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(14, "div", 128);
+    \u0275\u0275elementStart(14, "div", 133);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(15, "svg", 129);
-    \u0275\u0275element(16, "path", 130);
+    \u0275\u0275elementStart(15, "svg", 134);
+    \u0275\u0275element(16, "path", 135);
     \u0275\u0275elementEnd()()()();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(17, "div", 131)(18, "table", 132)(19, "thead", 231)(20, "tr")(21, "th", 134);
+    \u0275\u0275elementStart(17, "div", 136)(18, "table", 137)(19, "thead", 272)(20, "tr")(21, "th", 139);
     \u0275\u0275text(22, "C\xF3digo");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(23, "th", 134);
+    \u0275\u0275elementStart(23, "th", 139);
     \u0275\u0275text(24, "Nombre");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(25, "th", 134);
+    \u0275\u0275elementStart(25, "th", 139);
     \u0275\u0275text(26, "Disponible");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(27, "th", 134);
+    \u0275\u0275elementStart(27, "th", 139);
     \u0275\u0275text(28, "Precio");
     \u0275\u0275elementEnd();
-    \u0275\u0275element(29, "th", 134);
+    \u0275\u0275element(29, "th", 139);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(30, "tbody", 135);
-    \u0275\u0275template(31, NuevaFacturaComponent_div_121_tr_31_Template, 13, 12, "tr", 232)(32, NuevaFacturaComponent_div_121_tr_32_Template, 3, 0, "tr", 42);
+    \u0275\u0275elementStart(30, "tbody", 140);
+    \u0275\u0275template(31, NuevaFacturaComponent_div_126_tr_31_Template, 13, 12, "tr", 273)(32, NuevaFacturaComponent_div_126_tr_32_Template, 3, 0, "tr", 44);
     \u0275\u0275elementEnd()()()();
-    \u0275\u0275elementStart(33, "div", 137)(34, "button", 138);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_121_Template_button_click_34_listener() {
-      \u0275\u0275restoreView(_r26);
+    \u0275\u0275elementStart(33, "div", 142)(34, "button", 143);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_126_Template_button_click_34_listener() {
+      \u0275\u0275restoreView(_r29);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeProductModal());
     });
@@ -54953,7 +55759,7 @@ function NuevaFacturaComponent_div_121_Template(rf, ctx) {
     \u0275\u0275property("ngIf", ctx_r1.filteredProducts.length === 0);
   }
 }
-function NuevaFacturaComponent_div_122_div_22_Template(rf, ctx) {
+function NuevaFacturaComponent_div_127_div_22_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div");
     \u0275\u0275text(1);
@@ -54965,42 +55771,42 @@ function NuevaFacturaComponent_div_122_div_22_Template(rf, ctx) {
     \u0275\u0275textInterpolate(ctx_r1.nombreFactura);
   }
 }
-function NuevaFacturaComponent_div_122_div_48_Template(rf, ctx) {
+function NuevaFacturaComponent_div_127_div_48_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 263)(1, "div", 264);
+    \u0275\u0275elementStart(0, "div", 305)(1, "div", 306);
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 251);
+    \u0275\u0275elementStart(3, "div", 292);
     \u0275\u0275text(4);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "div", 265);
+    \u0275\u0275elementStart(5, "div", 307);
     \u0275\u0275text(6);
     \u0275\u0275pipe(7, "number");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(8, "div", 252);
+    \u0275\u0275elementStart(8, "div", 293);
     \u0275\u0275text(9);
     \u0275\u0275pipe(10, "number");
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const item_r30 = ctx.$implicit;
+    const item_r33 = ctx.$implicit;
     const ctx_r1 = \u0275\u0275nextContext(2);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(item_r30.itemname);
+    \u0275\u0275textInterpolate(item_r33.itemname);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(item_r30.quantity);
+    \u0275\u0275textInterpolate(item_r33.quantity);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind2(7, 4, item_r30.price, "1.0-0"), "");
+    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind2(7, 4, item_r33.price, "1.0-0"), "");
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind2(10, 7, ctx_r1.getItemTotal(item_r30), "1.0-0"), "");
+    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind2(10, 7, ctx_r1.getItemTotal(item_r33), "1.0-0"), "");
   }
 }
-function NuevaFacturaComponent_div_122_div_50_Template(rf, ctx) {
+function NuevaFacturaComponent_div_127_div_50_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 266)(1, "span", 258);
+    \u0275\u0275elementStart(0, "div", 308)(1, "span", 299);
     \u0275\u0275text(2, "SUBTOTAL:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "span", 267);
+    \u0275\u0275elementStart(3, "span", 309);
     \u0275\u0275text(4);
     \u0275\u0275pipe(5, "number");
     \u0275\u0275elementEnd()();
@@ -55011,12 +55817,12 @@ function NuevaFacturaComponent_div_122_div_50_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind2(5, 1, ctx_r1.subtotal, "1.0-0"), "");
   }
 }
-function NuevaFacturaComponent_div_122_div_51_Template(rf, ctx) {
+function NuevaFacturaComponent_div_127_div_51_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 266)(1, "span", 258);
+    \u0275\u0275elementStart(0, "div", 308)(1, "span", 299);
     \u0275\u0275text(2, "IVA (13%):");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "span", 267);
+    \u0275\u0275elementStart(3, "span", 309);
     \u0275\u0275text(4);
     \u0275\u0275pipe(5, "number");
     \u0275\u0275elementEnd()();
@@ -55027,9 +55833,9 @@ function NuevaFacturaComponent_div_122_div_51_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind2(5, 1, ctx_r1.totalTax, "1.0-0"), "");
   }
 }
-function NuevaFacturaComponent_div_122_span_55_Template(rf, ctx) {
+function NuevaFacturaComponent_div_127_span_55_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 267);
+    \u0275\u0275elementStart(0, "span", 309);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "number");
     \u0275\u0275elementEnd();
@@ -55040,9 +55846,9 @@ function NuevaFacturaComponent_div_122_span_55_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind2(2, 1, ctx_r1.total, "1.0-0"), "");
   }
 }
-function NuevaFacturaComponent_div_122_span_56_Template(rf, ctx) {
+function NuevaFacturaComponent_div_127_span_56_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 267);
+    \u0275\u0275elementStart(0, "span", 309);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "number");
     \u0275\u0275elementEnd();
@@ -55053,19 +55859,19 @@ function NuevaFacturaComponent_div_122_span_56_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind2(2, 1, ctx_r1.totalConSaldo, "1.0-0"), "");
   }
 }
-function NuevaFacturaComponent_div_122_div_57_Template(rf, ctx) {
+function NuevaFacturaComponent_div_127_div_57_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 268)(1, "div", 266)(2, "span", 258);
+    \u0275\u0275elementStart(0, "div", 310)(1, "div", 308)(2, "span", 299);
     \u0275\u0275text(3, "ABONADO:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(4, "span", 267);
+    \u0275\u0275elementStart(4, "span", 309);
     \u0275\u0275text(5);
     \u0275\u0275pipe(6, "number");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "div", 269)(8, "span", 258);
+    \u0275\u0275elementStart(7, "div", 311)(8, "span", 299);
     \u0275\u0275text(9, "PENDIENTE:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(10, "span", 267);
+    \u0275\u0275elementStart(10, "span", 309);
     \u0275\u0275text(11);
     \u0275\u0275pipe(12, "number");
     \u0275\u0275elementEnd()()();
@@ -55078,12 +55884,12 @@ function NuevaFacturaComponent_div_122_div_57_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind2(12, 5, ctx_r1.total - ctx_r1.cashAmount, "1.0-0"), "");
   }
 }
-function NuevaFacturaComponent_div_122_div_58_div_7_Template(rf, ctx) {
+function NuevaFacturaComponent_div_127_div_58_div_7_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 271)(1, "span", 258);
+    \u0275\u0275elementStart(0, "div", 313)(1, "span", 299);
     \u0275\u0275text(2, "VUELTO:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "span", 267);
+    \u0275\u0275elementStart(3, "span", 309);
     \u0275\u0275text(4);
     \u0275\u0275pipe(5, "number");
     \u0275\u0275elementEnd()();
@@ -55094,16 +55900,16 @@ function NuevaFacturaComponent_div_122_div_58_div_7_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind2(5, 1, ctx_r1.cashChange, "1.0-0"), "");
   }
 }
-function NuevaFacturaComponent_div_122_div_58_Template(rf, ctx) {
+function NuevaFacturaComponent_div_127_div_58_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 268)(1, "div", 266)(2, "span", 258);
+    \u0275\u0275elementStart(0, "div", 310)(1, "div", 308)(2, "span", 299);
     \u0275\u0275text(3, "RECIBIDO:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(4, "span", 267);
+    \u0275\u0275elementStart(4, "span", 309);
     \u0275\u0275text(5);
     \u0275\u0275pipe(6, "number");
     \u0275\u0275elementEnd()();
-    \u0275\u0275template(7, NuevaFacturaComponent_div_122_div_58_div_7_Template, 6, 4, "div", 270);
+    \u0275\u0275template(7, NuevaFacturaComponent_div_127_div_58_div_7_Template, 6, 4, "div", 312);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -55114,7 +55920,7 @@ function NuevaFacturaComponent_div_122_div_58_Template(rf, ctx) {
     \u0275\u0275property("ngIf", ctx_r1.cashChange > 0);
   }
 }
-function NuevaFacturaComponent_div_122_div_63_Template(rf, ctx) {
+function NuevaFacturaComponent_div_127_div_63_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div");
     \u0275\u0275text(1);
@@ -55126,14 +55932,14 @@ function NuevaFacturaComponent_div_122_div_63_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("REF: ", ctx_r1.referenceNumber, "");
   }
 }
-function NuevaFacturaComponent_div_122_div_64_Template(rf, ctx) {
+function NuevaFacturaComponent_div_127_div_64_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div");
     \u0275\u0275text(1, "**APARTADO**");
     \u0275\u0275elementEnd();
   }
 }
-function NuevaFacturaComponent_div_122_div_65_Template(rf, ctx) {
+function NuevaFacturaComponent_div_127_div_65_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div");
     \u0275\u0275text(1);
@@ -55146,7 +55952,7 @@ function NuevaFacturaComponent_div_122_div_65_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("Fecha vencimiento: ", \u0275\u0275pipeBind2(2, 1, ctx_r1.dueDateGlobal, "dd/MM/yyyy"), "");
   }
 }
-function NuevaFacturaComponent_div_122_div_72_Template(rf, ctx) {
+function NuevaFacturaComponent_div_127_div_72_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div");
     \u0275\u0275text(1);
@@ -55158,36 +55964,78 @@ function NuevaFacturaComponent_div_122_div_72_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("Tel: ", ctx_r1.selectedClient == null ? null : ctx_r1.selectedClient.phone, "");
   }
 }
-function NuevaFacturaComponent_div_122_Template(rf, ctx) {
+function NuevaFacturaComponent_div_127_div_77_div_3_Template(rf, ctx) {
   if (rf & 1) {
-    const _r29 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 116)(1, "div", 117)(2, "div", 118);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_122_Template_div_click_2_listener() {
-      \u0275\u0275restoreView(_r29);
+    const _r34 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 317)(1, "div", 318)(2, "p", 319);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "p", 320);
+    \u0275\u0275text(5);
+    \u0275\u0275pipe(6, "number");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(7, "button", 321);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_127_div_77_div_3_Template_button_click_7_listener() {
+      const item_r35 = \u0275\u0275restoreView(_r34).$implicit;
+      const ctx_r1 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r1.openGiftCardShare(item_r35));
+    });
+    \u0275\u0275text(8, " Compartir tarjeta ");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const item_r35 = ctx.$implicit;
+    \u0275\u0275property("hidden", !item_r35.isGiftCardSale);
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(item_r35.giftCardCode);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind2(6, 3, item_r35.price, "1.0-0"), "");
+  }
+}
+function NuevaFacturaComponent_div_127_div_77_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 314)(1, "h4", 315);
+    \u0275\u0275text(2, "Gift Cards vendidas");
+    \u0275\u0275elementEnd();
+    \u0275\u0275template(3, NuevaFacturaComponent_div_127_div_77_div_3_Template, 9, 6, "div", 316);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance(3);
+    \u0275\u0275property("ngForOf", ctx_r1.items);
+  }
+}
+function NuevaFacturaComponent_div_127_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r32 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 121)(1, "div", 122)(2, "div", 123);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_127_Template_div_click_2_listener() {
+      \u0275\u0275restoreView(_r32);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeInvoiceReceiptModal());
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 237)(4, "div", 238)(5, "div", 14)(6, "h3", 239);
+    \u0275\u0275elementStart(3, "div", 278)(4, "div", 279)(5, "div", 14)(6, "h3", 280);
     \u0275\u0275text(7, " Vista previa de factura ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(8, "div", 31)(9, "button", 240);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_122_Template_button_click_9_listener() {
-      \u0275\u0275restoreView(_r29);
+    \u0275\u0275elementStart(8, "div", 31)(9, "button", 281);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_127_Template_button_click_9_listener() {
+      \u0275\u0275restoreView(_r32);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.printInvoiceReceipt());
     });
     \u0275\u0275text(10, " Imprimir ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(11, "button", 241);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_122_Template_button_click_11_listener() {
-      \u0275\u0275restoreView(_r29);
+    \u0275\u0275elementStart(11, "button", 282);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_127_Template_button_click_11_listener() {
+      \u0275\u0275restoreView(_r32);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeInvoiceReceiptModal());
     });
     \u0275\u0275text(12, " Cerrar ");
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(13, "div", 242)(14, "div", 243)(15, "div", 244)(16, "div", 245);
+    \u0275\u0275elementStart(13, "div", 283)(14, "div", 284)(15, "div", 285)(16, "div", 286);
     \u0275\u0275text(17);
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(18, "div");
@@ -55196,10 +56044,10 @@ function NuevaFacturaComponent_div_122_Template(rf, ctx) {
     \u0275\u0275elementStart(20, "div");
     \u0275\u0275text(21);
     \u0275\u0275elementEnd();
-    \u0275\u0275template(22, NuevaFacturaComponent_div_122_div_22_Template, 2, 1, "div", 42);
-    \u0275\u0275element(23, "div", 246);
+    \u0275\u0275template(22, NuevaFacturaComponent_div_127_div_22_Template, 2, 1, "div", 44);
+    \u0275\u0275element(23, "div", 287);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(24, "div", 247)(25, "div");
+    \u0275\u0275elementStart(24, "div", 288)(25, "div");
     \u0275\u0275text(26);
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(27, "div");
@@ -55212,57 +56060,59 @@ function NuevaFacturaComponent_div_122_Template(rf, ctx) {
     \u0275\u0275elementStart(32, "div");
     \u0275\u0275text(33);
     \u0275\u0275elementEnd();
-    \u0275\u0275element(34, "div", 246);
+    \u0275\u0275element(34, "div", 287);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(35, "div", 248);
+    \u0275\u0275elementStart(35, "div", 289);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275element(36, "svg", 249, 2);
+    \u0275\u0275element(36, "svg", 290, 2);
     \u0275\u0275elementEnd();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(38, "div", 250)(39, "div");
+    \u0275\u0275elementStart(38, "div", 291)(39, "div");
     \u0275\u0275text(40, "DESCRIPCI\xD3N");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(41, "div", 251);
+    \u0275\u0275elementStart(41, "div", 292);
     \u0275\u0275text(42, "CANT");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(43, "div", 252);
+    \u0275\u0275elementStart(43, "div", 293);
     \u0275\u0275text(44, "PRECIO");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(45, "div", 252);
+    \u0275\u0275elementStart(45, "div", 293);
     \u0275\u0275text(46, "TOTAL");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(47, "div", 253);
-    \u0275\u0275template(48, NuevaFacturaComponent_div_122_div_48_Template, 11, 10, "div", 254);
+    \u0275\u0275elementStart(47, "div", 294);
+    \u0275\u0275template(48, NuevaFacturaComponent_div_127_div_48_Template, 11, 10, "div", 295);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(49, "div", 255);
-    \u0275\u0275template(50, NuevaFacturaComponent_div_122_div_50_Template, 6, 4, "div", 256)(51, NuevaFacturaComponent_div_122_div_51_Template, 6, 4, "div", 256);
-    \u0275\u0275elementStart(52, "div", 257)(53, "span", 258);
+    \u0275\u0275elementStart(49, "div", 296);
+    \u0275\u0275template(50, NuevaFacturaComponent_div_127_div_50_Template, 6, 4, "div", 297)(51, NuevaFacturaComponent_div_127_div_51_Template, 6, 4, "div", 297);
+    \u0275\u0275elementStart(52, "div", 298)(53, "span", 299);
     \u0275\u0275text(54, "TOTAL:");
     \u0275\u0275elementEnd();
-    \u0275\u0275template(55, NuevaFacturaComponent_div_122_span_55_Template, 3, 4, "span", 259)(56, NuevaFacturaComponent_div_122_span_56_Template, 3, 4, "span", 259);
+    \u0275\u0275template(55, NuevaFacturaComponent_div_127_span_55_Template, 3, 4, "span", 300)(56, NuevaFacturaComponent_div_127_span_56_Template, 3, 4, "span", 300);
     \u0275\u0275elementEnd();
-    \u0275\u0275template(57, NuevaFacturaComponent_div_122_div_57_Template, 13, 8, "div", 260)(58, NuevaFacturaComponent_div_122_div_58_Template, 8, 5, "div", 260);
+    \u0275\u0275template(57, NuevaFacturaComponent_div_127_div_57_Template, 13, 8, "div", 301)(58, NuevaFacturaComponent_div_127_div_58_Template, 8, 5, "div", 301);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(59, "div", 261)(60, "div");
+    \u0275\u0275elementStart(59, "div", 302)(60, "div");
     \u0275\u0275text(61);
     \u0275\u0275pipe(62, "uppercase");
     \u0275\u0275elementEnd();
-    \u0275\u0275template(63, NuevaFacturaComponent_div_122_div_63_Template, 2, 1, "div", 42)(64, NuevaFacturaComponent_div_122_div_64_Template, 2, 0, "div", 42)(65, NuevaFacturaComponent_div_122_div_65_Template, 3, 4, "div", 42);
-    \u0275\u0275element(66, "div", 246);
+    \u0275\u0275template(63, NuevaFacturaComponent_div_127_div_63_Template, 2, 1, "div", 44)(64, NuevaFacturaComponent_div_127_div_64_Template, 2, 0, "div", 44)(65, NuevaFacturaComponent_div_127_div_65_Template, 3, 4, "div", 44);
+    \u0275\u0275element(66, "div", 287);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(67, "div", 262)(68, "div");
+    \u0275\u0275elementStart(67, "div", 303)(68, "div");
     \u0275\u0275text(69, "\xA1GRACIAS POR SU COMPRA!");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(70, "div");
     \u0275\u0275text(71);
     \u0275\u0275elementEnd();
-    \u0275\u0275template(72, NuevaFacturaComponent_div_122_div_72_Template, 2, 1, "div", 42);
+    \u0275\u0275template(72, NuevaFacturaComponent_div_127_div_72_Template, 2, 1, "div", 44);
     \u0275\u0275elementStart(73, "div");
     \u0275\u0275text(74, "Estimado cliente, para realizar cambios tendr\xE1 un plazo de 30 d\xEDas presentado la factura original y las etiquetas de la prenda.");
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(75, "div");
     \u0275\u0275text(76);
-    \u0275\u0275elementEnd()()()()()()()();
+    \u0275\u0275elementEnd()()()();
+    \u0275\u0275template(77, NuevaFacturaComponent_div_127_div_77_Template, 4, 1, "div", 304);
+    \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext();
@@ -55277,7 +56127,7 @@ function NuevaFacturaComponent_div_122_Template(rf, ctx) {
     \u0275\u0275advance(4);
     \u0275\u0275textInterpolate1("FACTURA #: ", ctx_r1.invoiceNumber, "");
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1("FECHA: ", \u0275\u0275pipeBind2(29, 22, ctx_r1.currentDate, "dd/MM/yyyy HH:mm"), "");
+    \u0275\u0275textInterpolate1("FECHA: ", \u0275\u0275pipeBind2(29, 23, ctx_r1.currentDate, "dd/MM/yyyy HH:mm"), "");
     \u0275\u0275advance(3);
     \u0275\u0275textInterpolate1("CLIENTE: ", ctx_r1.selectedClient == null ? null : ctx_r1.selectedClient.customername, "");
     \u0275\u0275advance(2);
@@ -55297,7 +56147,7 @@ function NuevaFacturaComponent_div_122_Template(rf, ctx) {
     \u0275\u0275advance();
     \u0275\u0275property("ngIf", ctx_r1.cashAmount > 0);
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate1("M\xC9TODO DE PAGO: ", \u0275\u0275pipeBind1(62, 25, ctx_r1.paymentMethod), "");
+    \u0275\u0275textInterpolate1("M\xC9TODO DE PAGO: ", \u0275\u0275pipeBind1(62, 26, ctx_r1.paymentMethod), "");
     \u0275\u0275advance(2);
     \u0275\u0275property("ngIf", ctx_r1.referenceNumber);
     \u0275\u0275advance();
@@ -55310,30 +56160,32 @@ function NuevaFacturaComponent_div_122_Template(rf, ctx) {
     \u0275\u0275property("ngIf", ctx_r1.isApartado || (ctx_r1.selectedClient == null ? null : ctx_r1.selectedClient.customertype == null ? null : ctx_r1.selectedClient.customertype.toLowerCase()) === "cr\xE9dito");
     \u0275\u0275advance(4);
     \u0275\u0275textInterpolate(ctx_r1.leyenda);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r1.hasGiftCardSaleItems());
   }
 }
-function NuevaFacturaComponent_div_125_Template(rf, ctx) {
+function NuevaFacturaComponent_div_131_Template(rf, ctx) {
   if (rf & 1) {
-    const _r31 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 116)(1, "div", 117);
-    \u0275\u0275element(2, "div", 272);
-    \u0275\u0275elementStart(3, "div", 273)(4, "div", 120)(5, "div", 274)(6, "div", 275);
+    const _r36 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 121)(1, "div", 122);
+    \u0275\u0275element(2, "div", 322);
+    \u0275\u0275elementStart(3, "div", 323)(4, "div", 125)(5, "div", 324)(6, "div", 325);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(7, "svg", 276);
-    \u0275\u0275element(8, "path", 277);
+    \u0275\u0275elementStart(7, "svg", 326);
+    \u0275\u0275element(8, "path", 327);
     \u0275\u0275elementEnd()();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(9, "div", 278)(10, "h3", 279);
+    \u0275\u0275elementStart(9, "div", 328)(10, "h3", 329);
     \u0275\u0275text(11, " Producto no encontrado ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(12, "div", 187)(13, "p", 280);
+    \u0275\u0275elementStart(12, "div", 218)(13, "p", 330);
     \u0275\u0275text(14, " No se encontr\xF3 ning\xFAn producto con el c\xF3digo: ");
-    \u0275\u0275elementStart(15, "span", 281);
+    \u0275\u0275elementStart(15, "span", 331);
     \u0275\u0275text(16);
     \u0275\u0275elementEnd()()()()()();
-    \u0275\u0275elementStart(17, "div", 137)(18, "button", 138);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_125_Template_button_click_18_listener() {
-      \u0275\u0275restoreView(_r31);
+    \u0275\u0275elementStart(17, "div", 142)(18, "button", 143);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_131_Template_button_click_18_listener() {
+      \u0275\u0275restoreView(_r36);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeProductNotFoundModal());
     });
@@ -55346,136 +56198,136 @@ function NuevaFacturaComponent_div_125_Template(rf, ctx) {
     \u0275\u0275textInterpolate(ctx_r1.notFoundBarcode);
   }
 }
-function NuevaFacturaComponent_div_126_option_36_Template(rf, ctx) {
+function NuevaFacturaComponent_div_132_option_36_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "option", 216);
+    \u0275\u0275elementStart(0, "option", 247);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const tipoCliente_r33 = ctx.$implicit;
-    \u0275\u0275property("value", tipoCliente_r33.custtypeid);
+    const tipoCliente_r38 = ctx.$implicit;
+    \u0275\u0275property("value", tipoCliente_r38.custtypeid);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(tipoCliente_r33.custtypename);
+    \u0275\u0275textInterpolate(tipoCliente_r38.custtypename);
   }
 }
-function NuevaFacturaComponent_div_126_Template(rf, ctx) {
+function NuevaFacturaComponent_div_132_Template(rf, ctx) {
   if (rf & 1) {
-    const _r32 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 116)(1, "div", 117)(2, "div", 118);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_126_Template_div_click_2_listener() {
-      \u0275\u0275restoreView(_r32);
+    const _r37 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 121)(1, "div", 122)(2, "div", 123);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_132_Template_div_click_2_listener() {
+      \u0275\u0275restoreView(_r37);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeCreateClientModal());
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 119)(4, "div", 120)(5, "div", 14)(6, "h3", 121);
+    \u0275\u0275elementStart(3, "div", 124)(4, "div", 125)(5, "div", 14)(6, "h3", 126);
     \u0275\u0275text(7, " Crear Nuevo Cliente ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(8, "button", 124);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_126_Template_button_click_8_listener() {
-      \u0275\u0275restoreView(_r32);
+    \u0275\u0275elementStart(8, "button", 129);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_132_Template_button_click_8_listener() {
+      \u0275\u0275restoreView(_r37);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeCreateClientModal());
     });
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(9, "svg", 125);
-    \u0275\u0275element(10, "path", 64);
+    \u0275\u0275elementStart(9, "svg", 130);
+    \u0275\u0275element(10, "path", 66);
     \u0275\u0275elementEnd()()();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(11, "div", 282)(12, "div", 283)(13, "div", 84)(14, "label", 284);
+    \u0275\u0275elementStart(11, "div", 332)(12, "div", 333)(13, "div", 87)(14, "label", 334);
     \u0275\u0275text(15, "C\xE9dula");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(16, "input", 285);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_126_Template_input_ngModelChange_16_listener($event) {
-      \u0275\u0275restoreView(_r32);
+    \u0275\u0275elementStart(16, "input", 335);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_132_Template_input_ngModelChange_16_listener($event) {
+      \u0275\u0275restoreView(_r37);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.newClient.cedula, $event) || (ctx_r1.newClient.cedula = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(17, "div", 84)(18, "label", 286);
+    \u0275\u0275elementStart(17, "div", 87)(18, "label", 336);
     \u0275\u0275text(19, "Nombre");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(20, "input", 287);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_126_Template_input_ngModelChange_20_listener($event) {
-      \u0275\u0275restoreView(_r32);
+    \u0275\u0275elementStart(20, "input", 337);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_132_Template_input_ngModelChange_20_listener($event) {
+      \u0275\u0275restoreView(_r37);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.newClient.nombre, $event) || (ctx_r1.newClient.nombre = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(21, "div", 288)(22, "label", 289);
+    \u0275\u0275elementStart(21, "div", 338)(22, "label", 339);
     \u0275\u0275text(23, "Direcci\xF3n");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(24, "textarea", 290);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_126_Template_textarea_ngModelChange_24_listener($event) {
-      \u0275\u0275restoreView(_r32);
+    \u0275\u0275elementStart(24, "textarea", 340);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_132_Template_textarea_ngModelChange_24_listener($event) {
+      \u0275\u0275restoreView(_r37);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.newClient.direccion, $event) || (ctx_r1.newClient.direccion = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275text(25, "              ");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(26, "div", 84)(27, "label", 291);
+    \u0275\u0275elementStart(26, "div", 87)(27, "label", 341);
     \u0275\u0275text(28, "Tel\xE9fono");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(29, "input", 292);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_126_Template_input_ngModelChange_29_listener($event) {
-      \u0275\u0275restoreView(_r32);
+    \u0275\u0275elementStart(29, "input", 342);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_132_Template_input_ngModelChange_29_listener($event) {
+      \u0275\u0275restoreView(_r37);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.newClient.telefono, $event) || (ctx_r1.newClient.telefono = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(30, "div", 84)(31, "label", 293);
+    \u0275\u0275elementStart(30, "div", 87)(31, "label", 343);
     \u0275\u0275text(32, "Tipo de Cliente");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(33, "select", 294);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_126_Template_select_ngModelChange_33_listener($event) {
-      \u0275\u0275restoreView(_r32);
+    \u0275\u0275elementStart(33, "select", 344);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_132_Template_select_ngModelChange_33_listener($event) {
+      \u0275\u0275restoreView(_r37);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.newClient.tipoCliente, $event) || (ctx_r1.newClient.tipoCliente = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275elementStart(34, "option", 295);
+    \u0275\u0275elementStart(34, "option", 345);
     \u0275\u0275text(35, "Selecciona un tipo de Cliente");
     \u0275\u0275elementEnd();
-    \u0275\u0275template(36, NuevaFacturaComponent_div_126_option_36_Template, 2, 2, "option", 215);
+    \u0275\u0275template(36, NuevaFacturaComponent_div_132_option_36_Template, 2, 2, "option", 246);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(37, "div", 84)(38, "label", 296);
+    \u0275\u0275elementStart(37, "div", 87)(38, "label", 346);
     \u0275\u0275text(39, "L\xEDmite de Cr\xE9dito (\u20A1)");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(40, "input", 297);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_126_Template_input_ngModelChange_40_listener($event) {
-      \u0275\u0275restoreView(_r32);
+    \u0275\u0275elementStart(40, "input", 347);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_132_Template_input_ngModelChange_40_listener($event) {
+      \u0275\u0275restoreView(_r37);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.newClient.limiteCredito, $event) || (ctx_r1.newClient.limiteCredito = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(41, "div", 84)(42, "label", 298);
+    \u0275\u0275elementStart(41, "div", 87)(42, "label", 348);
     \u0275\u0275text(43, "D\xEDas de Cr\xE9dito");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(44, "input", 299);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_126_Template_input_ngModelChange_44_listener($event) {
-      \u0275\u0275restoreView(_r32);
+    \u0275\u0275elementStart(44, "input", 349);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_132_Template_input_ngModelChange_44_listener($event) {
+      \u0275\u0275restoreView(_r37);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.newClient.limiteCreditoDias, $event) || (ctx_r1.newClient.limiteCreditoDias = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(45, "div", 300)(46, "button", 301);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_126_Template_button_click_46_listener() {
-      \u0275\u0275restoreView(_r32);
+    \u0275\u0275elementStart(45, "div", 350)(46, "button", 351);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_132_Template_button_click_46_listener() {
+      \u0275\u0275restoreView(_r37);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeCreateClientModal());
     });
     \u0275\u0275text(47, " Cancelar ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(48, "button", 302);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_126_Template_button_click_48_listener() {
-      \u0275\u0275restoreView(_r32);
+    \u0275\u0275elementStart(48, "button", 352);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_132_Template_button_click_48_listener() {
+      \u0275\u0275restoreView(_r37);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.saveNewClient());
     });
@@ -55504,144 +56356,144 @@ function NuevaFacturaComponent_div_126_Template(rf, ctx) {
     \u0275\u0275property("disabled", !ctx_r1.isNewClientValid());
   }
 }
-function NuevaFacturaComponent_div_127_tr_28_ng_container_6_Template(rf, ctx) {
+function NuevaFacturaComponent_div_133_tr_28_ng_container_6_Template(rf, ctx) {
   if (rf & 1) {
-    const _r36 = \u0275\u0275getCurrentView();
+    const _r41 = \u0275\u0275getCurrentView();
     \u0275\u0275elementContainerStart(0);
-    \u0275\u0275elementStart(1, "input", 319);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_127_tr_28_ng_container_6_Template_input_ngModelChange_1_listener($event) {
-      \u0275\u0275restoreView(_r36);
-      const item_r37 = \u0275\u0275nextContext().$implicit;
-      \u0275\u0275twoWayBindingSet(item_r37.cantidadDevolver, $event) || (item_r37.cantidadDevolver = $event);
+    \u0275\u0275elementStart(1, "input", 369);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_133_tr_28_ng_container_6_Template_input_ngModelChange_1_listener($event) {
+      \u0275\u0275restoreView(_r41);
+      const item_r42 = \u0275\u0275nextContext().$implicit;
+      \u0275\u0275twoWayBindingSet(item_r42.cantidadDevolver, $event) || (item_r42.cantidadDevolver = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(2, "span", 320);
+    \u0275\u0275elementStart(2, "span", 370);
     \u0275\u0275text(3);
     \u0275\u0275elementEnd();
     \u0275\u0275elementContainerEnd();
   }
   if (rf & 2) {
-    const item_r37 = \u0275\u0275nextContext().$implicit;
+    const item_r42 = \u0275\u0275nextContext().$implicit;
     \u0275\u0275advance();
-    \u0275\u0275twoWayProperty("ngModel", item_r37.cantidadDevolver);
-    \u0275\u0275property("max", item_r37.cantidadOriginal);
+    \u0275\u0275twoWayProperty("ngModel", item_r42.cantidadDevolver);
+    \u0275\u0275property("max", item_r42.cantidadOriginal);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1("de ", item_r37.cantidadOriginal, "");
+    \u0275\u0275textInterpolate1("de ", item_r42.cantidadOriginal, "");
   }
 }
-function NuevaFacturaComponent_div_127_tr_28_ng_template_7_Template(rf, ctx) {
+function NuevaFacturaComponent_div_133_tr_28_ng_template_7_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0);
   }
   if (rf & 2) {
-    const item_r37 = \u0275\u0275nextContext().$implicit;
-    \u0275\u0275textInterpolate(item_r37.cantidadOriginal);
+    const item_r42 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275textInterpolate(item_r42.cantidadOriginal);
   }
 }
-function NuevaFacturaComponent_div_127_tr_28_Template(rf, ctx) {
+function NuevaFacturaComponent_div_133_tr_28_Template(rf, ctx) {
   if (rf & 1) {
-    const _r35 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "tr", 311)(1, "td", 312);
+    const _r40 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "tr", 361)(1, "td", 362);
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "td", 312);
+    \u0275\u0275elementStart(3, "td", 362);
     \u0275\u0275text(4);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "td", 313);
-    \u0275\u0275template(6, NuevaFacturaComponent_div_127_tr_28_ng_container_6_Template, 4, 3, "ng-container", 314)(7, NuevaFacturaComponent_div_127_tr_28_ng_template_7_Template, 1, 1, "ng-template", null, 3, \u0275\u0275templateRefExtractor);
+    \u0275\u0275elementStart(5, "td", 363);
+    \u0275\u0275template(6, NuevaFacturaComponent_div_133_tr_28_ng_container_6_Template, 4, 3, "ng-container", 364)(7, NuevaFacturaComponent_div_133_tr_28_ng_template_7_Template, 1, 1, "ng-template", null, 3, \u0275\u0275templateRefExtractor);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(9, "td", 313);
+    \u0275\u0275elementStart(9, "td", 363);
     \u0275\u0275text(10);
     \u0275\u0275pipe(11, "number");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(12, "td", 313);
+    \u0275\u0275elementStart(12, "td", 363);
     \u0275\u0275text(13);
     \u0275\u0275pipe(14, "number");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(15, "td", 315)(16, "label", 316)(17, "input", 317);
-    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_127_tr_28_Template_input_ngModelChange_17_listener($event) {
-      const item_r37 = \u0275\u0275restoreView(_r35).$implicit;
-      \u0275\u0275twoWayBindingSet(item_r37.seleccionado, $event) || (item_r37.seleccionado = $event);
+    \u0275\u0275elementStart(15, "td", 365)(16, "label", 366)(17, "input", 367);
+    \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_div_133_tr_28_Template_input_ngModelChange_17_listener($event) {
+      const item_r42 = \u0275\u0275restoreView(_r40).$implicit;
+      \u0275\u0275twoWayBindingSet(item_r42.seleccionado, $event) || (item_r42.seleccionado = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275element(18, "div", 318);
+    \u0275\u0275element(18, "div", 368);
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
-    const item_r37 = ctx.$implicit;
-    const cantidadTexto_r38 = \u0275\u0275reference(8);
+    const item_r42 = ctx.$implicit;
+    const cantidadTexto_r43 = \u0275\u0275reference(8);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(item_r37.itemid);
+    \u0275\u0275textInterpolate(item_r42.itemid);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(item_r37.itemname);
+    \u0275\u0275textInterpolate(item_r42.itemname);
     \u0275\u0275advance(2);
-    \u0275\u0275property("ngIf", item_r37.seleccionado)("ngIfElse", cantidadTexto_r38);
+    \u0275\u0275property("ngIf", item_r42.seleccionado)("ngIfElse", cantidadTexto_r43);
     \u0275\u0275advance(4);
-    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(11, 7, item_r37.salesprice), "");
+    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(11, 7, item_r42.salesprice), "");
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(14, 9, item_r37.cantidadDevolver * item_r37.salesprice), "");
+    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(14, 9, item_r42.cantidadDevolver * item_r42.salesprice), "");
     \u0275\u0275advance(4);
-    \u0275\u0275twoWayProperty("ngModel", item_r37.seleccionado);
+    \u0275\u0275twoWayProperty("ngModel", item_r42.seleccionado);
   }
 }
-function NuevaFacturaComponent_div_127_Template(rf, ctx) {
+function NuevaFacturaComponent_div_133_Template(rf, ctx) {
   if (rf & 1) {
-    const _r34 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 116)(1, "div", 117)(2, "div", 118);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_127_Template_div_click_2_listener() {
-      \u0275\u0275restoreView(_r34);
+    const _r39 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 121)(1, "div", 122)(2, "div", 123);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_133_Template_div_click_2_listener() {
+      \u0275\u0275restoreView(_r39);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeDevolucionModal());
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 229)(4, "div", 120)(5, "div", 14)(6, "h3", 121);
+    \u0275\u0275elementStart(3, "div", 270)(4, "div", 125)(5, "div", 14)(6, "h3", 126);
     \u0275\u0275text(7, " Devoluci\xF3n de Producto ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(8, "button", 124);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_127_Template_button_click_8_listener() {
-      \u0275\u0275restoreView(_r34);
+    \u0275\u0275elementStart(8, "button", 129);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_133_Template_button_click_8_listener() {
+      \u0275\u0275restoreView(_r39);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeDevolucionModal());
     });
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(9, "svg", 125);
-    \u0275\u0275element(10, "path", 64);
+    \u0275\u0275elementStart(9, "svg", 130);
+    \u0275\u0275element(10, "path", 66);
     \u0275\u0275elementEnd()()();
     \u0275\u0275namespaceHTML();
-    \u0275\u0275elementStart(11, "div", 303)(12, "table", 304)(13, "thead")(14, "tr", 305)(15, "th", 306);
+    \u0275\u0275elementStart(11, "div", 353)(12, "table", 354)(13, "thead")(14, "tr", 355)(15, "th", 356);
     \u0275\u0275text(16, "C\xF3digo");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(17, "th", 306);
+    \u0275\u0275elementStart(17, "th", 356);
     \u0275\u0275text(18, "Nombre");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(19, "th", 307);
+    \u0275\u0275elementStart(19, "th", 357);
     \u0275\u0275text(20, "Cantidad");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(21, "th", 307);
+    \u0275\u0275elementStart(21, "th", 357);
     \u0275\u0275text(22, "Precio");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(23, "th", 307);
+    \u0275\u0275elementStart(23, "th", 357);
     \u0275\u0275text(24, "Total");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(25, "th", 308);
+    \u0275\u0275elementStart(25, "th", 358);
     \u0275\u0275text(26, "Seleccionar");
     \u0275\u0275elementEnd()()();
     \u0275\u0275elementStart(27, "tbody");
-    \u0275\u0275template(28, NuevaFacturaComponent_div_127_tr_28_Template, 19, 11, "tr", 309);
+    \u0275\u0275template(28, NuevaFacturaComponent_div_133_tr_28_Template, 19, 11, "tr", 359);
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(29, "div", 137)(30, "button", 138);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_127_Template_button_click_30_listener() {
-      \u0275\u0275restoreView(_r34);
+    \u0275\u0275elementStart(29, "div", 142)(30, "button", 143);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_133_Template_button_click_30_listener() {
+      \u0275\u0275restoreView(_r39);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.procesarDevolucion());
     });
     \u0275\u0275text(31, " Procesar Devoluci\xF3n ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(32, "button", 310);
-    \u0275\u0275listener("click", function NuevaFacturaComponent_div_127_Template_button_click_32_listener() {
-      \u0275\u0275restoreView(_r34);
+    \u0275\u0275elementStart(32, "button", 360);
+    \u0275\u0275listener("click", function NuevaFacturaComponent_div_133_Template_button_click_32_listener() {
+      \u0275\u0275restoreView(_r39);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeDevolucionModal());
     });
@@ -55755,6 +56607,23 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
   bankName = "";
   nombreFactura = "";
   calculaiva = false;
+  giftCardExpirationDays = 365;
+  // Venta de Gift Card
+  showSellGiftCardModal = false;
+  sellGiftCardCode = "";
+  sellGiftCardAmount = null;
+  sellGiftCardExpiresAt = "";
+  sellGiftCardDetail = "";
+  sellGiftCardError = "";
+  isValidatingGiftCardSale = false;
+  isGeneratingGiftCardCode = false;
+  // Redención de Gift Card (pago)
+  metodoPagoGiftCard = false;
+  montoGiftCard = 0;
+  referenceGiftCard = "";
+  giftCardRedeemBalance = null;
+  giftCardRedeemError = "";
+  isValidatingGiftCardRedeem = false;
   constructor(supabase, storage, router, cdr) {
     this.supabase = supabase;
     this.storage = storage;
@@ -55776,6 +56645,7 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
       yield this.loadArticulos();
       yield this.loadTipoClientes();
       yield this.loadBanks();
+      this.giftCardExpirationDays = yield this.supabase.getGiftCardExpirationDaysByCompany(this.companyId);
       this.calculateTotals();
     });
   }
@@ -55957,12 +56827,18 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
     }
   }
   removeItem(item) {
-    this.items = this.items.filter((i) => i.itemid !== item.itemid);
+    if (item.isGiftCardSale) {
+      this.items = this.items.filter((i) => !(i.isGiftCardSale && i.giftCardCode === item.giftCardCode));
+    } else {
+      this.items = this.items.filter((i) => i.itemid !== item.itemid);
+    }
     this.calculateTotals();
   }
   // Calculation Methods
   calculateTotals() {
-    this.subtotalWithoutTax = this.items.reduce((sum, item) => {
+    const taxableItems = this.items.filter((item) => !item.isGiftCardSale);
+    const giftCardSaleItems = this.items.filter((item) => item.isGiftCardSale);
+    this.subtotalWithoutTax = taxableItems.reduce((sum, item) => {
       let priceWithoutTax;
       if (this.calculaiva)
         priceWithoutTax = this.getItemPriceWithoutTax(item);
@@ -55972,14 +56848,17 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
       const discountedPrice = priceWithoutTax * (1 - discount / 100);
       return sum + item.quantity * discountedPrice;
     }, 0);
+    const giftCardSaleTotal = giftCardSaleItems.reduce((sum, item) => sum + item.quantity * item.price, 0);
     const afterGlobalDiscount = this.subtotalWithoutTax * (1 - this.discount / 100);
-    this.subtotal = afterGlobalDiscount;
     this.totalTax = afterGlobalDiscount * 0.13;
+    let totalTaxable;
     if (this.calculaiva) {
-      this.total = afterGlobalDiscount + this.totalTax;
+      totalTaxable = afterGlobalDiscount + this.totalTax;
     } else {
-      this.total = afterGlobalDiscount;
+      totalTaxable = afterGlobalDiscount;
     }
+    this.subtotal = afterGlobalDiscount + giftCardSaleTotal;
+    this.total = totalTaxable + giftCardSaleTotal;
     this.total = Math.round(this.total * 100) / 100;
     if (this.paymentMethod === "efectivo" && this.cashAmount) {
       this.calculateChange();
@@ -55994,13 +56873,18 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
       this.metodoPagoSinpe = false;
       this.metodoPagoTarjeta = false;
       this.metodoPagoTransferencia = false;
+      this.metodoPagoGiftCard = false;
       this.montoEfectivo = 0;
       this.montoSinpe = 0;
       this.montoTarjeta = 0;
       this.montoTransferencia = 0;
+      this.montoGiftCard = 0;
       this.referenceSinpe = "";
       this.referenceTarjeta = "";
       this.referenceTransferencia = "";
+      this.referenceGiftCard = "";
+      this.giftCardRedeemBalance = null;
+      this.giftCardRedeemError = "";
       yield this.loadSaldoAFavor();
       this.showPaymentModal = true;
       this.paymentMethod = "";
@@ -56012,6 +56896,8 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
   }
   crearDovolucion() {
     return __async(this, null, function* () {
+      if (this.procesandoDevolucion)
+        return;
       try {
         this.procesandoDevolucion = true;
         for (const item of this.items) {
@@ -56041,13 +56927,18 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
     this.montoSinpe = 0;
     this.montoTarjeta = 0;
     this.montoTransferencia = 0;
+    this.montoGiftCard = 0;
     this.referenceSinpe = "";
     this.referenceTarjeta = "";
     this.referenceTransferencia = "";
+    this.referenceGiftCard = "";
+    this.giftCardRedeemBalance = null;
+    this.giftCardRedeemError = "";
     this.metodoPagoEfectivo = false;
     this.metodoPagoSinpe = false;
     this.metodoPagoTarjeta = false;
     this.metodoPagoTransferencia = false;
+    this.metodoPagoGiftCard = false;
     this.payAsContado = false;
   }
   onPaymentMethodChange(method) {
@@ -56061,6 +56952,11 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
     } else if (method === "transferencia" && !this.metodoPagoTransferencia) {
       this.montoTransferencia = 0;
       this.referenceTransferencia = "";
+    } else if (method === "giftcard" && !this.metodoPagoGiftCard) {
+      this.montoGiftCard = 0;
+      this.referenceGiftCard = "";
+      this.giftCardRedeemBalance = null;
+      this.giftCardRedeemError = "";
     }
     const montoRestante = this.getPayableAmount() - this.cashAmount;
     if (method === "efectivo" && this.metodoPagoEfectivo && this.montoEfectivo === 0 && montoRestante > 0) {
@@ -56080,6 +56976,8 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
       this.paymentMethod = "tarjeta";
     } else if (this.metodoPagoTransferencia) {
       this.paymentMethod = "transferencia";
+    } else if (this.metodoPagoGiftCard) {
+      this.paymentMethod = "giftcard";
     } else {
       this.paymentMethod = "";
     }
@@ -56101,7 +56999,7 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
       return false;
     if (!this.autorizado)
       return false;
-    const hayMetodoPago = this.metodoPagoEfectivo || this.metodoPagoSinpe || this.metodoPagoTarjeta || this.metodoPagoTransferencia;
+    const hayMetodoPago = this.metodoPagoEfectivo || this.metodoPagoSinpe || this.metodoPagoTarjeta || this.metodoPagoTransferencia || this.metodoPagoGiftCard;
     if (!this.usarSaldoAFavor) {
       if (this.selectedClient && this.selectedClient.customertype.toLowerCase() === "cr\xE9dito" && !this.payAsContado) {
         return true;
@@ -56112,6 +57010,10 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
         if (this.metodoPagoTarjeta && !this.referenceTarjeta)
           return false;
         if (this.metodoPagoTransferencia && !this.referenceTransferencia)
+          return false;
+        if (this.metodoPagoGiftCard && (!this.referenceGiftCard || this.giftCardRedeemBalance === null || this.giftCardRedeemError))
+          return false;
+        if (this.metodoPagoGiftCard && this.montoGiftCard > (this.giftCardRedeemBalance ?? 0))
           return false;
         if (this.isApartado) {
           return this.cashAmount >= this.total * 0.33 || this.cashAmount < this.total * 0.33 && this.autorizado;
@@ -56131,15 +57033,17 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
     return false;
   }
   calcularTotalPagos() {
-    this.cashAmount = this.montoEfectivo + this.montoSinpe + this.montoTarjeta + this.montoTransferencia;
+    this.cashAmount = this.montoEfectivo + this.montoSinpe + this.montoTarjeta + this.montoTransferencia + this.montoGiftCard;
     this.calculateChange();
   }
   completePayment() {
     return __async(this, null, function* () {
+      if (this.isProcessingPayment)
+        return;
       if (!this.isPaymentValid())
         return;
       for (const item of this.items) {
-        if (item.quantity > item.stock) {
+        if (!item.isGiftCardSale && item.quantity > item.stock) {
           alert(`Stock insuficiente para "${item.itemname}". Disponible: ${item.stock}.`);
           return;
         }
@@ -56148,9 +57052,6 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
         this.isProcessingPayment = true;
         let pendingAmountForThis = 0;
         this.invoiceNumber = "";
-        const invoice = yield this.supabase.getSequenceByCompany("Factura", this.companyId);
-        const formattedId = "FAC-" + String(invoice).padStart(9, "0");
-        this.invoiceNumber = formattedId;
         const invoiceType = this.isApartado ? "Apartado" : "Factura";
         const docType = this.usarSaldoAFavor ? "Factura Contado" : this.isApartado ? "Apartado" : this.selectedClient.customertype.toLowerCase() !== "cr\xE9dito" || this.selectedClient.customertype.toLowerCase() === "cr\xE9dito" && this.payAsContado ? "Factura Contado" : this.selectedClient.customertype.toLowerCase() === "cr\xE9dito" && !this.payAsContado ? "Factura Cr\xE9dito" : "Sin Tipo Documento";
         pendingAmountForThis = this.total;
@@ -56160,23 +57061,36 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
         const daysToAdd = this.isApartado ? this.diasApartado : this.selectedClient.customertype.toLowerCase() === "cr\xE9dito" && !this.payAsContado ? this.selectedClient.creditlimitdays : 0;
         const dueDate = this.calculateDueDate(daysToAdd);
         this.dueDateGlobal = dueDate;
-        const result = yield this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, pendingAmountForThis, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId, docType, dueDate);
-        if (result === null || result === void 0) {
-          throw new Error("No se pudo crear la cabecera de la factura.");
-        }
-        for (const item of this.items) {
+        const lineas = this.items.map((item) => {
           const discountLocal = item.discount === null || item.discount === void 0 ? 0 : item.discount;
           const cantidadConDescuento = item.quantity * (1 - discountLocal / 100);
           const lineAmount = item.price * cantidadConDescuento;
-          const precioNeto = this.calculaiva ? item.price / 1.13 : item.price;
-          const taxAmount = this.calculaiva ? precioNeto * cantidadConDescuento * 0.13 : 0;
-          const linea = yield this.supabase.createInvoiceDetailByCompany(result, item.price, taxAmount, discountLocal, lineAmount, item.quantity, item.itemid, this.companyId);
-          if (linea !== "Linea creada correctamente") {
-            throw new Error(`Error al guardar el producto: ${item.itemname}`);
-          }
-          yield this.createMovement(item.itemid, item.quantity, docType, formattedId);
+          const precioNeto = this.calculaiva && !item.isGiftCardSale ? item.price / 1.13 : item.price;
+          const taxAmount = this.calculaiva && !item.isGiftCardSale ? precioNeto * cantidadConDescuento * 0.13 : 0;
+          return {
+            salesprice: item.price,
+            taxamount: taxAmount,
+            discount: discountLocal,
+            lineamount: lineAmount,
+            quantity: item.quantity,
+            itemid: item.itemid
+          };
+        });
+        const created = yield this.supabase.createInvoiceWithDetailsByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, pendingAmountForThis, invoiceType, pendingAmountForThis, this.companyId, this.paymentMethod, docType, dueDate, lineas);
+        if (created === null || created === void 0 || created.invoice_id === null || created.invoice_id === void 0) {
+          throw new Error("No se pudo crear la factura.");
         }
-        const result2 = yield this.supabase.updateSequenceByCompany("Factura", this.companyId);
+        const result = created.invoice_id;
+        const formattedId = created.invoice_consecutive;
+        this.invoiceNumber = formattedId;
+        for (const item of this.items) {
+          if (!item.isGiftCardSale) {
+            yield this.createMovement(item.itemid, item.quantity, docType, formattedId);
+          }
+        }
+        for (const item of this.items.filter((i) => i.isGiftCardSale)) {
+          yield this.supabase.createGiftCardByCompany(item.giftCardCode, item.price, this.companyId, item.giftCardExpiresAt, result, item.giftCardDetail);
+        }
         if (this.selectedClient.customertype.toLowerCase() !== "cr\xE9dito" || this.selectedClient.customertype.toLowerCase() === "cr\xE9dito" && this.payAsContado || this.isApartado) {
           yield this.createPayment(result);
         }
@@ -56217,6 +57131,7 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
       else
         montoRecibo = this.cashAmount > this.total ? this.total : this.cashAmount;
       const paymentSequence = yield this.supabase.getSequenceByCompany("Recibo", this.companyId);
+      yield this.supabase.updateSequenceByCompany("Recibo", this.companyId);
       const formattedId = "RE-" + String(paymentSequence).padStart(9, "0");
       if (this.usarSaldoAFavor) {
         const result = yield this.supabase.createPaymentByCompany(this.totalConSaldo, formattedId, this.selectedClient.customerid, this.companyId);
@@ -56228,10 +57143,20 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
           if (resultLine === null || resultLine === void 0) {
             throw new Error("No se pudo registrar la transacci\xF3n de pago.");
           }
-          const updateSequence = yield this.supabase.updateSequenceByCompany("Recibo", this.companyId);
+          if (this.montoGiftCard > 0) {
+            yield this.supabase.redeemGiftCardByCompany(this.referenceGiftCard, this.montoGiftCard, invoiceid, this.companyId);
+            yield this.supabase.createPaymentSplitByCompany(result, "Tarjeta de Regalo", this.montoGiftCard, this.companyId, this.referenceGiftCard);
+            if (this.paymentMethod === "")
+              this.paymentMethod = "Tarjeta de Regalo";
+            else
+              this.paymentMethod += ", Tarjeta de Regalo";
+          }
           if (this.montoEfectivo > 0) {
             yield this.supabase.createPaymentSplitByCompany(result, "Efectivo", this.montoEfectivo, this.companyId, "");
-            this.paymentMethod = "Efectivo";
+            if (this.paymentMethod === "")
+              this.paymentMethod = "Efectivo";
+            else
+              this.paymentMethod += ", Efectivo";
           }
           if (this.montoSinpe > 0) {
             yield this.supabase.createPaymentSplitByCompany(result, "SINPE", this.montoSinpe, this.companyId, "");
@@ -56269,10 +57194,20 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
           if (resultLine === null || resultLine === void 0) {
             throw new Error("No se pudo registrar la transacci\xF3n de pago.");
           }
-          const updateSequence = yield this.supabase.updateSequenceByCompany("Recibo", this.companyId);
+          if (this.montoGiftCard > 0) {
+            yield this.supabase.redeemGiftCardByCompany(this.referenceGiftCard, this.montoGiftCard, invoiceid, this.companyId);
+            yield this.supabase.createPaymentSplitByCompany(result, "Tarjeta de Regalo", this.montoGiftCard, this.companyId, this.referenceGiftCard);
+            if (this.paymentMethod === "")
+              this.paymentMethod = "Tarjeta de Regalo";
+            else
+              this.paymentMethod += ", Tarjeta de Regalo";
+          }
           if (this.montoEfectivo > 0) {
             yield this.supabase.createPaymentSplitByCompany(result, "Efectivo", this.montoEfectivo - this.cashChange, this.companyId, "");
-            this.paymentMethod = "Efectivo";
+            if (this.paymentMethod === "")
+              this.paymentMethod = "Efectivo";
+            else
+              this.paymentMethod += ", Efectivo";
           }
           if (this.montoSinpe > 0) {
             yield this.supabase.createPaymentSplitByCompany(result, "SINPE", this.montoSinpe, this.companyId, "");
@@ -56367,6 +57302,120 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
     this.calculateTotals();
     this.closeProductModal();
   }
+  openSellGiftCardModal() {
+    this.sellGiftCardCode = "";
+    this.sellGiftCardAmount = null;
+    this.sellGiftCardExpiresAt = this.calculateDueDate(this.giftCardExpirationDays).split("T")[0];
+    this.sellGiftCardDetail = "";
+    this.sellGiftCardError = "";
+    this.showSellGiftCardModal = true;
+  }
+  generateGiftCardCode() {
+    return __async(this, null, function* () {
+      this.sellGiftCardError = "";
+      this.isGeneratingGiftCardCode = true;
+      try {
+        for (let intento = 0; intento < 10; intento++) {
+          const candidato = Math.floor(1e9 + Math.random() * 9e9).toString();
+          const existing = yield this.supabase.getGiftCardByCode(candidato, this.companyId);
+          if (!existing || existing.length === 0) {
+            this.sellGiftCardCode = candidato;
+            return;
+          }
+        }
+        this.sellGiftCardError = "No se pudo generar un c\xF3digo \xFAnico, intente de nuevo.";
+      } catch (error) {
+        console.error("Error al generar el c\xF3digo de la Gift Card:", error);
+        this.sellGiftCardError = "Ocurri\xF3 un error al generar el c\xF3digo. Intente de nuevo.";
+      } finally {
+        this.isGeneratingGiftCardCode = false;
+      }
+    });
+  }
+  closeSellGiftCardModal() {
+    this.showSellGiftCardModal = false;
+  }
+  addGiftCardSale() {
+    return __async(this, null, function* () {
+      this.sellGiftCardError = "";
+      if (!this.sellGiftCardCode || !this.sellGiftCardAmount || this.sellGiftCardAmount <= 0 || !this.sellGiftCardExpiresAt) {
+        this.sellGiftCardError = "Ingrese un c\xF3digo, un monto v\xE1lido y una fecha de vencimiento.";
+        return;
+      }
+      const yaEnFactura = this.items.some((item) => item.isGiftCardSale && item.giftCardCode === this.sellGiftCardCode);
+      if (yaEnFactura) {
+        this.sellGiftCardError = "Este c\xF3digo ya fue agregado a esta factura.";
+        return;
+      }
+      this.isValidatingGiftCardSale = true;
+      try {
+        const existing = yield this.supabase.getGiftCardByCode(this.sellGiftCardCode, this.companyId);
+        if (existing && existing.length > 0) {
+          this.sellGiftCardError = "Este c\xF3digo ya est\xE1 activo, use otro.";
+          return;
+        }
+        this.items.push({
+          itemid: "GIFTCARD-" + this.companyId,
+          itemname: "Gift Card - " + this.sellGiftCardCode,
+          price: this.sellGiftCardAmount,
+          stock: null,
+          quantity: 1,
+          discount: 0,
+          isGiftCardSale: true,
+          giftCardCode: this.sellGiftCardCode,
+          giftCardExpiresAt: (/* @__PURE__ */ new Date(this.sellGiftCardExpiresAt + "T23:59:59")).toISOString(),
+          giftCardDetail: this.sellGiftCardDetail || null
+        });
+        this.calculateTotals();
+        this.closeSellGiftCardModal();
+      } catch (error) {
+        console.error("Error al validar la Gift Card:", error);
+        this.sellGiftCardError = "Ocurri\xF3 un error al validar el c\xF3digo. Intente de nuevo.";
+      } finally {
+        this.isValidatingGiftCardSale = false;
+      }
+    });
+  }
+  validarGiftCardRedencion() {
+    return __async(this, null, function* () {
+      this.giftCardRedeemError = "";
+      this.giftCardRedeemBalance = null;
+      if (!this.referenceGiftCard) {
+        this.giftCardRedeemError = "Ingrese un c\xF3digo.";
+        return;
+      }
+      this.isValidatingGiftCardRedeem = true;
+      try {
+        const result = yield this.supabase.getGiftCardByCode(this.referenceGiftCard, this.companyId);
+        if (!result || result.length === 0) {
+          this.giftCardRedeemError = "Gift Card no encontrada.";
+          return;
+        }
+        const giftCard = result[0];
+        if (giftCard.status === "anulada") {
+          this.giftCardRedeemError = "Gift Card anulada.";
+          return;
+        }
+        if (giftCard.status === "agotada" || giftCard.balance <= 0) {
+          this.giftCardRedeemError = "Esta Gift Card no tiene saldo disponible.";
+          return;
+        }
+        if (giftCard.expiresat && new Date(giftCard.expiresat) < /* @__PURE__ */ new Date()) {
+          this.giftCardRedeemError = "Gift Card vencida el " + new Date(giftCard.expiresat).toLocaleDateString("es-CR") + ".";
+          return;
+        }
+        this.giftCardRedeemBalance = giftCard.balance;
+        const montoRestante = this.getPayableAmount() - this.cashAmount;
+        this.montoGiftCard = Math.min(giftCard.balance, montoRestante > 0 ? montoRestante : this.getPayableAmount());
+        this.calcularTotalPagos();
+      } catch (error) {
+        console.error("Error al validar la Gift Card:", error);
+        this.giftCardRedeemError = "Ocurri\xF3 un error al validar el c\xF3digo. Intente de nuevo.";
+      } finally {
+        this.isValidatingGiftCardRedeem = false;
+      }
+    });
+  }
   // Show the invoice receipt modal
   showInvoiceReceipt() {
     return __async(this, null, function* () {
@@ -56385,6 +57434,24 @@ var NuevaFacturaComponent = class _NuevaFacturaComponent {
   closeInvoiceReceiptModal() {
     this.showInvoiceReceiptModal = false;
     this.resetForm();
+  }
+  showGiftCardShare = false;
+  giftCardToShare = null;
+  openGiftCardShare(item) {
+    this.giftCardToShare = {
+      code: item.giftCardCode,
+      balance: item.price,
+      expiresAt: item.giftCardExpiresAt,
+      detail: item.giftCardDetail
+    };
+    this.showGiftCardShare = true;
+  }
+  closeGiftCardShare() {
+    this.showGiftCardShare = false;
+    this.giftCardToShare = null;
+  }
+  hasGiftCardSaleItems() {
+    return !!this.items && this.items.some((i) => i.isGiftCardSale);
   }
   printInvoiceReceipt() {
     try {
@@ -56667,7 +57734,7 @@ ${detalle}`);
   };
   static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _NuevaFacturaComponent, selectors: [["app-nueva-factura"]], viewQuery: function NuevaFacturaComponent_Query(rf, ctx) {
     if (rf & 1) {
-      \u0275\u0275viewQuery(_c03, 5);
+      \u0275\u0275viewQuery(_c04, 5);
       \u0275\u0275viewQuery(_c13, 5);
       \u0275\u0275viewQuery(_c23, 5);
     }
@@ -56677,7 +57744,7 @@ ${detalle}`);
       \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.invoiceBarcodeElement = _t.first);
       \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.printFrame = _t.first);
     }
-  }, decls: 128, vars: 37, consts: [["barcodeField", ""], ["printFrame", ""], ["invoiceBarcodeElement", ""], ["cantidadTexto", ""], [1, "app-shell", "p-4"], [1, "max-w-8xl", "mx-auto"], [1, "flex", "justify-between", "items-center", "mb-6", "app-card", "p-4", "shadow-lg", "border-l-4", "border-sky-600", "dark:border-sky-500"], [1, "text-3xl", "font-bold", "text-sky-600", "dark:text-sky-400"], [1, "text-slate-600", "dark:text-gray-400", "mt-1"], [1, "text-slate-700", "dark:text-gray-300", "bg-slate-100", "dark:bg-gray-800", "px-4", "py-2", "rounded-lg", "shadow-inner"], [1, "font-medium"], [1, "grid", "grid-cols-1", "lg:grid-cols-3", "gap-6"], [1, "lg:col-span-2"], [1, "app-card", "p-6", "mb-6", "shadow-lg", "border", "border-slate-200", "dark:border-gray-700", "hover:border-sky-500", "dark:hover:border-sky-500", "transition-all", "duration-300"], [1, "flex", "justify-between", "items-center", "mb-4"], [1, "text-xl", "text-sky-600", "dark:text-sky-400", "font-semibold", "flex", "items-center"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-6", "w-6", "mr-2"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"], [1, "bg-blue-600", "hover:bg-blue-700", "text-white", "px-4", "py-2", "rounded-lg", "text-sm", "font-medium", "flex", "items-center", "transition-all", "duration-200", "transform", "hover:scale-105", 3, "click"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-5", "w-5", "mr-1"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"], ["class", "bg-slate-100 dark:bg-gray-800 rounded-lg p-4 border-l-4 border-green-500", 4, "ngIf"], ["class", "bg-slate-100 dark:bg-gray-800 rounded-lg p-6 text-center border border-dashed border-gray-600", 4, "ngIf"], [1, "mt-4", "space-y-4"], [1, "flex", "items-center", "justify-between"], [1, "relative", "inline-flex", "items-center", "cursor-pointer"], ["type", "checkbox", 1, "sr-only", "peer", 3, "ngModelChange", "change", "ngModel"], [1, "w-11", "h-6", "bg-gray-700", "peer-focus:outline-none", "peer-focus:ring-4", "peer-focus:ring-blue-800", "rounded-full", "peer", "peer-checked:after:translate-x-full", "peer-checked:after:border-white", "after:content-['']", "after:absolute", "after:top-[2px]", "after:left-[2px]", "after:bg-white", "after:border-gray-300", "after:border", "after:rounded-full", "after:h-5", "after:w-5", "after:transition-all", "peer-checked:bg-blue-600"], [1, "ml-3", "text-sm", "font-medium", "text-slate-700", "dark:text-gray-300"], ["class", "space-y-2", 4, "ngIf"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"], [1, "flex", "space-x-2"], [1, "relative"], ["type", "text", "placeholder", "Escanear c\xF3digo de barras", 1, "bg-slate-100", "dark:bg-gray-800", "text-white", "px-4", "py-2", "rounded-lg", "text-sm", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "border", "border-gray-700", 3, "ngModelChange", "keydown.enter", "ngModel", "disabled"], ["class", "absolute right-2 top-1/2 transform -translate-y-1/2 text-slate-600 dark:text-gray-400 hover:text-white", 3, "click", 4, "ngIf"], [1, "bg-blue-600", "hover:bg-blue-700", "text-white", "px-4", "py-2", "rounded-lg", "text-sm", "font-medium", "flex", "items-center", "transition-all", "duration-200", "transform", "hover:scale-105", "disabled:opacity-50", "disabled:cursor-not-allowed", 3, "click", "disabled"], [1, "overflow-x-auto", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "border", "border-gray-700", "shadow-inner"], [1, "w-full", "text-slate-700", "dark:text-gray-300"], [1, "text-xs", "uppercase", "bg-slate-100", "dark:bg-gray-900", "text-sky-700", "dark:text-sky-400"], [1, "px-4", "py-3"], ["class", "border-b border-gray-700 hover:bg-gray-750 transition-colors", 4, "ngFor", "ngForOf"], ["class", "border-b border-gray-700 bg-gray-750", 4, "ngIf"], [4, "ngIf"], [1, "mt-3", "text-right", "text-sm", "text-slate-600", "dark:text-gray-400"], [1, "font-medium", "text-white"], [1, "lg:col-span-1"], [1, "app-card", "p-6", "shadow-lg", "sticky", "top-4", "border", "border-slate-200", "dark:border-gray-700", "hover:border-sky-500", "dark:hover:border-sky-500", "transition-all", "duration-300"], [1, "text-xl", "text-sky-600", "dark:text-sky-400", "font-semibold", "flex", "items-center", "mb-6"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"], [1, "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "p-4", "mb-6", "border-l-4", "border-blue-500"], [1, "flex", "justify-between", "text-slate-700", "dark:text-gray-300", "py-2", "border-b", "border-gray-700"], [1, "text-lg"], [1, "flex", "justify-between", "items-center", "text-slate-700", "dark:text-gray-300", "py-3", "border-b", "border-gray-700"], [1, "flex", "items-center", "space-x-2"], ["type", "number", "min", "0", "max", "100", 1, "w-20", "bg-gray-700", "text-center", "rounded", "px-2", "py-1", "border", "border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "ngModel"], ["class", "flex justify-between text-slate-700 dark:text-gray-300 py-2 border-b border-gray-700", 4, "ngIf"], [1, "pt-4"], [1, "flex", "justify-between", "text-xl", "font-bold"], [1, "text-white"], [1, "text-sky-600", "dark:text-sky-400"], [1, "space-y-4"], ["class", "w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold flex items-center justify-center transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100", 3, "disabled", "click", 4, "ngIf"], [1, "w-full", "bg-red-600", "hover:bg-red-700", "text-white", "py-3", "rounded-lg", "font-semibold", "flex", "items-center", "justify-center", "transition-all", "duration-200", "transform", "hover:scale-105", 3, "click"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-5", "w-5", "mr-2"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M6 18L18 6M6 6l12 12"], [1, "w-full", "bg-gray-600", "hover:bg-gray-700", "text-white", "py-3", "rounded-lg", "font-semibold", "flex", "items-center", "justify-center", "transition-all", "duration-200", "transform", "hover:scale-105", 3, "routerLink"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M11 17l-5-5m0 0l5-5m-5 5h12"], [1, "mt-6", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "p-4", "text-sm", "text-slate-600", "dark:text-gray-400", "border", "border-gray-700"], ["class", "flex items-center mb-2", 4, "ngIf"], ["class", "flex items-center", 4, "ngIf"], ["class", "fixed inset-0 z-50 overflow-y-auto", "aria-labelledby", "modal-title", "role", "dialog", "aria-modal", "true", 4, "ngIf"], ["class", "fixed inset-0 z-50 overflow-y-auto", "aria-labelledby", "modal-title", 4, "ngIf"], [2, "display", "none"], [1, "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "p-4", "border-l-4", "border-green-500"], [1, "text-xl", "font-medium", "text-white"], [1, "grid", "grid-cols-1", "sm:grid-cols-3", "gap-4", "mt-3"], [1, "bg-gray-700", "rounded-lg", "p-3"], [1, "text-xs", "text-slate-600", "dark:text-gray-400", "mb-1"], [1, "text-lg", "text-white", "font-medium"], [1, "text-lg", "font-medium", 3, "ngClass"], [1, "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "p-6", "text-center", "border", "border-dashed", "border-gray-600"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-12", "w-12", "mx-auto", "text-gray-500", "mb-3"], [1, "text-gray-500", "text-lg"], [1, "text-gray-600", "text-sm", "mt-2"], [1, "space-y-2"], ["type", "text", "placeholder", "N\xFAmero de factura a devolver", 1, "flex-1", "p-2", "bg-gray-700", "border", "border-gray-600", "rounded", "text-white", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], [1, "px-4", "py-2", "bg-blue-600", "text-white", "rounded", "hover:bg-blue-700", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:ring-offset-2", "focus:ring-offset-gray-800", 3, "click"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-5", "w-5"], [1, "absolute", "right-2", "top-1/2", "transform", "-translate-y-1/2", "text-slate-600", "dark:text-gray-400", "hover:text-white", 3, "click"], ["fill", "none", "stroke", "currentColor", "viewBox", "0 0 24 24", 1, "w-4", "h-4"], [1, "border-b", "border-gray-700", "hover:bg-gray-750", "transition-colors"], [1, "px-4", "py-3", "font-medium"], ["type", "number", "min", "0", 1, "w-24", "bg-gray-700", "text-center", "rounded", "px-2", "py-1", "border", "border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "ngModel", "disabled"], [1, "px-2", "py-1", "rounded-full", "text-xs", "font-medium", 3, "ngClass"], ["type", "number", "placeholder", "Cant.", "min", "1", 1, "w-16", "bg-gray-700", "text-center", "rounded", "px-2", "py-1", "border", "border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "keydown.enter", "ngModel", "max"], ["type", "number", "placeholder", "0%", "min", "0", "max", "100", 1, "w-16", "bg-gray-700", "text-center", "rounded", "px-2", "py-1", "border", "border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "ngModel"], [1, "px-4", "py-3", "font-medium", "text-sky-600", "dark:text-sky-400"], [1, "text-red-400", "hover:text-red-300", "bg-red-900", "bg-opacity-30", "p-1", "rounded-full", "hover:bg-opacity-50", "transition-all", 3, "click"], ["fill", "none", "stroke", "currentColor", "viewBox", "0 0 24 24", 1, "w-5", "h-5"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"], [1, "border-b", "border-gray-700", "bg-gray-750"], ["type", "text", "placeholder", "C\xF3digo", 1, "w-full", "bg-gray-700", "rounded", "px-2", "py-1", "border", "border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "keydown.enter", "ngModel"], [3, "ngClass"], ["type", "number", "placeholder", "Cant.", "min", "1", 1, "w-16", "bg-gray-700", "text-center", "rounded", "px-2", "py-1", "border", "border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "keydown.enter", "ngModel", "max", "disabled"], ["type", "number", "placeholder", "0%", "min", "0", "max", "100", 1, "w-16", "bg-gray-700", "text-center", "rounded", "px-2", "py-1", "border", "border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "ngModel", "disabled"], ["colspan", "8", 1, "px-4", "py-8", "text-center", "text-gray-500"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-12", "w-12", "mx-auto", "text-slate-600", "dark:text-gray-400", "mb-3"], [1, "text-sm", "mt-1"], [1, "w-full", "bg-green-600", "hover:bg-green-700", "text-white", "py-3", "rounded-lg", "font-semibold", "flex", "items-center", "justify-center", "transition-all", "duration-200", "transform", "hover:scale-105", "disabled:opacity-50", "disabled:cursor-not-allowed", "disabled:hover:scale-100", 3, "click", "disabled"], [1, "flex", "items-center"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", 1, "animate-spin", "-ml-1", "mr-2", "h-5", "w-5", "text-white"], ["cx", "12", "cy", "12", "r", "10", "stroke", "currentColor", "stroke-width", "4", 1, "opacity-25"], ["fill", "currentColor", "d", "M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z", 1, "opacity-75"], [1, "flex", "items-center", "mb-2"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-4", "w-4", "mr-2", "text-sky-600", "dark:text-sky-400"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"], ["aria-labelledby", "modal-title", "role", "dialog", "aria-modal", "true", 1, "fixed", "inset-0", "z-50", "overflow-y-auto"], [1, "flex", "items-end", "justify-center", "min-h-screen", "pt-4", "px-4", "pb-20", "text-center", "sm:block", "sm:p-0"], ["aria-hidden", "true", 1, "fixed", "inset-0", "bg-slate-900/50", "dark:bg-black/70", "backdrop-blur-[1px]", "transition-opacity", 3, "click"], [1, "inline-block", "align-bottom", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "text-left", "overflow-hidden", "shadow-xl", "transform", "transition-all", "sm:my-8", "sm:align-middle", "sm:max-w-3xl", "sm:w-full", "border", "border-gray-700", "relative", "z-[9999]"], [1, "bg-slate-100", "dark:bg-gray-800", "px-4", "pt-5", "pb-4", "sm:p-6"], ["id", "modal-title", 1, "text-xl", "leading-6", "font-medium", "text-sky-600", "dark:text-sky-400"], ["type", "button", 1, "bg-green-600", "hover:bg-green-700", "text-white", "px-4", "py-2", "rounded-lg", "text-sm", "font-medium", "flex", "items-center", "transition-all", "duration-200", 3, "click"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M12 6v6m0 0v6m0-6h6m-6 0H6"], ["type", "button", 1, "rounded-full", "p-1", "hover:bg-gray-700", "focus:outline-none", "transition-colors", 3, "click"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-5", "w-5", "text-slate-600", "dark:text-gray-400", "hover:text-white"], [1, "mb-4"], ["type", "text", "placeholder", "Buscar por nombre o c\xE9dula", 1, "w-full", "bg-gray-700", "border", "border-gray-600", "rounded-lg", "py-2", "pl-10", "pr-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", 3, "ngModelChange", "input", "ngModel"], [1, "absolute", "inset-y-0", "left-0", "pl-3", "flex", "items-center", "pointer-events-none"], ["xmlns", "http://www.w3.org/2000/svg", "viewBox", "0 0 20 20", "fill", "currentColor", "aria-hidden", "true", 1, "h-5", "w-5", "text-slate-600", "dark:text-gray-400"], ["fill-rule", "evenodd", "d", "M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z", "clip-rule", "evenodd"], [1, "max-h-[calc(100vh-300px)]", "overflow-y-auto", "custom-scrollbar"], [1, "min-w-full", "divide-y", "divide-gray-700"], [1, "bg-slate-100", "dark:bg-gray-900"], ["scope", "col", 1, "px-3", "py-2", "text-left", "text-xs", "font-medium", "text-slate-600", "dark:text-gray-400", "uppercase", "tracking-wider"], [1, "bg-slate-100", "dark:bg-gray-800", "divide-y", "divide-gray-700"], ["class", "hover:bg-gray-750 cursor-pointer", 3, "click", 4, "ngFor", "ngForOf"], [1, "bg-slate-100", "dark:bg-gray-900", "px-4", "py-3", "sm:px-6", "sm:flex", "sm:flex-row-reverse", "border-t", "border-slate-200", "dark:border-gray-800"], ["type", "button", 1, "w-full", "inline-flex", "justify-center", "rounded-md", "border", "border-transparent", "shadow-sm", "px-4", "py-2", "bg-blue-600", "text-base", "font-medium", "text-white", "hover:bg-blue-700", "focus:outline-none", "focus:ring-2", "focus:ring-offset-2", "focus:ring-blue-500", "sm:ml-3", "sm:w-auto", "sm:text-sm", 3, "click"], [1, "hover:bg-gray-750", "cursor-pointer", 3, "click"], [1, "px-3", "py-2", "whitespace-nowrap", "text-sm", "text-slate-700", "dark:text-gray-300"], [1, "px-3", "py-2", "whitespace-nowrap", "text-sm", 3, "ngClass"], [1, "text-sky-600", "dark:text-sky-400", "hover:text-blue-300", "px-2", "py-1", "rounded-lg"], ["colspan", "6", 1, "px-3", "py-4", "text-center", "text-slate-600", "dark:text-gray-400"], [1, "inline-block", "align-bottom", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "text-left", "overflow-hidden", "shadow-xl", "transform", "transition-all", "sm:my-8", "sm:align-middle", "sm:max-w-lg", "sm:w-full", "border", "border-gray-700", "relative", "z-[9999]"], ["class", "mb-4 bg-red-900 border-l-4 border-red-500 text-red-100 p-4 rounded-md", 4, "ngIf"], ["class", "mb-4 bg-yellow-900 border-l-4 border-yellow-500 text-yellow-100 p-4 rounded-md", 4, "ngIf"], [1, "bg-slate-50", "dark:bg-gray-900", "rounded-lg", "p-4", "mb-4", "border", "border-slate-200", "dark:border-gray-700"], [1, "flex", "justify-between", "items-center"], [1, "text-slate-600", "dark:text-gray-400"], [1, "text-xl", "font-bold", "text-sky-600", "dark:text-sky-400"], ["class", "mt-2 text-sm text-slate-600 dark:text-gray-400", 4, "ngIf"], ["class", "mt-3 bg-slate-100 dark:bg-gray-800 rounded-lg p-3", 4, "ngIf"], ["class", "mt-3", 4, "ngIf"], [1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-2"], [1, "grid", "grid-cols-3", "gap-3"], [1, "relative", "flex", "items-center", "justify-center", "cursor-pointer"], [1, "w-full", "py-3", "bg-slate-100", "dark:bg-gray-800", "border-2", "border-gray-700", "rounded-lg", "peer-checked:border-blue-500", "peer-checked:bg-blue-900", "flex", "flex-col", "items-center", "justify-center"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-6", "w-6", "text-slate-600", "dark:text-gray-400", "peer-checked:text-blue-300"], [1, "mt-1", "text-sm", "text-slate-700", "dark:text-gray-300"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"], ["class", "mb-4", 4, "ngIf"], ["type", "button", 1, "w-full", "inline-flex", "justify-center", "rounded-md", "border", "border-transparent", "shadow-sm", "px-4", "py-2", "bg-green-600", "text-base", "font-medium", "text-white", "hover:bg-green-700", "focus:outline-none", "focus:ring-2", "focus:ring-offset-2", "focus:ring-green-500", "sm:ml-3", "sm:w-auto", "sm:text-sm", "disabled:opacity-50", "disabled:cursor-not-allowed", 3, "click", "disabled"], ["class", "inline-block animate-spin rounded-full h-5 w-5 border-t-2 border-white border-r-2 border-white border-b-2 border-transparent mr-2", 4, "ngIf"], ["xmlns", "http://www.w3.org/2000/svg", "class", "h-5 w-5 mr-2", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 4, "ngIf"], ["type", "button", 1, "mt-3", "w-full", "inline-flex", "justify-center", "rounded-md", "border", "border-gray-700", "shadow-sm", "px-4", "py-2", "bg-slate-100", "dark:bg-gray-800", "text-base", "font-medium", "text-slate-700", "dark:text-gray-300", "hover:bg-gray-700", "focus:outline-none", "focus:ring-2", "focus:ring-offset-2", "focus:ring-gray-500", "sm:mt-0", "sm:ml-3", "sm:w-auto", "sm:text-sm", 3, "click"], [1, "mb-4", "bg-red-900", "border-l-4", "border-red-500", "text-red-100", "p-4", "rounded-md"], [1, "flex", "items-start"], [1, "flex-shrink-0"], ["xmlns", "http://www.w3.org/2000/svg", "viewBox", "0 0 20 20", "fill", "currentColor", 1, "h-5", "w-5", "text-red-400"], ["fill-rule", "evenodd", "d", "M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z", "clip-rule", "evenodd"], [1, "ml-3"], [1, "text-sm", "font-medium"], [1, "text-xs", "mt-1"], [1, "mt-3"], ["type", "password", "placeholder", "Clave de autorizaci\xF3n", 1, "flex-grow", "bg-gray-700", "border", "border-gray-600", "rounded-lg", "py-2", "px-3", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", 3, "ngModelChange", "ngModel"], [1, "bg-blue-600", "hover:bg-blue-700", "text-white", "px-4", "py-2", "rounded-lg", "text-sm", "font-medium", "transition-colors", 3, "click"], ["class", "text-xs mt-1", 3, "ngClass", 4, "ngIf"], [1, "text-xs", "mt-1", 3, "ngClass"], [1, "mb-4", "bg-yellow-900", "border-l-4", "border-yellow-500", "text-yellow-100", "p-4", "rounded-md"], ["xmlns", "http://www.w3.org/2000/svg", "viewBox", "0 0 20 20", "fill", "currentColor", 1, "h-5", "w-5", "text-yellow-400"], ["fill-rule", "evenodd", "d", "M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z", "clip-rule", "evenodd"], [1, "text-xs", "mt-2", "font-medium"], [1, "mt-2", "text-sm", "text-slate-600", "dark:text-gray-400"], [1, "mt-3", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "p-3"], [1, "text-green-400", "font-medium"], [1, "mt-2"], ["type", "checkbox", 1, "sr-only", "peer", 3, "ngModelChange", "change", "ngModel", "disabled"], ["class", "mt-2 text-xs text-slate-600 dark:text-gray-400", 4, "ngIf"], ["class", "mt-2 text-xs text-yellow-400", 4, "ngIf"], [1, "mt-2", "text-xs", "text-slate-600", "dark:text-gray-400"], [1, "flex", "justify-between"], [1, "flex", "justify-between", "font-medium"], [1, "mt-2", "text-xs", "text-yellow-400"], ["class", "mb-3", 4, "ngIf"], [1, "mt-4", "bg-slate-50", "dark:bg-gray-900", "p-3", "rounded-lg", "border", "border-slate-200", "dark:border-gray-700"], [1, "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-2"], [1, "space-y-1"], ["class", "flex justify-between", 4, "ngIf"], [1, "border-t", "border-gray-700", "my-1", "pt-1", "flex", "justify-between", "font-medium"], [1, "text-slate-700", "dark:text-gray-300"], ["class", "text-green-400", 4, "ngIf"], [1, "mb-3"], ["for", "montoEfectivo", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], [1, "absolute", "inset-y-0", "left-0", "flex", "items-center", "pl-3", "pointer-events-none"], ["type", "number", "id", "montoEfectivo", "placeholder", "0.00", "min", "0", "step", "100", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "pl-8", "pr-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], ["for", "montoSinpe", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "number", "id", "montoSinpe", "placeholder", "0.00", "min", "0", "step", "100", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "pl-8", "pr-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], ["for", "referenceSinpe", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "text", "id", "referenceSinpe", "placeholder", "Ej: 123456789", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "px-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], ["for", "montoTarjeta", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "number", "id", "montoTarjeta", "placeholder", "0.00", "min", "0", "step", "100", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "pl-8", "pr-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], ["for", "referenceTarjeta", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["id", "referenceTarjeta", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "px-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], [3, "value", 4, "ngFor", "ngForOf"], [3, "value"], ["for", "montoTransferencia", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "number", "id", "montoTransferencia", "placeholder", "0.00", "min", "0", "step", "100", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "pl-8", "pr-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], ["for", "referenceTransferencia", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "text", "id", "referenceTransferencia", "placeholder", "Ej: TR-123456", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "px-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], [1, "text-green-400"], [1, "text-yellow-400"], [1, "text-red-400"], [1, "p-3", "bg-blue-900", "text-blue-200", "rounded-lg"], [1, "text-sm"], [1, "inline-block", "animate-spin", "rounded-full", "h-5", "w-5", "border-t-2", "border-white", "border-r-2", "border-white", "border-b-2", "border-transparent", "mr-2"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M5 13l4 4L19 7"], ["aria-labelledby", "modal-title", 1, "fixed", "inset-0", "z-50", "overflow-y-auto"], [1, "inline-block", "align-bottom", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "text-left", "overflow-hidden", "shadow-xl", "transform", "transition-all", "sm:my-8", "sm:align-middle", "sm:max-w-5xl", "sm:w-full", "border", "border-gray-700", "relative", "z-[9999]"], ["type", "text", "placeholder", "Buscar por nombre o c\xF3digo", 1, "w-full", "bg-gray-700", "border", "border-gray-600", "rounded-lg", "py-2", "pl-10", "pr-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", 3, "ngModelChange", "input", "ngModel"], [1, "bg-slate-100", "dark:bg-gray-900", "sticky", "top-0"], ["class", "hover:bg-gray-750 cursor-pointer", 4, "ngFor", "ngForOf"], [1, "hover:bg-gray-750", "cursor-pointer"], [1, "px-3", "py-2", "text-sm", "text-slate-700", "dark:text-gray-300"], [1, "text-sky-600", "dark:text-sky-400", "hover:text-blue-300", "px-2", "py-1", "rounded-lg", 3, "click", "disabled"], ["colspan", "5", 1, "px-3", "py-4", "text-center", "text-slate-600", "dark:text-gray-400"], [1, "inline-block", "align-bottom", "bg-white", "rounded-lg", "text-left", "overflow-hidden", "shadow-xl", "transform", "transition-all", "sm:my-8", "sm:align-middle", "sm:max-w-md", "sm:w-full", "relative", "z-[9999]"], [1, "bg-white", "px-4", "pt-5", "pb-4", "sm:p-6"], ["id", "modal-title", 1, "text-lg", "leading-6", "font-medium", "text-gray-900"], [1, "px-3", "py-1", "bg-blue-600", "text-white", "rounded", "hover:bg-blue-700", "transition-colors", 3, "click"], ["type", "button", 1, "px-3", "py-1", "bg-gray-200", "text-gray-700", "rounded", "hover:bg-gray-300", "transition-colors", 3, "click"], ["id", "invoiceReceiptForPrinting", 2, "color", "black", "background-color", "white"], [2, "width", "70mm", "padding-left", "3mm", "font-family", "'Courier New', monospace", "font-size", "12px", "line-height", "1.2", "font-weight", "600", "color", "black"], [2, "text-align", "center", "margin-bottom", "10px"], [2, "font-size", "14px", "font-weight", "bold"], [2, "border-bottom", "1px dashed #000", "margin", "10px 0"], [2, "margin-bottom", "10px"], [1, "flex", "justify-center", "my-2"], ["id", "barcode"], [2, "display", "grid", "grid-template-columns", "32mm 10mm 13mm 15mm", "margin-bottom", "5px", "font-weight", "bold"], [2, "text-align", "center"], [2, "text-align", "right"], [2, "border-bottom", "1px dashed #000", "margin-bottom", "10px"], ["style", "display: grid; grid-template-columns: 32mm 10mm 13mm 15mm; margin-bottom: 5px;", 4, "ngFor", "ngForOf"], [2, "width", "100%", "margin-top", "10px"], ["style", "display: flex; justify-content: flex-start; margin-bottom: 5px;", 4, "ngIf"], [2, "display", "flex", "justify-content", "flex-start", "font-weight", "bold", "margin-top", "5px", "border-top", "1px dashed #000", "padding-top", "5px"], [2, "width", "25mm"], ["style", "width: 25mm; text-align: right;", 4, "ngIf"], ["style", "margin-top: 10px; border-top: 1px dashed #000; padding-top: 5px;", 4, "ngIf"], [2, "margin-top", "10px", "text-align", "center"], [2, "text-align", "center", "font-size", "11px", "margin-top", "10px"], [2, "display", "grid", "grid-template-columns", "32mm 10mm 13mm 15mm", "margin-bottom", "5px"], [2, "white-space", "normal", "word-wrap", "break-word"], [2, "text-align", "right", "padding-right", "2mm"], [2, "display", "flex", "justify-content", "flex-start", "margin-bottom", "5px"], [2, "width", "25mm", "text-align", "right"], [2, "margin-top", "10px", "border-top", "1px dashed #000", "padding-top", "5px"], [2, "display", "flex", "justify-content", "flex-start", "font-weight", "bold"], ["style", "display: flex; justify-content: flex-start;", 4, "ngIf"], [2, "display", "flex", "justify-content", "flex-start"], ["aria-hidden", "true", 1, "fixed", "inset-0", "bg-slate-900/50", "dark:bg-black/70", "backdrop-blur-[1px]", "transition-opacity"], [1, "inline-block", "align-bottom", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "text-left", "overflow-hidden", "shadow-xl", "transform", "transition-all", "sm:my-8", "sm:align-middle", "sm:max-w-md", "sm:w-full", "border", "border-gray-700", "relative", "z-[9999]"], [1, "sm:flex", "sm:items-start"], [1, "mx-auto", "flex-shrink-0", "flex", "items-center", "justify-center", "h-12", "w-12", "rounded-full", "bg-red-100", "sm:mx-0", "sm:h-10", "sm:w-10"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", "aria-hidden", "true", 1, "h-6", "w-6", "text-red-600"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"], [1, "mt-3", "text-center", "sm:mt-0", "sm:ml-4", "sm:text-left"], ["id", "modal-title", 1, "text-lg", "leading-6", "font-medium", "text-sky-600", "dark:text-sky-400"], [1, "text-sm", "text-slate-700", "dark:text-gray-300"], [1, "font-bold"], [1, "app-card", "p-6"], [1, "grid", "grid-cols-1", "md:grid-cols-2", "gap-6"], ["for", "cedula", 1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400"], ["type", "text", "id", "cedula", "name", "cedula", "required", "", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "ngModel"], ["for", "nombre", 1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400"], ["type", "text", "id", "nombre", "name", "nombre", "required", "", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "ngModel"], [1, "space-y-2", "md:col-span-2"], ["for", "direccion", 1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400"], ["id", "direccion", "name", "direccion", "rows", "3", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "ngModel"], ["for", "telefono", 1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400"], ["type", "tel", "id", "telefono", "name", "telefono", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "ngModel"], ["for", "tipoCliente", 1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400"], ["id", "tipoCliente", "name", "tipoCliente", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "ngModel"], ["value", "", "disabled", "", "selected", ""], ["for", "limiteCredito", 1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400"], ["type", "number", "id", "limiteCredito", "name", "limiteCredito", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "ngModel"], ["for", "limiteCreditoDias", 1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400"], ["type", "number", "id", "limiteCreditoDias", "name", "limiteCreditoDias", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "ngModel"], [1, "mt-8", "flex", "flex-col", "sm:flex-row", "gap-4", "justify-end"], ["type", "button", 1, "px-6", "py-2", "app-btn-muted", 3, "click"], ["type", "button", 1, "px-6", "py-2", "bg-blue-600", "text-white", "rounded-lg", "hover:bg-blue-700", "transition-colors", "disabled:opacity-50", "disabled:cursor-not-allowed", 3, "click", "disabled"], [1, "overflow-x-auto", "bg-slate-50", "dark:bg-gray-900", "rounded-lg", "border", "border-slate-200", "dark:border-gray-700", "shadow-inner", "max-h-[60vh]"], [1, "w-full", "text-slate-700", "dark:text-gray-300", "table-fixed"], [1, "bg-slate-100", "dark:bg-gray-800", "text-sky-600", "dark:text-sky-400", "text-left"], [1, "px-4", "py-3", "text-sm", "font-medium"], [1, "px-4", "py-3", "text-sm", "font-medium", "text-right"], [1, "px-4", "py-3", "text-sm", "font-medium", "text-center"], ["class", "border-b border-gray-700 hover:bg-slate-100 dark:bg-gray-800", 4, "ngFor", "ngForOf"], ["type", "button", 1, "mt-3", "w-full", "inline-flex", "justify-center", "rounded-md", "border", "border-gray-700", "shadow-sm", "px-4", "py-2", "bg-slate-100", "dark:bg-gray-800", "text-base", "font-medium", "text-slate-600", "dark:text-gray-400", "hover:bg-gray-700", "focus:outline-none", "focus:ring-2", "focus:ring-offset-2", "focus:ring-gray-500", "sm:mt-0", "sm:ml-3", "sm:w-auto", "sm:text-sm", 3, "click"], [1, "border-b", "border-gray-700", "hover:bg-slate-100", "dark:bg-gray-800"], [1, "px-4", "py-3", "text-sm"], [1, "px-4", "py-3", "text-sm", "text-right"], [4, "ngIf", "ngIfElse"], [1, "px-4", "py-3", "text-sm", "text-center"], [1, "inline-flex", "items-center", "justify-center", "cursor-pointer"], ["type", "checkbox", 1, "sr-only", "peer", 3, "ngModelChange", "ngModel"], [1, "relative", "w-10", "h-5", "bg-gray-700", "peer-focus:outline-none", "peer-focus:ring-2", "peer-focus:ring-blue-500", "rounded-full", "peer", "peer-checked:after:translate-x-full", "rtl:peer-checked:after:-translate-x-full", "peer-checked:after:border-white", "after:content-['']", "after:absolute", "after:top-[2px]", "after:start-[2px]", "after:bg-white", "after:border-gray-300", "after:border", "after:rounded-full", "after:h-4", "after:w-4", "after:transition-all", "peer-checked:bg-blue-600"], ["type", "number", "min", "1", "step", "1", 1, "w-20", "bg-slate-50", "dark:bg-gray-700", "text-slate-700", "dark:text-gray-200", "text-right", "rounded", "px-2", "py-1", "border", "border-slate-300", "dark:border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "ngModel", "max"], [1, "ml-1", "text-xs", "text-slate-500", "dark:text-gray-400"]], template: function NuevaFacturaComponent_Template(rf, ctx) {
+  }, decls: 134, vars: 42, consts: [["barcodeField", ""], ["printFrame", ""], ["invoiceBarcodeElement", ""], ["cantidadTexto", ""], [1, "app-shell", "p-4"], [1, "max-w-8xl", "mx-auto"], [1, "flex", "justify-between", "items-center", "mb-6", "app-card", "p-4", "shadow-lg", "border-l-4", "border-sky-600", "dark:border-sky-500"], [1, "text-3xl", "font-bold", "text-sky-600", "dark:text-sky-400"], [1, "text-slate-600", "dark:text-gray-400", "mt-1"], [1, "text-slate-700", "dark:text-gray-300", "bg-slate-100", "dark:bg-gray-800", "px-4", "py-2", "rounded-lg", "shadow-inner"], [1, "font-medium"], [1, "grid", "grid-cols-1", "lg:grid-cols-3", "gap-6"], [1, "lg:col-span-2"], [1, "app-card", "p-6", "mb-6", "shadow-lg", "border", "border-slate-200", "dark:border-gray-700", "hover:border-sky-500", "dark:hover:border-sky-500", "transition-all", "duration-300"], [1, "flex", "justify-between", "items-center", "mb-4"], [1, "text-xl", "text-sky-600", "dark:text-sky-400", "font-semibold", "flex", "items-center"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-6", "w-6", "mr-2"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"], [1, "bg-blue-600", "hover:bg-blue-700", "text-white", "px-4", "py-2", "rounded-lg", "text-sm", "font-medium", "flex", "items-center", "transition-all", "duration-200", "transform", "hover:scale-105", 3, "click"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-5", "w-5", "mr-1"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"], ["class", "bg-slate-100 dark:bg-gray-800 rounded-lg p-4 border-l-4 border-green-500", 4, "ngIf"], ["class", "bg-slate-100 dark:bg-gray-800 rounded-lg p-6 text-center border border-dashed border-gray-600", 4, "ngIf"], [1, "mt-4", "space-y-4"], [1, "flex", "items-center", "justify-between"], [1, "relative", "inline-flex", "items-center", "cursor-pointer"], ["type", "checkbox", 1, "sr-only", "peer", 3, "ngModelChange", "change", "ngModel"], [1, "w-11", "h-6", "bg-gray-700", "peer-focus:outline-none", "peer-focus:ring-4", "peer-focus:ring-blue-800", "rounded-full", "peer", "peer-checked:after:translate-x-full", "peer-checked:after:border-white", "after:content-['']", "after:absolute", "after:top-[2px]", "after:left-[2px]", "after:bg-white", "after:border-gray-300", "after:border", "after:rounded-full", "after:h-5", "after:w-5", "after:transition-all", "peer-checked:bg-blue-600"], [1, "ml-3", "text-sm", "font-medium", "text-slate-700", "dark:text-gray-300"], ["class", "space-y-2", 4, "ngIf"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"], [1, "flex", "space-x-2"], [1, "relative"], ["type", "text", "placeholder", "Escanear c\xF3digo de barras", 1, "bg-slate-100", "dark:bg-gray-800", "text-white", "px-4", "py-2", "rounded-lg", "text-sm", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "border", "border-gray-700", 3, "ngModelChange", "keydown.enter", "ngModel", "disabled"], ["class", "absolute right-2 top-1/2 transform -translate-y-1/2 text-slate-600 dark:text-gray-400 hover:text-white", 3, "click", 4, "ngIf"], [1, "bg-blue-600", "hover:bg-blue-700", "text-white", "px-4", "py-2", "rounded-lg", "text-sm", "font-medium", "flex", "items-center", "transition-all", "duration-200", "transform", "hover:scale-105", "disabled:opacity-50", "disabled:cursor-not-allowed", 3, "click", "disabled"], [1, "bg-purple-600", "hover:bg-purple-700", "text-white", "px-4", "py-2", "rounded-lg", "text-sm", "font-medium", "flex", "items-center", "transition-all", "duration-200", "transform", "hover:scale-105", "disabled:opacity-50", "disabled:cursor-not-allowed", 3, "click", "disabled"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"], [1, "overflow-x-auto", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "border", "border-gray-700", "shadow-inner"], [1, "w-full", "text-slate-700", "dark:text-gray-300"], [1, "text-xs", "uppercase", "bg-slate-100", "dark:bg-gray-900", "text-sky-700", "dark:text-sky-400"], [1, "px-4", "py-3"], ["class", "border-b border-gray-700 hover:bg-gray-750 transition-colors", 4, "ngFor", "ngForOf"], ["class", "border-b border-gray-700 bg-gray-750", 4, "ngIf"], [4, "ngIf"], [1, "mt-3", "text-right", "text-sm", "text-slate-600", "dark:text-gray-400"], [1, "font-medium", "text-white"], [1, "lg:col-span-1"], [1, "app-card", "p-6", "shadow-lg", "sticky", "top-4", "border", "border-slate-200", "dark:border-gray-700", "hover:border-sky-500", "dark:hover:border-sky-500", "transition-all", "duration-300"], [1, "text-xl", "text-sky-600", "dark:text-sky-400", "font-semibold", "flex", "items-center", "mb-6"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"], [1, "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "p-4", "mb-6", "border-l-4", "border-blue-500"], [1, "flex", "justify-between", "text-slate-700", "dark:text-gray-300", "py-2", "border-b", "border-gray-700"], [1, "text-lg"], [1, "flex", "justify-between", "items-center", "text-slate-700", "dark:text-gray-300", "py-3", "border-b", "border-gray-700"], [1, "flex", "items-center", "space-x-2"], ["type", "number", "min", "0", "max", "100", 1, "w-20", "bg-gray-700", "text-center", "rounded", "px-2", "py-1", "border", "border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "ngModel"], ["class", "flex justify-between text-slate-700 dark:text-gray-300 py-2 border-b border-gray-700", 4, "ngIf"], [1, "pt-4"], [1, "flex", "justify-between", "text-xl", "font-bold"], [1, "text-white"], [1, "text-sky-600", "dark:text-sky-400"], [1, "space-y-4"], ["class", "w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold flex items-center justify-center transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100", 3, "disabled", "click", 4, "ngIf"], [1, "w-full", "bg-red-600", "hover:bg-red-700", "text-white", "py-3", "rounded-lg", "font-semibold", "flex", "items-center", "justify-center", "transition-all", "duration-200", "transform", "hover:scale-105", 3, "click"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-5", "w-5", "mr-2"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M6 18L18 6M6 6l12 12"], [1, "w-full", "bg-gray-600", "hover:bg-gray-700", "text-white", "py-3", "rounded-lg", "font-semibold", "flex", "items-center", "justify-center", "transition-all", "duration-200", "transform", "hover:scale-105", 3, "routerLink"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M11 17l-5-5m0 0l5-5m-5 5h12"], [1, "mt-6", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "p-4", "text-sm", "text-slate-600", "dark:text-gray-400", "border", "border-gray-700"], ["class", "flex items-center mb-2", 4, "ngIf"], ["class", "flex items-center", 4, "ngIf"], ["class", "fixed inset-0 z-50 overflow-y-auto", "aria-labelledby", "modal-title", "role", "dialog", "aria-modal", "true", 4, "ngIf"], ["class", "fixed inset-0 z-50 overflow-y-auto", "aria-labelledby", "modal-title", 4, "ngIf"], [3, "closed", "show", "giftCard", "companyName"], [2, "display", "none"], [1, "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "p-4", "border-l-4", "border-green-500"], [1, "text-xl", "font-medium", "text-white"], [1, "grid", "grid-cols-1", "sm:grid-cols-3", "gap-4", "mt-3"], [1, "bg-gray-700", "rounded-lg", "p-3"], [1, "text-xs", "text-slate-600", "dark:text-gray-400", "mb-1"], [1, "text-lg", "text-white", "font-medium"], [1, "text-lg", "font-medium", 3, "ngClass"], [1, "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "p-6", "text-center", "border", "border-dashed", "border-gray-600"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-12", "w-12", "mx-auto", "text-gray-500", "mb-3"], [1, "text-gray-500", "text-lg"], [1, "text-gray-600", "text-sm", "mt-2"], [1, "space-y-2"], ["type", "text", "placeholder", "N\xFAmero de factura a devolver", 1, "flex-1", "p-2", "bg-gray-700", "border", "border-gray-600", "rounded", "text-white", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], [1, "px-4", "py-2", "bg-blue-600", "text-white", "rounded", "hover:bg-blue-700", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:ring-offset-2", "focus:ring-offset-gray-800", 3, "click"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-5", "w-5"], [1, "absolute", "right-2", "top-1/2", "transform", "-translate-y-1/2", "text-slate-600", "dark:text-gray-400", "hover:text-white", 3, "click"], ["fill", "none", "stroke", "currentColor", "viewBox", "0 0 24 24", 1, "w-4", "h-4"], [1, "border-b", "border-gray-700", "hover:bg-gray-750", "transition-colors"], [1, "px-4", "py-3", "font-medium"], ["type", "number", "min", "0", 1, "w-24", "bg-gray-700", "text-center", "rounded", "px-2", "py-1", "border", "border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "ngModel", "disabled"], ["class", "px-2 py-1 rounded-full text-xs font-medium", 3, "ngClass", 4, "ngIf"], ["class", "px-2 py-1 rounded-full text-xs font-medium bg-purple-900 text-purple-200", 4, "ngIf"], ["type", "number", "placeholder", "Cant.", "min", "1", 1, "w-16", "bg-gray-700", "text-center", "rounded", "px-2", "py-1", "border", "border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "keydown.enter", "ngModel", "disabled", "max"], ["type", "number", "placeholder", "0%", "min", "0", "max", "100", 1, "w-16", "bg-gray-700", "text-center", "rounded", "px-2", "py-1", "border", "border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "ngModel", "disabled"], [1, "px-4", "py-3", "font-medium", "text-sky-600", "dark:text-sky-400"], [1, "text-red-400", "hover:text-red-300", "bg-red-900", "bg-opacity-30", "p-1", "rounded-full", "hover:bg-opacity-50", "transition-all", 3, "click"], ["fill", "none", "stroke", "currentColor", "viewBox", "0 0 24 24", 1, "w-5", "h-5"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"], [1, "px-2", "py-1", "rounded-full", "text-xs", "font-medium", 3, "ngClass"], [1, "px-2", "py-1", "rounded-full", "text-xs", "font-medium", "bg-purple-900", "text-purple-200"], [1, "border-b", "border-gray-700", "bg-gray-750"], ["type", "text", "placeholder", "C\xF3digo", 1, "w-full", "bg-gray-700", "rounded", "px-2", "py-1", "border", "border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "keydown.enter", "ngModel"], [3, "ngClass"], ["type", "number", "placeholder", "Cant.", "min", "1", 1, "w-16", "bg-gray-700", "text-center", "rounded", "px-2", "py-1", "border", "border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "keydown.enter", "ngModel", "max", "disabled"], ["colspan", "8", 1, "px-4", "py-8", "text-center", "text-gray-500"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-12", "w-12", "mx-auto", "text-slate-600", "dark:text-gray-400", "mb-3"], [1, "text-sm", "mt-1"], [1, "w-full", "bg-green-600", "hover:bg-green-700", "text-white", "py-3", "rounded-lg", "font-semibold", "flex", "items-center", "justify-center", "transition-all", "duration-200", "transform", "hover:scale-105", "disabled:opacity-50", "disabled:cursor-not-allowed", "disabled:hover:scale-100", 3, "click", "disabled"], [1, "flex", "items-center"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", 1, "animate-spin", "-ml-1", "mr-2", "h-5", "w-5", "text-white"], ["cx", "12", "cy", "12", "r", "10", "stroke", "currentColor", "stroke-width", "4", 1, "opacity-25"], ["fill", "currentColor", "d", "M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z", 1, "opacity-75"], [1, "flex", "items-center", "mb-2"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-4", "w-4", "mr-2", "text-sky-600", "dark:text-sky-400"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"], ["aria-labelledby", "modal-title", "role", "dialog", "aria-modal", "true", 1, "fixed", "inset-0", "z-50", "overflow-y-auto"], [1, "flex", "items-end", "justify-center", "min-h-screen", "pt-4", "px-4", "pb-20", "text-center", "sm:block", "sm:p-0"], ["aria-hidden", "true", 1, "fixed", "inset-0", "bg-slate-900/50", "dark:bg-black/70", "backdrop-blur-[1px]", "transition-opacity", 3, "click"], [1, "inline-block", "align-bottom", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "text-left", "overflow-hidden", "shadow-xl", "transform", "transition-all", "sm:my-8", "sm:align-middle", "sm:max-w-3xl", "sm:w-full", "border", "border-gray-700", "relative", "z-[9999]"], [1, "bg-slate-100", "dark:bg-gray-800", "px-4", "pt-5", "pb-4", "sm:p-6"], ["id", "modal-title", 1, "text-xl", "leading-6", "font-medium", "text-sky-600", "dark:text-sky-400"], ["type", "button", 1, "bg-green-600", "hover:bg-green-700", "text-white", "px-4", "py-2", "rounded-lg", "text-sm", "font-medium", "flex", "items-center", "transition-all", "duration-200", 3, "click"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M12 6v6m0 0v6m0-6h6m-6 0H6"], ["type", "button", 1, "rounded-full", "p-1", "hover:bg-gray-700", "focus:outline-none", "transition-colors", 3, "click"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-5", "w-5", "text-slate-600", "dark:text-gray-400", "hover:text-white"], [1, "mb-4"], ["type", "text", "placeholder", "Buscar por nombre o c\xE9dula", 1, "w-full", "bg-gray-700", "border", "border-gray-600", "rounded-lg", "py-2", "pl-10", "pr-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", 3, "ngModelChange", "input", "ngModel"], [1, "absolute", "inset-y-0", "left-0", "pl-3", "flex", "items-center", "pointer-events-none"], ["xmlns", "http://www.w3.org/2000/svg", "viewBox", "0 0 20 20", "fill", "currentColor", "aria-hidden", "true", 1, "h-5", "w-5", "text-slate-600", "dark:text-gray-400"], ["fill-rule", "evenodd", "d", "M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z", "clip-rule", "evenodd"], [1, "max-h-[calc(100vh-300px)]", "overflow-y-auto", "custom-scrollbar"], [1, "min-w-full", "divide-y", "divide-gray-700"], [1, "bg-slate-100", "dark:bg-gray-900"], ["scope", "col", 1, "px-3", "py-2", "text-left", "text-xs", "font-medium", "text-slate-600", "dark:text-gray-400", "uppercase", "tracking-wider"], [1, "bg-slate-100", "dark:bg-gray-800", "divide-y", "divide-gray-700"], ["class", "hover:bg-gray-750 cursor-pointer", 3, "click", 4, "ngFor", "ngForOf"], [1, "bg-slate-100", "dark:bg-gray-900", "px-4", "py-3", "sm:px-6", "sm:flex", "sm:flex-row-reverse", "border-t", "border-slate-200", "dark:border-gray-800"], ["type", "button", 1, "w-full", "inline-flex", "justify-center", "rounded-md", "border", "border-transparent", "shadow-sm", "px-4", "py-2", "bg-blue-600", "text-base", "font-medium", "text-white", "hover:bg-blue-700", "focus:outline-none", "focus:ring-2", "focus:ring-offset-2", "focus:ring-blue-500", "sm:ml-3", "sm:w-auto", "sm:text-sm", 3, "click"], [1, "hover:bg-gray-750", "cursor-pointer", 3, "click"], [1, "px-3", "py-2", "whitespace-nowrap", "text-sm", "text-slate-700", "dark:text-gray-300"], [1, "px-3", "py-2", "whitespace-nowrap", "text-sm", 3, "ngClass"], [1, "text-sky-600", "dark:text-sky-400", "hover:text-blue-300", "px-2", "py-1", "rounded-lg"], ["colspan", "6", 1, "px-3", "py-4", "text-center", "text-slate-600", "dark:text-gray-400"], [1, "inline-block", "align-bottom", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "text-left", "overflow-hidden", "shadow-xl", "transform", "transition-all", "sm:my-8", "sm:align-middle", "sm:max-w-lg", "sm:w-full", "border", "border-gray-700", "relative", "z-[9999]"], [1, "relative", "rounded-2xl", "p-5", "mb-5", "text-white", "shadow-lg", "overflow-hidden", "bg-gradient-to-br", "from-purple-600", "to-indigo-700"], [1, "absolute", "-right-6", "-top-6", "w-28", "h-28", "rounded-full", "bg-white/10"], [1, "absolute", "-right-2", "top-10", "w-16", "h-16", "rounded-full", "bg-white/5"], [1, "relative", "flex", "justify-between", "items-start", "mb-6"], [1, "text-xs", "font-semibold", "uppercase", "tracking-widest", "text-white/80"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-6", "w-6", "text-white/70"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "1.5", "d", "M12 8v13m0-13V6a2 2 0 10-2-2c0 1.1 2 2 2 2zm0 0V6a2 2 0 112 2c0-1.1-2 2-2-2zm-9 6h18M5 8h14a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2v-9a2 2 0 012-2z"], [1, "relative", "mb-5"], ["for", "sellGiftCardCode", 1, "block", "text-[10px]", "font-medium", "uppercase", "tracking-wide", "text-white/70", "mb-1"], ["type", "text", "id", "sellGiftCardCode", "placeholder", "\u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 \u2022\u2022", 1, "flex-1", "min-w-0", "bg-transparent", "border-0", "border-b", "border-white/30", "rounded-none", "py-1", "px-0", "font-mono", "text-lg", "tracking-[0.2em]", "text-white", "placeholder-white/40", "focus:outline-none", "focus:ring-0", "focus:border-white", 3, "ngModelChange", "ngModel"], ["type", "button", 1, "shrink-0", "px-3", "py-1.5", "bg-white/15", "text-white", "text-xs", "rounded-lg", "hover:bg-white/25", "disabled:opacity-50", "whitespace-nowrap", "transition-colors", 3, "click", "disabled"], [1, "relative", "flex", "justify-between", "items-end", "gap-4"], [1, "min-w-0"], ["for", "sellGiftCardExpiresAt", 1, "block", "text-[10px]", "font-medium", "uppercase", "tracking-wide", "text-white/70", "mb-1"], ["type", "date", "id", "sellGiftCardExpiresAt", 1, "bg-transparent", "border-0", "py-0", "px-0", "text-sm", "text-white", "[color-scheme:dark]", "focus:outline-none", "focus:ring-0", 3, "ngModelChange", "ngModel"], [1, "text-right"], ["for", "sellGiftCardAmount", 1, "block", "text-[10px]", "font-medium", "uppercase", "tracking-wide", "text-white/70", "mb-1"], [1, "flex", "items-center", "justify-end"], [1, "text-white/80", "mr-1"], ["type", "number", "id", "sellGiftCardAmount", "min", "1", "step", "100", 1, "w-24", "bg-transparent", "border-0", "border-b", "border-white/30", "rounded-none", "py-1", "px-0", "text-right", "text-xl", "font-bold", "text-white", "placeholder-white/40", "focus:outline-none", "focus:ring-0", "focus:border-white", 3, "ngModelChange", "ngModel"], [1, "space-y-3"], ["for", "sellGiftCardDetail", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["id", "sellGiftCardDetail", "rows", "2", "placeholder", "Ej: Para Mar\xEDa, cumplea\xF1os", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "px-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], ["class", "text-xs text-red-400", 4, "ngIf"], ["type", "button", 1, "w-full", "inline-flex", "justify-center", "rounded-md", "border", "border-transparent", "shadow-sm", "px-4", "py-2", "bg-purple-600", "text-base", "font-medium", "text-white", "hover:bg-purple-700", "focus:outline-none", "focus:ring-2", "focus:ring-offset-2", "focus:ring-purple-500", "sm:ml-3", "sm:w-auto", "sm:text-sm", "disabled:opacity-50", 3, "click", "disabled"], ["type", "button", 1, "mt-3", "w-full", "inline-flex", "justify-center", "rounded-md", "border", "border-gray-700", "shadow-sm", "px-4", "py-2", "bg-slate-100", "dark:bg-gray-800", "text-base", "font-medium", "text-slate-700", "dark:text-gray-300", "hover:bg-gray-700", "focus:outline-none", "focus:ring-2", "focus:ring-offset-2", "focus:ring-gray-500", "sm:mt-0", "sm:ml-3", "sm:w-auto", "sm:text-sm", 3, "click"], [1, "text-xs", "text-red-400"], ["class", "mb-4 bg-red-900 border-l-4 border-red-500 text-red-100 p-4 rounded-md", 4, "ngIf"], ["class", "mb-4 bg-yellow-900 border-l-4 border-yellow-500 text-yellow-100 p-4 rounded-md", 4, "ngIf"], [1, "bg-slate-50", "dark:bg-gray-900", "rounded-lg", "p-4", "mb-4", "border", "border-slate-200", "dark:border-gray-700"], [1, "flex", "justify-between", "items-center"], [1, "text-slate-600", "dark:text-gray-400"], [1, "text-xl", "font-bold", "text-sky-600", "dark:text-sky-400"], ["class", "mt-2 text-sm text-slate-600 dark:text-gray-400", 4, "ngIf"], ["class", "mt-3 bg-slate-100 dark:bg-gray-800 rounded-lg p-3", 4, "ngIf"], ["class", "mt-3", 4, "ngIf"], [1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-2"], [1, "grid", "grid-cols-3", "gap-3"], [1, "relative", "flex", "items-center", "justify-center", "cursor-pointer"], [1, "w-full", "py-3", "bg-slate-100", "dark:bg-gray-800", "border-2", "border-gray-700", "rounded-lg", "peer-checked:border-blue-500", "peer-checked:bg-blue-900", "flex", "flex-col", "items-center", "justify-center"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-6", "w-6", "text-slate-600", "dark:text-gray-400", "peer-checked:text-blue-300"], [1, "mt-1", "text-sm", "text-slate-700", "dark:text-gray-300"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"], ["class", "mb-4", 4, "ngIf"], ["type", "button", 1, "w-full", "inline-flex", "justify-center", "rounded-md", "border", "border-transparent", "shadow-sm", "px-4", "py-2", "bg-green-600", "text-base", "font-medium", "text-white", "hover:bg-green-700", "focus:outline-none", "focus:ring-2", "focus:ring-offset-2", "focus:ring-green-500", "sm:ml-3", "sm:w-auto", "sm:text-sm", "disabled:opacity-50", "disabled:cursor-not-allowed", 3, "click", "disabled"], ["class", "inline-block animate-spin rounded-full h-5 w-5 border-t-2 border-white border-r-2 border-white border-b-2 border-transparent mr-2", 4, "ngIf"], ["xmlns", "http://www.w3.org/2000/svg", "class", "h-5 w-5 mr-2", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 4, "ngIf"], [1, "mb-4", "bg-red-900", "border-l-4", "border-red-500", "text-red-100", "p-4", "rounded-md"], [1, "flex", "items-start"], [1, "flex-shrink-0"], ["xmlns", "http://www.w3.org/2000/svg", "viewBox", "0 0 20 20", "fill", "currentColor", 1, "h-5", "w-5", "text-red-400"], ["fill-rule", "evenodd", "d", "M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z", "clip-rule", "evenodd"], [1, "ml-3"], [1, "text-sm", "font-medium"], [1, "text-xs", "mt-1"], [1, "mt-3"], ["type", "password", "placeholder", "Clave de autorizaci\xF3n", 1, "flex-grow", "bg-gray-700", "border", "border-gray-600", "rounded-lg", "py-2", "px-3", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", 3, "ngModelChange", "ngModel"], [1, "bg-blue-600", "hover:bg-blue-700", "text-white", "px-4", "py-2", "rounded-lg", "text-sm", "font-medium", "transition-colors", 3, "click"], ["class", "text-xs mt-1", 3, "ngClass", 4, "ngIf"], [1, "text-xs", "mt-1", 3, "ngClass"], [1, "mb-4", "bg-yellow-900", "border-l-4", "border-yellow-500", "text-yellow-100", "p-4", "rounded-md"], ["xmlns", "http://www.w3.org/2000/svg", "viewBox", "0 0 20 20", "fill", "currentColor", 1, "h-5", "w-5", "text-yellow-400"], ["fill-rule", "evenodd", "d", "M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z", "clip-rule", "evenodd"], [1, "text-xs", "mt-2", "font-medium"], [1, "mt-2", "text-sm", "text-slate-600", "dark:text-gray-400"], [1, "mt-3", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "p-3"], [1, "text-green-400", "font-medium"], [1, "mt-2"], ["type", "checkbox", 1, "sr-only", "peer", 3, "ngModelChange", "change", "ngModel", "disabled"], ["class", "mt-2 text-xs text-slate-600 dark:text-gray-400", 4, "ngIf"], ["class", "mt-2 text-xs text-yellow-400", 4, "ngIf"], [1, "mt-2", "text-xs", "text-slate-600", "dark:text-gray-400"], [1, "flex", "justify-between"], [1, "flex", "justify-between", "font-medium"], [1, "mt-2", "text-xs", "text-yellow-400"], ["class", "mb-3", 4, "ngIf"], [1, "mt-4", "bg-slate-50", "dark:bg-gray-900", "p-3", "rounded-lg", "border", "border-slate-200", "dark:border-gray-700"], [1, "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-2"], [1, "space-y-1"], ["class", "flex justify-between", 4, "ngIf"], [1, "border-t", "border-gray-700", "my-1", "pt-1", "flex", "justify-between", "font-medium"], [1, "text-slate-700", "dark:text-gray-300"], ["class", "text-green-400", 4, "ngIf"], [1, "mb-3"], ["for", "montoEfectivo", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], [1, "absolute", "inset-y-0", "left-0", "flex", "items-center", "pl-3", "pointer-events-none"], ["type", "number", "id", "montoEfectivo", "placeholder", "0.00", "min", "0", "step", "100", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "pl-8", "pr-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], ["for", "montoSinpe", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "number", "id", "montoSinpe", "placeholder", "0.00", "min", "0", "step", "100", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "pl-8", "pr-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], ["for", "referenceSinpe", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "text", "id", "referenceSinpe", "placeholder", "Ej: 123456789", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "px-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], ["for", "montoTarjeta", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "number", "id", "montoTarjeta", "placeholder", "0.00", "min", "0", "step", "100", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "pl-8", "pr-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], ["for", "referenceTarjeta", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["id", "referenceTarjeta", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "px-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], [3, "value", 4, "ngFor", "ngForOf"], [3, "value"], ["for", "montoTransferencia", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "number", "id", "montoTransferencia", "placeholder", "0.00", "min", "0", "step", "100", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "pl-8", "pr-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], ["for", "referenceTransferencia", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "text", "id", "referenceTransferencia", "placeholder", "Ej: TR-123456", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "px-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel"], ["for", "referenceGiftCard", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "text", "id", "referenceGiftCard", "placeholder", "Escanear o digitar c\xF3digo", 1, "flex-1", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "px-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "keydown.enter", "ngModel"], ["type", "button", 1, "px-4", "py-2", "bg-blue-600", "text-white", "rounded-lg", "hover:bg-blue-700", "disabled:opacity-50", "disabled:cursor-not-allowed", 3, "click", "disabled"], ["class", "text-xs mt-1 text-red-400", 4, "ngIf"], ["class", "text-xs mt-1 text-green-400", 4, "ngIf"], ["class", "mt-2", 4, "ngIf"], [1, "text-xs", "mt-1", "text-red-400"], [1, "text-xs", "mt-1", "text-green-400"], ["for", "montoGiftCard", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "number", "id", "montoGiftCard", "min", "0", "step", "100", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "pl-8", "pr-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "focus:border-transparent", 3, "ngModelChange", "ngModel", "max"], [1, "text-green-400"], [1, "text-yellow-400"], [1, "text-red-400"], [1, "p-3", "bg-blue-900", "text-blue-200", "rounded-lg"], [1, "text-sm"], [1, "inline-block", "animate-spin", "rounded-full", "h-5", "w-5", "border-t-2", "border-white", "border-r-2", "border-white", "border-b-2", "border-transparent", "mr-2"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M5 13l4 4L19 7"], ["aria-labelledby", "modal-title", 1, "fixed", "inset-0", "z-50", "overflow-y-auto"], [1, "inline-block", "align-bottom", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "text-left", "overflow-hidden", "shadow-xl", "transform", "transition-all", "sm:my-8", "sm:align-middle", "sm:max-w-5xl", "sm:w-full", "border", "border-gray-700", "relative", "z-[9999]"], ["type", "text", "placeholder", "Buscar por nombre o c\xF3digo", 1, "w-full", "bg-gray-700", "border", "border-gray-600", "rounded-lg", "py-2", "pl-10", "pr-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", 3, "ngModelChange", "input", "ngModel"], [1, "bg-slate-100", "dark:bg-gray-900", "sticky", "top-0"], ["class", "hover:bg-gray-750 cursor-pointer", 4, "ngFor", "ngForOf"], [1, "hover:bg-gray-750", "cursor-pointer"], [1, "px-3", "py-2", "text-sm", "text-slate-700", "dark:text-gray-300"], [1, "text-sky-600", "dark:text-sky-400", "hover:text-blue-300", "px-2", "py-1", "rounded-lg", 3, "click", "disabled"], ["colspan", "5", 1, "px-3", "py-4", "text-center", "text-slate-600", "dark:text-gray-400"], [1, "inline-block", "align-bottom", "bg-white", "rounded-lg", "text-left", "overflow-hidden", "shadow-xl", "transform", "transition-all", "sm:my-8", "sm:align-middle", "sm:max-w-md", "sm:w-full", "relative", "z-[9999]"], [1, "bg-white", "px-4", "pt-5", "pb-4", "sm:p-6"], ["id", "modal-title", 1, "text-lg", "leading-6", "font-medium", "text-gray-900"], [1, "px-3", "py-1", "bg-blue-600", "text-white", "rounded", "hover:bg-blue-700", "transition-colors", 3, "click"], ["type", "button", 1, "px-3", "py-1", "bg-gray-200", "text-gray-700", "rounded", "hover:bg-gray-300", "transition-colors", 3, "click"], ["id", "invoiceReceiptForPrinting", 2, "color", "black", "background-color", "white"], [2, "width", "70mm", "padding-left", "3mm", "font-family", "'Courier New', monospace", "font-size", "12px", "line-height", "1.2", "font-weight", "600", "color", "black"], [2, "text-align", "center", "margin-bottom", "10px"], [2, "font-size", "14px", "font-weight", "bold"], [2, "border-bottom", "1px dashed #000", "margin", "10px 0"], [2, "margin-bottom", "10px"], [1, "flex", "justify-center", "my-2"], ["id", "barcode"], [2, "display", "grid", "grid-template-columns", "32mm 10mm 13mm 15mm", "margin-bottom", "5px", "font-weight", "bold"], [2, "text-align", "center"], [2, "text-align", "right"], [2, "border-bottom", "1px dashed #000", "margin-bottom", "10px"], ["style", "display: grid; grid-template-columns: 32mm 10mm 13mm 15mm; margin-bottom: 5px;", 4, "ngFor", "ngForOf"], [2, "width", "100%", "margin-top", "10px"], ["style", "display: flex; justify-content: flex-start; margin-bottom: 5px;", 4, "ngIf"], [2, "display", "flex", "justify-content", "flex-start", "font-weight", "bold", "margin-top", "5px", "border-top", "1px dashed #000", "padding-top", "5px"], [2, "width", "25mm"], ["style", "width: 25mm; text-align: right;", 4, "ngIf"], ["style", "margin-top: 10px; border-top: 1px dashed #000; padding-top: 5px;", 4, "ngIf"], [2, "margin-top", "10px", "text-align", "center"], [2, "text-align", "center", "font-size", "11px", "margin-top", "10px"], ["class", "mt-4 pt-4 border-t border-gray-200", 4, "ngIf"], [2, "display", "grid", "grid-template-columns", "32mm 10mm 13mm 15mm", "margin-bottom", "5px"], [2, "white-space", "normal", "word-wrap", "break-word"], [2, "text-align", "right", "padding-right", "2mm"], [2, "display", "flex", "justify-content", "flex-start", "margin-bottom", "5px"], [2, "width", "25mm", "text-align", "right"], [2, "margin-top", "10px", "border-top", "1px dashed #000", "padding-top", "5px"], [2, "display", "flex", "justify-content", "flex-start", "font-weight", "bold"], ["style", "display: flex; justify-content: flex-start;", 4, "ngIf"], [2, "display", "flex", "justify-content", "flex-start"], [1, "mt-4", "pt-4", "border-t", "border-gray-200"], [1, "text-sm", "font-semibold", "text-gray-700", "mb-2"], ["class", "flex justify-between items-center mb-2", 3, "hidden", 4, "ngFor", "ngForOf"], [1, "flex", "justify-between", "items-center", "mb-2", 3, "hidden"], [1, "text-left"], [1, "text-sm", "font-mono", "text-gray-900"], [1, "text-xs", "text-gray-500"], ["type", "button", 1, "px-3", "py-1", "text-xs", "bg-gray-900", "text-white", "rounded", "hover:bg-black", "transition-colors", 3, "click"], ["aria-hidden", "true", 1, "fixed", "inset-0", "bg-slate-900/50", "dark:bg-black/70", "backdrop-blur-[1px]", "transition-opacity"], [1, "inline-block", "align-bottom", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "text-left", "overflow-hidden", "shadow-xl", "transform", "transition-all", "sm:my-8", "sm:align-middle", "sm:max-w-md", "sm:w-full", "border", "border-gray-700", "relative", "z-[9999]"], [1, "sm:flex", "sm:items-start"], [1, "mx-auto", "flex-shrink-0", "flex", "items-center", "justify-center", "h-12", "w-12", "rounded-full", "bg-red-100", "sm:mx-0", "sm:h-10", "sm:w-10"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", "aria-hidden", "true", 1, "h-6", "w-6", "text-red-600"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"], [1, "mt-3", "text-center", "sm:mt-0", "sm:ml-4", "sm:text-left"], ["id", "modal-title", 1, "text-lg", "leading-6", "font-medium", "text-sky-600", "dark:text-sky-400"], [1, "text-sm", "text-slate-700", "dark:text-gray-300"], [1, "font-bold"], [1, "app-card", "p-6"], [1, "grid", "grid-cols-1", "md:grid-cols-2", "gap-6"], ["for", "cedula", 1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400"], ["type", "text", "id", "cedula", "name", "cedula", "required", "", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "ngModel"], ["for", "nombre", 1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400"], ["type", "text", "id", "nombre", "name", "nombre", "required", "", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "ngModel"], [1, "space-y-2", "md:col-span-2"], ["for", "direccion", 1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400"], ["id", "direccion", "name", "direccion", "rows", "3", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "ngModel"], ["for", "telefono", 1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400"], ["type", "tel", "id", "telefono", "name", "telefono", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "ngModel"], ["for", "tipoCliente", 1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400"], ["id", "tipoCliente", "name", "tipoCliente", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "ngModel"], ["value", "", "disabled", "", "selected", ""], ["for", "limiteCredito", 1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400"], ["type", "number", "id", "limiteCredito", "name", "limiteCredito", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "ngModel"], ["for", "limiteCreditoDias", 1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400"], ["type", "number", "id", "limiteCreditoDias", "name", "limiteCreditoDias", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "ngModel"], [1, "mt-8", "flex", "flex-col", "sm:flex-row", "gap-4", "justify-end"], ["type", "button", 1, "px-6", "py-2", "app-btn-muted", 3, "click"], ["type", "button", 1, "px-6", "py-2", "bg-blue-600", "text-white", "rounded-lg", "hover:bg-blue-700", "transition-colors", "disabled:opacity-50", "disabled:cursor-not-allowed", 3, "click", "disabled"], [1, "overflow-x-auto", "bg-slate-50", "dark:bg-gray-900", "rounded-lg", "border", "border-slate-200", "dark:border-gray-700", "shadow-inner", "max-h-[60vh]"], [1, "w-full", "text-slate-700", "dark:text-gray-300", "table-fixed"], [1, "bg-slate-100", "dark:bg-gray-800", "text-sky-600", "dark:text-sky-400", "text-left"], [1, "px-4", "py-3", "text-sm", "font-medium"], [1, "px-4", "py-3", "text-sm", "font-medium", "text-right"], [1, "px-4", "py-3", "text-sm", "font-medium", "text-center"], ["class", "border-b border-gray-700 hover:bg-slate-100 dark:bg-gray-800", 4, "ngFor", "ngForOf"], ["type", "button", 1, "mt-3", "w-full", "inline-flex", "justify-center", "rounded-md", "border", "border-gray-700", "shadow-sm", "px-4", "py-2", "bg-slate-100", "dark:bg-gray-800", "text-base", "font-medium", "text-slate-600", "dark:text-gray-400", "hover:bg-gray-700", "focus:outline-none", "focus:ring-2", "focus:ring-offset-2", "focus:ring-gray-500", "sm:mt-0", "sm:ml-3", "sm:w-auto", "sm:text-sm", 3, "click"], [1, "border-b", "border-gray-700", "hover:bg-slate-100", "dark:bg-gray-800"], [1, "px-4", "py-3", "text-sm"], [1, "px-4", "py-3", "text-sm", "text-right"], [4, "ngIf", "ngIfElse"], [1, "px-4", "py-3", "text-sm", "text-center"], [1, "inline-flex", "items-center", "justify-center", "cursor-pointer"], ["type", "checkbox", 1, "sr-only", "peer", 3, "ngModelChange", "ngModel"], [1, "relative", "w-10", "h-5", "bg-gray-700", "peer-focus:outline-none", "peer-focus:ring-2", "peer-focus:ring-blue-500", "rounded-full", "peer", "peer-checked:after:translate-x-full", "rtl:peer-checked:after:-translate-x-full", "peer-checked:after:border-white", "after:content-['']", "after:absolute", "after:top-[2px]", "after:start-[2px]", "after:bg-white", "after:border-gray-300", "after:border", "after:rounded-full", "after:h-4", "after:w-4", "after:transition-all", "peer-checked:bg-blue-600"], ["type", "number", "min", "1", "step", "1", 1, "w-20", "bg-slate-50", "dark:bg-gray-700", "text-slate-700", "dark:text-gray-200", "text-right", "rounded", "px-2", "py-1", "border", "border-slate-300", "dark:border-gray-600", "focus:border-blue-500", "focus:ring-1", "focus:ring-blue-500", 3, "ngModelChange", "ngModel", "max"], [1, "ml-1", "text-xs", "text-slate-500", "dark:text-gray-400"]], template: function NuevaFacturaComponent_Template(rf, ctx) {
     if (rf & 1) {
       const _r1 = \u0275\u0275getCurrentView();
       \u0275\u0275elementStart(0, "div", 4)(1, "div", 5)(2, "div", 6)(3, "div")(4, "h1", 7);
@@ -56759,113 +57826,131 @@ ${detalle}`);
       \u0275\u0275element(47, "path", 20);
       \u0275\u0275elementEnd();
       \u0275\u0275text(48, " Buscar Producto ");
-      \u0275\u0275elementEnd()()();
+      \u0275\u0275elementEnd();
       \u0275\u0275namespaceHTML();
-      \u0275\u0275elementStart(49, "div", 36)(50, "table", 37)(51, "thead", 38)(52, "tr")(53, "th", 39);
-      \u0275\u0275text(54, "C\xF3digo");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(55, "th", 39);
-      \u0275\u0275text(56, "Producto");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(57, "th", 39);
-      \u0275\u0275text(58, "Precio");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(59, "th", 39);
-      \u0275\u0275text(60, "Disponible");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(61, "th", 39);
-      \u0275\u0275text(62, "Cantidad");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(63, "th", 39);
-      \u0275\u0275text(64, "Desc. %");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(65, "th", 39);
-      \u0275\u0275text(66, "Subtotal");
-      \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(67, "th", 39);
-      \u0275\u0275text(68, "Acciones");
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(69, "tbody");
-      \u0275\u0275template(70, NuevaFacturaComponent_tr_70_Template, 23, 16, "tr", 40)(71, NuevaFacturaComponent_tr_71_Template, 19, 19, "tr", 41)(72, NuevaFacturaComponent_tr_72_Template, 8, 0, "tr", 42);
-      \u0275\u0275elementEnd()()();
-      \u0275\u0275elementStart(73, "div", 43);
-      \u0275\u0275text(74, " Total de productos: ");
-      \u0275\u0275elementStart(75, "span", 44);
-      \u0275\u0275text(76);
-      \u0275\u0275elementEnd()()()();
-      \u0275\u0275elementStart(77, "div", 45)(78, "div", 46)(79, "h2", 47);
+      \u0275\u0275elementStart(49, "button", 36);
+      \u0275\u0275listener("click", function NuevaFacturaComponent_Template_button_click_49_listener() {
+        \u0275\u0275restoreView(_r1);
+        return \u0275\u0275resetView(ctx.openSellGiftCardModal());
+      });
       \u0275\u0275namespaceSVG();
-      \u0275\u0275elementStart(80, "svg", 16);
-      \u0275\u0275element(81, "path", 48);
+      \u0275\u0275elementStart(50, "svg", 19);
+      \u0275\u0275element(51, "path", 37);
       \u0275\u0275elementEnd();
-      \u0275\u0275text(82, " Resumen de Factura ");
+      \u0275\u0275text(52, " Vender Gift Card ");
+      \u0275\u0275elementEnd()()();
+      \u0275\u0275namespaceHTML();
+      \u0275\u0275elementStart(53, "div", 38)(54, "table", 39)(55, "thead", 40)(56, "tr")(57, "th", 41);
+      \u0275\u0275text(58, "C\xF3digo");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(59, "th", 41);
+      \u0275\u0275text(60, "Producto");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(61, "th", 41);
+      \u0275\u0275text(62, "Precio");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(63, "th", 41);
+      \u0275\u0275text(64, "Disponible");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(65, "th", 41);
+      \u0275\u0275text(66, "Cantidad");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(67, "th", 41);
+      \u0275\u0275text(68, "Desc. %");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(69, "th", 41);
+      \u0275\u0275text(70, "Subtotal");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(71, "th", 41);
+      \u0275\u0275text(72, "Acciones");
+      \u0275\u0275elementEnd()()();
+      \u0275\u0275elementStart(73, "tbody");
+      \u0275\u0275template(74, NuevaFacturaComponent_tr_74_Template, 23, 14, "tr", 42)(75, NuevaFacturaComponent_tr_75_Template, 19, 19, "tr", 43)(76, NuevaFacturaComponent_tr_76_Template, 8, 0, "tr", 44);
+      \u0275\u0275elementEnd()()();
+      \u0275\u0275elementStart(77, "div", 45);
+      \u0275\u0275text(78, " Total de productos: ");
+      \u0275\u0275elementStart(79, "span", 46);
+      \u0275\u0275text(80);
+      \u0275\u0275elementEnd()()()();
+      \u0275\u0275elementStart(81, "div", 47)(82, "div", 48)(83, "h2", 49);
+      \u0275\u0275namespaceSVG();
+      \u0275\u0275elementStart(84, "svg", 16);
+      \u0275\u0275element(85, "path", 50);
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(86, " Resumen de Factura ");
       \u0275\u0275elementEnd();
       \u0275\u0275namespaceHTML();
-      \u0275\u0275elementStart(83, "div", 49)(84, "div", 50)(85, "span", 10);
-      \u0275\u0275text(86, "Subtotal:");
+      \u0275\u0275elementStart(87, "div", 51)(88, "div", 52)(89, "span", 10);
+      \u0275\u0275text(90, "Subtotal:");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(87, "span", 51);
-      \u0275\u0275text(88);
-      \u0275\u0275pipe(89, "number");
+      \u0275\u0275elementStart(91, "span", 53);
+      \u0275\u0275text(92);
+      \u0275\u0275pipe(93, "number");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(90, "div", 52)(91, "span", 10);
-      \u0275\u0275text(92, "Descuento (%):");
+      \u0275\u0275elementStart(94, "div", 54)(95, "span", 10);
+      \u0275\u0275text(96, "Descuento (%):");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(93, "div", 53)(94, "input", 54);
-      \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_Template_input_ngModelChange_94_listener($event) {
+      \u0275\u0275elementStart(97, "div", 55)(98, "input", 56);
+      \u0275\u0275twoWayListener("ngModelChange", function NuevaFacturaComponent_Template_input_ngModelChange_98_listener($event) {
         \u0275\u0275restoreView(_r1);
         \u0275\u0275twoWayBindingSet(ctx.discount, $event) || (ctx.discount = $event);
         return \u0275\u0275resetView($event);
       });
-      \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_Template_input_ngModelChange_94_listener() {
+      \u0275\u0275listener("ngModelChange", function NuevaFacturaComponent_Template_input_ngModelChange_98_listener() {
         \u0275\u0275restoreView(_r1);
         return \u0275\u0275resetView(ctx.calculateTotals());
       });
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(95, "span", 51);
-      \u0275\u0275text(96, "%");
+      \u0275\u0275elementStart(99, "span", 53);
+      \u0275\u0275text(100, "%");
       \u0275\u0275elementEnd()()();
-      \u0275\u0275template(97, NuevaFacturaComponent_div_97_Template, 6, 3, "div", 55);
-      \u0275\u0275elementStart(98, "div", 56)(99, "div", 57)(100, "span", 58);
-      \u0275\u0275text(101, "Total:");
+      \u0275\u0275template(101, NuevaFacturaComponent_div_101_Template, 6, 3, "div", 57);
+      \u0275\u0275elementStart(102, "div", 58)(103, "div", 59)(104, "span", 60);
+      \u0275\u0275text(105, "Total:");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(102, "span", 59);
-      \u0275\u0275text(103);
-      \u0275\u0275pipe(104, "number");
+      \u0275\u0275elementStart(106, "span", 61);
+      \u0275\u0275text(107);
+      \u0275\u0275pipe(108, "number");
       \u0275\u0275elementEnd()()()();
-      \u0275\u0275elementStart(105, "div", 60);
-      \u0275\u0275template(106, NuevaFacturaComponent_button_106_Template, 5, 1, "button", 61)(107, NuevaFacturaComponent_button_107_Template, 5, 3, "button", 61);
-      \u0275\u0275elementStart(108, "button", 62);
-      \u0275\u0275listener("click", function NuevaFacturaComponent_Template_button_click_108_listener() {
+      \u0275\u0275elementStart(109, "div", 62);
+      \u0275\u0275template(110, NuevaFacturaComponent_button_110_Template, 5, 1, "button", 63)(111, NuevaFacturaComponent_button_111_Template, 5, 3, "button", 63);
+      \u0275\u0275elementStart(112, "button", 64);
+      \u0275\u0275listener("click", function NuevaFacturaComponent_Template_button_click_112_listener() {
         \u0275\u0275restoreView(_r1);
         return \u0275\u0275resetView(ctx.cancelInvoice());
       });
       \u0275\u0275namespaceSVG();
-      \u0275\u0275elementStart(109, "svg", 63);
-      \u0275\u0275element(110, "path", 64);
-      \u0275\u0275elementEnd();
-      \u0275\u0275text(111, " Cancelar ");
-      \u0275\u0275elementEnd();
-      \u0275\u0275namespaceHTML();
-      \u0275\u0275elementStart(112, "button", 65);
-      \u0275\u0275namespaceSVG();
-      \u0275\u0275elementStart(113, "svg", 63);
+      \u0275\u0275elementStart(113, "svg", 65);
       \u0275\u0275element(114, "path", 66);
       \u0275\u0275elementEnd();
-      \u0275\u0275text(115, " Volver a opciones de facturaci\xF3n ");
+      \u0275\u0275text(115, " Cancelar ");
+      \u0275\u0275elementEnd();
+      \u0275\u0275namespaceHTML();
+      \u0275\u0275elementStart(116, "button", 67);
+      \u0275\u0275namespaceSVG();
+      \u0275\u0275elementStart(117, "svg", 65);
+      \u0275\u0275element(118, "path", 68);
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(119, " Volver a opciones de facturaci\xF3n ");
       \u0275\u0275elementEnd()();
       \u0275\u0275namespaceHTML();
-      \u0275\u0275elementStart(116, "div", 67);
-      \u0275\u0275template(117, NuevaFacturaComponent_p_117_Template, 4, 0, "p", 68)(118, NuevaFacturaComponent_p_118_Template, 4, 0, "p", 69);
+      \u0275\u0275elementStart(120, "div", 69);
+      \u0275\u0275template(121, NuevaFacturaComponent_p_121_Template, 4, 0, "p", 70)(122, NuevaFacturaComponent_p_122_Template, 4, 0, "p", 71);
       \u0275\u0275elementEnd()()()()();
-      \u0275\u0275template(119, NuevaFacturaComponent_div_119_Template, 43, 3, "div", 70)(120, NuevaFacturaComponent_div_120_Template, 66, 20, "div", 70)(121, NuevaFacturaComponent_div_121_Template, 36, 3, "div", 71)(122, NuevaFacturaComponent_div_122_Template, 77, 27, "div", 70);
-      \u0275\u0275element(123, "iframe", 72, 1);
-      \u0275\u0275template(125, NuevaFacturaComponent_div_125_Template, 20, 1, "div", 70)(126, NuevaFacturaComponent_div_126_Template, 50, 9, "div", 70)(127, NuevaFacturaComponent_div_127_Template, 34, 1, "div", 70);
+      \u0275\u0275template(123, NuevaFacturaComponent_div_123_Template, 43, 3, "div", 72)(124, NuevaFacturaComponent_div_124_Template, 49, 7, "div", 72)(125, NuevaFacturaComponent_div_125_Template, 73, 21, "div", 72)(126, NuevaFacturaComponent_div_126_Template, 36, 3, "div", 73)(127, NuevaFacturaComponent_div_127_Template, 78, 28, "div", 72);
+      \u0275\u0275elementStart(128, "app-gift-card-share", 74);
+      \u0275\u0275listener("closed", function NuevaFacturaComponent_Template_app_gift_card_share_closed_128_listener() {
+        \u0275\u0275restoreView(_r1);
+        return \u0275\u0275resetView(ctx.closeGiftCardShare());
+      });
+      \u0275\u0275elementEnd();
+      \u0275\u0275element(129, "iframe", 75, 1);
+      \u0275\u0275template(131, NuevaFacturaComponent_div_131_Template, 20, 1, "div", 72)(132, NuevaFacturaComponent_div_132_Template, 50, 9, "div", 72)(133, NuevaFacturaComponent_div_133_Template, 34, 1, "div", 72);
       \u0275\u0275elementEnd();
     }
     if (rf & 2) {
       \u0275\u0275advance(10);
-      \u0275\u0275textInterpolate1("Fecha: ", \u0275\u0275pipeBind2(11, 29, ctx.currentDate, "dd/MM/yyyy"), "");
+      \u0275\u0275textInterpolate1("Fecha: ", \u0275\u0275pipeBind2(11, 34, ctx.currentDate, "dd/MM/yyyy"), "");
       \u0275\u0275advance(14);
       \u0275\u0275property("ngIf", ctx.selectedClient);
       \u0275\u0275advance();
@@ -56881,6 +57966,8 @@ ${detalle}`);
       \u0275\u0275property("ngIf", ctx.barcodeInput);
       \u0275\u0275advance();
       \u0275\u0275property("disabled", ctx.esDevolucion);
+      \u0275\u0275advance(4);
+      \u0275\u0275property("disabled", ctx.esDevolucion);
       \u0275\u0275advance(25);
       \u0275\u0275property("ngForOf", ctx.items);
       \u0275\u0275advance();
@@ -56890,19 +57977,19 @@ ${detalle}`);
       \u0275\u0275advance(4);
       \u0275\u0275textInterpolate(ctx.items.length);
       \u0275\u0275advance(12);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(89, 32, ctx.subtotal), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(93, 37, ctx.subtotal), "");
       \u0275\u0275advance(6);
       \u0275\u0275twoWayProperty("ngModel", ctx.discount);
       \u0275\u0275advance(3);
       \u0275\u0275property("ngIf", ctx.calculaiva);
       \u0275\u0275advance(6);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(104, 34, ctx.total), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(108, 39, ctx.total), "");
       \u0275\u0275advance(3);
       \u0275\u0275property("ngIf", !ctx.esDevolucion);
       \u0275\u0275advance();
       \u0275\u0275property("ngIf", ctx.esDevolucion);
       \u0275\u0275advance(5);
-      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(36, _c32));
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(41, _c32));
       \u0275\u0275advance(5);
       \u0275\u0275property("ngIf", !ctx.selectedClient);
       \u0275\u0275advance();
@@ -56910,11 +57997,15 @@ ${detalle}`);
       \u0275\u0275advance();
       \u0275\u0275property("ngIf", ctx.showClientModal);
       \u0275\u0275advance();
+      \u0275\u0275property("ngIf", ctx.showSellGiftCardModal);
+      \u0275\u0275advance();
       \u0275\u0275property("ngIf", ctx.showPaymentModal);
       \u0275\u0275advance();
       \u0275\u0275property("ngIf", ctx.showProductModal);
       \u0275\u0275advance();
       \u0275\u0275property("ngIf", ctx.showInvoiceReceiptModal);
+      \u0275\u0275advance();
+      \u0275\u0275property("show", ctx.showGiftCardShare)("giftCard", ctx.giftCardToShare)("companyName", ctx.companyName);
       \u0275\u0275advance(3);
       \u0275\u0275property("ngIf", ctx.showProductNotFoundModal);
       \u0275\u0275advance();
@@ -56922,12 +58013,12 @@ ${detalle}`);
       \u0275\u0275advance();
       \u0275\u0275property("ngIf", ctx.showDevolucionModal);
     }
-  }, dependencies: [CommonModule, NgClass, NgForOf, NgIf, UpperCasePipe, DecimalPipe, DatePipe, FormsModule, NgSelectOption, \u0275NgSelectMultipleOption, DefaultValueAccessor, NumberValueAccessor, CheckboxControlValueAccessor, SelectControlValueAccessor, NgControlStatus, RequiredValidator, MinValidator, MaxValidator, NgModel, RouterModule, RouterLink], encapsulation: 2 });
+  }, dependencies: [CommonModule, NgClass, NgForOf, NgIf, UpperCasePipe, DecimalPipe, DatePipe, FormsModule, NgSelectOption, \u0275NgSelectMultipleOption, DefaultValueAccessor, NumberValueAccessor, CheckboxControlValueAccessor, SelectControlValueAccessor, NgControlStatus, RequiredValidator, MinValidator, MaxValidator, NgModel, RouterModule, RouterLink, GiftCardShareComponent], encapsulation: 2 });
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(NuevaFacturaComponent, [{
     type: Component,
-    args: [{ selector: "app-nueva-factura", standalone: true, imports: [CommonModule, FormsModule, RouterModule], template: `<div class="app-shell p-4">\r
+    args: [{ selector: "app-nueva-factura", standalone: true, imports: [CommonModule, FormsModule, RouterModule, GiftCardShareComponent], template: `<div class="app-shell p-4">\r
   <div class="max-w-8xl mx-auto">\r
     <!-- Header mejorado -->\r
     <div class="flex justify-between items-center mb-6 app-card p-4 shadow-lg border-l-4 border-sky-600 dark:border-sky-500">\r
@@ -57056,6 +58147,15 @@ ${detalle}`);
                 </svg>\r
                 Buscar Producto\r
               </button>\r
+              <button\r
+                (click)="openSellGiftCardModal()"\r
+                [disabled]="esDevolucion"\r
+                class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed">\r
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">\r
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />\r
+                </svg>\r
+                Vender Gift Card\r
+              </button>\r
             </div>\r
           </div>\r
           <div class="overflow-x-auto bg-slate-100 dark:bg-gray-800 rounded-lg border border-gray-700 shadow-inner">\r
@@ -57087,20 +58187,22 @@ ${detalle}`);
                       min="0">\r
                   </td>\r
                   <td class="px-4 py-3">\r
-                    <span class="px-2 py-1 rounded-full text-xs font-medium" [ngClass]="{\r
+                    <span *ngIf="!item.isGiftCardSale" class="px-2 py-1 rounded-full text-xs font-medium" [ngClass]="{\r
                       'bg-green-900 text-green-200': item.stock > 10,\r
                       'bg-yellow-900 text-yellow-200': item.stock > 0 && item.stock <= 10,\r
                       'bg-red-900 text-red-200': item.stock <= 0\r
                     }">{{item.stock}}</span>\r
+                    <span *ngIf="item.isGiftCardSale" class="px-2 py-1 rounded-full text-xs font-medium bg-purple-900 text-purple-200">Gift Card</span>\r
                   </td>\r
                   <td class="px-4 py-3">\r
                     <div class="flex items-center space-x-2">\r
-                      <input \r
-                        type="number" \r
-                        [(ngModel)]="item.quantity" \r
+                      <input\r
+                        type="number"\r
+                        [(ngModel)]="item.quantity"\r
                         (keydown.enter)="focusNextRow(i)"\r
                         placeholder="Cant."\r
                         (ngModelChange)="calculateTotals()"\r
+                        [disabled]="item.isGiftCardSale"\r
                         class="w-16 bg-gray-700 text-center rounded px-2 py-1 border border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"\r
                         min="1"\r
                         [max]="item.stock">\r
@@ -57108,11 +58210,12 @@ ${detalle}`);
                   </td>\r
                   <!-- Discount column -->\r
                   <td class="px-4 py-3">\r
-                    <input \r
-                      type="number" \r
-                      [(ngModel)]="item.discount" \r
+                    <input\r
+                      type="number"\r
+                      [(ngModel)]="item.discount"\r
                       (ngModelChange)="calculateTotals()"\r
                       placeholder="0%"\r
+                      [disabled]="item.isGiftCardSale"\r
                       class="w-16 bg-gray-700 text-center rounded px-2 py-1 border border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"\r
                       min="0"\r
                       max="100">\r
@@ -57397,6 +58500,106 @@ ${detalle}`);
     </div>\r
   </div>\r
 \r
+<!-- Sell Gift Card Modal -->\r
+  <div *ngIf="showSellGiftCardModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">\r
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">\r
+      <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="closeSellGiftCardModal()"></div>\r
+      <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-700 relative z-[9999]">\r
+        <div class="bg-slate-100 dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6">\r
+          <div class="flex justify-between items-center mb-4">\r
+            <h3 class="text-xl leading-6 font-medium text-sky-600 dark:text-sky-400" id="modal-title">Vender Gift Card</h3>\r
+            <button type="button" class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors" (click)="closeSellGiftCardModal()">\r
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 dark:text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">\r
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />\r
+              </svg>\r
+            </button>\r
+          </div>\r
+\r
+          <!-- Physical card mockup -->\r
+          <div class="relative rounded-2xl p-5 mb-5 text-white shadow-lg overflow-hidden bg-gradient-to-br from-purple-600 to-indigo-700">\r
+            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10"></div>\r
+            <div class="absolute -right-2 top-10 w-16 h-16 rounded-full bg-white/5"></div>\r
+            <div class="relative flex justify-between items-start mb-6">\r
+              <span class="text-xs font-semibold uppercase tracking-widest text-white/80">Gift Card</span>\r
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor">\r
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v13m0-13V6a2 2 0 10-2-2c0 1.1 2 2 2 2zm0 0V6a2 2 0 112 2c0-1.1-2 2-2-2zm-9 6h18M5 8h14a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2v-9a2 2 0 012-2z" />\r
+              </svg>\r
+            </div>\r
+\r
+            <div class="relative mb-5">\r
+              <label for="sellGiftCardCode" class="block text-[10px] font-medium uppercase tracking-wide text-white/70 mb-1">N\xFAmero de tarjeta</label>\r
+              <div class="flex items-center space-x-2">\r
+                <input\r
+                  type="text"\r
+                  id="sellGiftCardCode"\r
+                  [(ngModel)]="sellGiftCardCode"\r
+                  class="flex-1 min-w-0 bg-transparent border-0 border-b border-white/30 rounded-none py-1 px-0 font-mono text-lg tracking-[0.2em] text-white placeholder-white/40 focus:outline-none focus:ring-0 focus:border-white"\r
+                  placeholder="\u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 \u2022\u2022">\r
+                <button\r
+                  type="button"\r
+                  (click)="generateGiftCardCode()"\r
+                  [disabled]="isGeneratingGiftCardCode"\r
+                  class="shrink-0 px-3 py-1.5 bg-white/15 text-white text-xs rounded-lg hover:bg-white/25 disabled:opacity-50 whitespace-nowrap transition-colors">\r
+                  Generar\r
+                </button>\r
+              </div>\r
+            </div>\r
+\r
+            <div class="relative flex justify-between items-end gap-4">\r
+              <div class="min-w-0">\r
+                <label for="sellGiftCardExpiresAt" class="block text-[10px] font-medium uppercase tracking-wide text-white/70 mb-1">Vence</label>\r
+                <input\r
+                  type="date"\r
+                  id="sellGiftCardExpiresAt"\r
+                  [(ngModel)]="sellGiftCardExpiresAt"\r
+                  class="bg-transparent border-0 py-0 px-0 text-sm text-white [color-scheme:dark] focus:outline-none focus:ring-0">\r
+              </div>\r
+              <div class="text-right">\r
+                <label for="sellGiftCardAmount" class="block text-[10px] font-medium uppercase tracking-wide text-white/70 mb-1">Saldo</label>\r
+                <div class="flex items-center justify-end">\r
+                  <span class="text-white/80 mr-1">\u20A1</span>\r
+                  <input\r
+                    type="number"\r
+                    id="sellGiftCardAmount"\r
+                    [(ngModel)]="sellGiftCardAmount"\r
+                    class="w-24 bg-transparent border-0 border-b border-white/30 rounded-none py-1 px-0 text-right text-xl font-bold text-white placeholder-white/40 focus:outline-none focus:ring-0 focus:border-white"\r
+                    min="1"\r
+                    step="100">\r
+                </div>\r
+              </div>\r
+            </div>\r
+          </div>\r
+\r
+          <div class="space-y-3">\r
+            <div>\r
+              <label for="sellGiftCardDetail" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Detalle (opcional)</label>\r
+              <textarea\r
+                id="sellGiftCardDetail"\r
+                [(ngModel)]="sellGiftCardDetail"\r
+                rows="2"\r
+                class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"\r
+                placeholder="Ej: Para Mar\xEDa, cumplea\xF1os"></textarea>\r
+            </div>\r
+            <p *ngIf="sellGiftCardError" class="text-xs text-red-400">{{ sellGiftCardError }}</p>\r
+          </div>\r
+        </div>\r
+        <div class="bg-slate-100 dark:bg-gray-900 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t border-slate-200 dark:border-gray-800">\r
+          <button type="button"\r
+            [disabled]="isValidatingGiftCardSale"\r
+            class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-purple-600 text-base font-medium text-white hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50"\r
+            (click)="addGiftCardSale()">\r
+            Agregar a la Factura\r
+          </button>\r
+          <button type="button"\r
+            class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-700 shadow-sm px-4 py-2 bg-slate-100 dark:bg-gray-800 text-base font-medium text-slate-700 dark:text-gray-300 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"\r
+            (click)="closeSellGiftCardModal()">\r
+            Cancelar\r
+          </button>\r
+        </div>\r
+      </div>\r
+    </div>\r
+  </div>\r
+\r
 <!-- Payment Modal -->\r
   <div *ngIf="showPaymentModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">\r
     <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">\r
@@ -57628,9 +58831,9 @@ ${detalle}`);
               </label>\r
           \r
               <label class="relative flex items-center justify-center cursor-pointer">\r
-                <input \r
-                  type="checkbox" \r
-                  [(ngModel)]="metodoPagoTransferencia" \r
+                <input\r
+                  type="checkbox"\r
+                  [(ngModel)]="metodoPagoTransferencia"\r
                   class="sr-only peer"\r
                   (change)="onPaymentMethodChange('transferencia')">\r
                 <div class="w-full py-3 bg-slate-100 dark:bg-gray-800 border-2 border-gray-700 rounded-lg peer-checked:border-blue-500 peer-checked:bg-blue-900 flex flex-col items-center justify-center">\r
@@ -57640,10 +58843,24 @@ ${detalle}`);
                   <span class="mt-1 text-sm text-slate-700 dark:text-gray-300">Transferencia Bancaria</span>\r
                 </div>\r
               </label>\r
+\r
+              <label class="relative flex items-center justify-center cursor-pointer">\r
+                <input\r
+                  type="checkbox"\r
+                  [(ngModel)]="metodoPagoGiftCard"\r
+                  class="sr-only peer"\r
+                  (change)="onPaymentMethodChange('giftcard')">\r
+                <div class="w-full py-3 bg-slate-100 dark:bg-gray-800 border-2 border-gray-700 rounded-lg peer-checked:border-blue-500 peer-checked:bg-blue-900 flex flex-col items-center justify-center">\r
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-600 dark:text-gray-400 peer-checked:text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">\r
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />\r
+                  </svg>\r
+                  <span class="mt-1 text-sm text-slate-700 dark:text-gray-300">Gift Card</span>\r
+                </div>\r
+              </label>\r
             </div>\r
           </div>\r
 \r
-          <div *ngIf="(selectedClient.customertype.toLowerCase() !== 'cr\xE9dito' || payAsContado || (usarSaldoAFavor && totalConSaldo > 0) ) && (metodoPagoEfectivo || metodoPagoSinpe || metodoPagoTarjeta || metodoPagoTransferencia)" class="mb-4">\r
+          <div *ngIf="(selectedClient.customertype.toLowerCase() !== 'cr\xE9dito' || payAsContado || (usarSaldoAFavor && totalConSaldo > 0) ) && (metodoPagoEfectivo || metodoPagoSinpe || metodoPagoTarjeta || metodoPagoTransferencia || metodoPagoGiftCard)" class="mb-4">\r
             <div *ngIf="metodoPagoEfectivo" class="mb-3">\r
               <label for="montoEfectivo" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Monto en Efectivo</label>\r
               <div class="relative">\r
@@ -57742,6 +58959,48 @@ ${detalle}`);
                   placeholder="Ej: TR-123456">\r
               </div>\r
             </div>\r
+\r
+            <div *ngIf="metodoPagoGiftCard" class="mb-3">\r
+              <label for="referenceGiftCard" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">C\xF3digo de Gift Card</label>\r
+              <div class="flex space-x-2">\r
+                <input\r
+                  type="text"\r
+                  id="referenceGiftCard"\r
+                  [(ngModel)]="referenceGiftCard"\r
+                  (keydown.enter)="validarGiftCardRedencion()"\r
+                  class="flex-1 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"\r
+                  placeholder="Escanear o digitar c\xF3digo">\r
+                <button\r
+                  type="button"\r
+                  (click)="validarGiftCardRedencion()"\r
+                  [disabled]="isValidatingGiftCardRedeem || !referenceGiftCard"\r
+                  class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">\r
+                  Validar\r
+                </button>\r
+              </div>\r
+              <p *ngIf="giftCardRedeemError" class="text-xs mt-1 text-red-400">{{ giftCardRedeemError }}</p>\r
+              <p *ngIf="giftCardRedeemBalance !== null && !giftCardRedeemError" class="text-xs mt-1 text-green-400">\r
+                Saldo disponible: \u20A1{{ giftCardRedeemBalance | number }}\r
+              </p>\r
+              <div *ngIf="giftCardRedeemBalance !== null && !giftCardRedeemError" class="mt-2">\r
+                <label for="montoGiftCard" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Monto a Aplicar</label>\r
+                <div class="relative">\r
+                  <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">\r
+                    <span class="text-slate-600 dark:text-gray-400">\u20A1</span>\r
+                  </div>\r
+                  <input\r
+                    type="number"\r
+                    id="montoGiftCard"\r
+                    [(ngModel)]="montoGiftCard"\r
+                    (ngModelChange)="calcularTotalPagos()"\r
+                    class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 pl-8 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"\r
+                    min="0"\r
+                    [max]="giftCardRedeemBalance"\r
+                    step="100">\r
+                </div>\r
+              </div>\r
+            </div>\r
+\r
             <div class="mt-4 bg-slate-50 dark:bg-gray-900 p-3 rounded-lg border border-slate-200 dark:border-gray-700">\r
               <div class="text-sm font-medium text-sky-600 dark:text-sky-400 mb-2">Resumen de Pagos</div>\r
               <div class="space-y-1">\r
@@ -57760,6 +59019,10 @@ ${detalle}`);
                 <div *ngIf="metodoPagoTransferencia" class="flex justify-between">\r
                   <span class="text-slate-600 dark:text-gray-400">Transferencia:</span>\r
                   <span class="text-white">\u20A1{{ montoTransferencia | number }}</span>\r
+                </div>\r
+                <div *ngIf="metodoPagoGiftCard" class="flex justify-between">\r
+                  <span class="text-slate-600 dark:text-gray-400">Gift Card:</span>\r
+                  <span class="text-white">\u20A1{{ montoGiftCard | number }}</span>\r
                 </div>\r
                 <div class="border-t border-gray-700 my-1 pt-1 flex justify-between font-medium">\r
                   <span class="text-slate-700 dark:text-gray-300">Total pagado:</span>\r
@@ -58033,10 +59296,32 @@ ${detalle}`);
 \r
           </div>\r
         </div>\r
+\r
+        <div *ngIf="hasGiftCardSaleItems()" class="mt-4 pt-4 border-t border-gray-200">\r
+          <h4 class="text-sm font-semibold text-gray-700 mb-2">Gift Cards vendidas</h4>\r
+          <div *ngFor="let item of items" class="flex justify-between items-center mb-2" [hidden]="!item.isGiftCardSale">\r
+            <div class="text-left">\r
+              <p class="text-sm font-mono text-gray-900">{{ item.giftCardCode }}</p>\r
+              <p class="text-xs text-gray-500">\u20A1{{ item.price | number:'1.0-0' }}</p>\r
+            </div>\r
+            <button type="button"\r
+              class="px-3 py-1 text-xs bg-gray-900 text-white rounded hover:bg-black transition-colors"\r
+              (click)="openGiftCardShare(item)">\r
+              Compartir tarjeta\r
+            </button>\r
+          </div>\r
+        </div>\r
       </div>\r
     </div>\r
   </div>\r
 </div>\r
+\r
+<app-gift-card-share\r
+  [show]="showGiftCardShare"\r
+  [giftCard]="giftCardToShare"\r
+  [companyName]="companyName"\r
+  (closed)="closeGiftCardShare()">\r
+</app-gift-card-share>\r
 \r
 <!-- Hidden iframe for printing -->\r
 <iframe #printFrame style="display: none;"></iframe>\r
@@ -58312,11 +59597,11 @@ ${detalle}`);
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(NuevaFacturaComponent, { className: "NuevaFacturaComponent", filePath: "src/app/facturacion/nueva-factura/nueva-factura.component.ts", lineNumber: 15 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(NuevaFacturaComponent, { className: "NuevaFacturaComponent", filePath: "src/app/facturacion/nueva-factura/nueva-factura.component.ts", lineNumber: 16 });
 })();
 
 // src/app/facturacion/cierre-caja/cierre-caja.component.ts
-var _c04 = () => ["/facturacion-opciones"];
+var _c05 = () => ["/facturacion-opciones"];
 var _c14 = (a0, a1) => ({ "text-red-400": a0, "text-green-400": a1 });
 var _c24 = (a0, a1) => ({ "bg-green-900": a0, "bg-red-900": a1 });
 var _c33 = (a0, a1) => ({ "text-green-400": a0, "text-red-400": a1 });
@@ -59924,7 +61209,7 @@ var CierreCajaComponent = class _CierreCajaComponent {
       \u0275\u0275advance(4);
       \u0275\u0275twoWayProperty("ngModel", ctx.tipoCierre);
       \u0275\u0275advance(5);
-      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(48, _c04));
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(48, _c05));
       \u0275\u0275advance(11);
       \u0275\u0275twoWayProperty("ngModel", ctx.fechaInicial);
       \u0275\u0275advance(19);
@@ -60673,7 +61958,7 @@ var AuthGuard = class _AuthGuard {
 })();
 
 // src/app/clientes/clientes-opciones/clientes-opciones.component.ts
-var _c05 = () => ["/clientes-opciones/crear-cliente"];
+var _c06 = () => ["/clientes-opciones/crear-cliente"];
 var _c15 = () => ["/clientes-opciones/lista-clientes"];
 var _c25 = () => ["/dashboard"];
 var ClientesOpcionesComponent = class _ClientesOpcionesComponent {
@@ -60719,7 +62004,7 @@ var ClientesOpcionesComponent = class _ClientesOpcionesComponent {
     }
     if (rf & 2) {
       \u0275\u0275advance(5);
-      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(3, _c05));
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(3, _c06));
       \u0275\u0275advance(9);
       \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(4, _c15));
       \u0275\u0275advance(10);
@@ -60780,7 +62065,7 @@ var ClientesOpcionesComponent = class _ClientesOpcionesComponent {
 })();
 
 // src/app/clientes/crear-cliente/crear-cliente.component.ts
-var _c06 = () => ["/clientes-opciones"];
+var _c07 = () => ["/clientes-opciones"];
 function CrearClienteComponent_option_30_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "option", 27);
@@ -60901,7 +62186,7 @@ var CrearClienteComponent = class _CrearClienteComponent {
       \u0275\u0275advance(25);
       \u0275\u0275property("ngForOf", ctx.tiposClientes);
       \u0275\u0275advance(10);
-      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(4, _c06));
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(4, _c07));
       \u0275\u0275advance(2);
       \u0275\u0275property("disabled", ctx.clientesForm.invalid);
     }
@@ -61028,13 +62313,13 @@ var CrearClienteComponent = class _CrearClienteComponent {
 
 // src/app/clientes/lista-clientes/lista-clientes.component.ts
 var import_jsbarcode = __toESM(require_JsBarcode());
-var _c07 = ["printFrame"];
+var _c08 = ["printFrame"];
 var _c16 = () => ["/clientes-opciones"];
 var _c26 = (a0, a1) => ({ "bg-blue-900 text-blue-200": a0, "bg-yellow-900 text-yellow-200": a1 });
 var _c34 = (a0, a1) => ({ "text-red-400": a0, "text-green-400": a1 });
 var _c43 = (a0) => ({ "bg-slate-100 dark:bg-gray-800": a0 });
 var _c53 = (a0, a1, a2) => ({ "bg-green-900 text-green-200": a0, "bg-red-900 text-red-200": a1, "bg-yellow-900 text-yellow-200": a2 });
-var _c62 = (a0, a1, a2, a3, a4) => ({ "bg-green-900 text-green-200": a0, "bg-yellow-900 text-yellow-200": a1, "bg-purple-900 text-purple-200": a2, "bg-gray-700 text-blue-200": a3, "bg-blue-900 text-blue-700": a4 });
+var _c63 = (a0, a1, a2, a3, a4) => ({ "bg-green-900 text-green-200": a0, "bg-yellow-900 text-yellow-200": a1, "bg-purple-900 text-purple-200": a2, "bg-gray-700 text-blue-200": a3, "bg-blue-900 text-blue-700": a4 });
 function ListaClientesComponent_option_12_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "option", 35);
@@ -62114,7 +63399,7 @@ function ListaClientesComponent_div_56_tr_53_Template(rf, ctx) {
     \u0275\u0275advance();
     \u0275\u0275property("ngIf", transaction_r21.annulation);
     \u0275\u0275advance(2);
-    \u0275\u0275property("ngClass", \u0275\u0275pureFunction5(22, _c62, transaction_r21.doctype === "Factura Contado", transaction_r21.doctype === "Factura Cr\xE9dito", transaction_r21.doctype === "Apartado", transaction_r21.doctype === "Recibo", transaction_r21.doctype === "NC"));
+    \u0275\u0275property("ngClass", \u0275\u0275pureFunction5(22, _c63, transaction_r21.doctype === "Factura Contado", transaction_r21.doctype === "Factura Cr\xE9dito", transaction_r21.doctype === "Apartado", transaction_r21.doctype === "Recibo", transaction_r21.doctype === "NC"));
     \u0275\u0275advance();
     \u0275\u0275textInterpolate1(" ", ctx_r4.getDocumentTypeLabel(transaction_r21.doctype), " ");
     \u0275\u0275advance(2);
@@ -63037,6 +64322,7 @@ var ListaClientesComponent = class _ListaClientesComponent {
         this.selectedDocuments = paymentsToApply;
         console.log("Pagos a aplicar:", paymentsToApply);
         const consecutive = yield this.supabase.getSequenceByCompany("Recibo", this.companyId);
+        yield this.supabase.updateSequenceByCompany("Recibo", this.companyId);
         const formattedId = "RE-" + String(consecutive).padStart(9, "0");
         this.paymentNumber = formattedId;
         const result = yield this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedClient.customerid, this.companyId);
@@ -63063,7 +64349,6 @@ var ListaClientesComponent = class _ListaClientesComponent {
         if (this.transferPaymentAmount > 0) {
           const resultPayment = yield this.supabase.createPaymentSplitByCompany(result, "Transferencia", this.transferPaymentAmount, this.companyId, "");
         }
-        const updateSequence = yield this.supabase.updateSequenceByCompany("Recibo", this.companyId);
         this.generatePaymentReport();
         alert("Pago aplicado con \xE9xito");
       } catch (error) {
@@ -63607,7 +64892,7 @@ var ListaClientesComponent = class _ListaClientesComponent {
   };
   static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ListaClientesComponent, selectors: [["app-lista-clientes"]], viewQuery: function ListaClientesComponent_Query(rf, ctx) {
     if (rf & 1) {
-      \u0275\u0275viewQuery(_c07, 5);
+      \u0275\u0275viewQuery(_c08, 5);
     }
     if (rf & 2) {
       let _t;
@@ -64913,7 +66198,7 @@ var ListaClientesComponent = class _ListaClientesComponent {
 })();
 
 // src/app/inventario/inventario-opciones/inventario-opciones/inventario-opciones.component.ts
-var _c08 = () => ["/inventario-opciones/creacion-articulo"];
+var _c09 = () => ["/inventario-opciones/creacion-articulo"];
 var _c17 = () => ["/inventario-opciones/lista-articulos"];
 var _c27 = () => ["/inventario-opciones/inventario-disponible"];
 var _c35 = () => ["/dashboard"];
@@ -64972,7 +66257,7 @@ var InventarioOpcionesComponent = class _InventarioOpcionesComponent {
     }
     if (rf & 2) {
       \u0275\u0275advance(5);
-      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(4, _c08));
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(4, _c09));
       \u0275\u0275advance(9);
       \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(5, _c17));
       \u0275\u0275advance(9);
@@ -65049,7 +66334,7 @@ var InventarioOpcionesComponent = class _InventarioOpcionesComponent {
 
 // src/app/inventario/creacion-articulo/creacion-articulo.component.ts
 var import_jsbarcode2 = __toESM(require_JsBarcode());
-var _c09 = ["printFrame"];
+var _c010 = ["printFrame"];
 var _c18 = ["barcodeElement"];
 var _c28 = () => ["/inventario-opciones"];
 function CreacionArticuloComponent_div_21_Template(rf, ctx) {
@@ -65358,7 +66643,7 @@ var CreacionArticuloComponent = class _CreacionArticuloComponent {
   };
   static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _CreacionArticuloComponent, selectors: [["app-creacion-articulo"]], viewQuery: function CreacionArticuloComponent_Query(rf, ctx) {
     if (rf & 1) {
-      \u0275\u0275viewQuery(_c09, 5);
+      \u0275\u0275viewQuery(_c010, 5);
       \u0275\u0275viewQuery(_c18, 5);
     }
     if (rf & 2) {
@@ -65718,7 +67003,7 @@ var CreacionArticuloComponent = class _CreacionArticuloComponent {
 })();
 
 // src/app/inventario/inventario-disponible/inventario-disponible.component.ts
-var _c010 = () => ["/inventario-opciones"];
+var _c011 = () => ["/inventario-opciones"];
 var _c19 = (a0, a1, a2) => ({ "bg-green-900 text-green-200": a0, "bg-red-900 text-red-200": a1, "bg-yellow-900 text-yellow-200": a2 });
 var _c29 = (a0, a1) => ({ "bg-green-900 text-green-200": a0, "bg-red-900 text-red-200": a1 });
 function InventarioDisponibleComponent_tr_53_Template(rf, ctx) {
@@ -66811,7 +68096,7 @@ var InventarioDisponibleComponent = class _InventarioDisponibleComponent {
       \u0275\u0275advance();
       \u0275\u0275property("ngIf", ctx.filteredInventario.length === 0);
       \u0275\u0275advance(2);
-      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(11, _c010));
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(11, _c011));
       \u0275\u0275advance(4);
       \u0275\u0275property("ngIf", ctx.showMovementsModal);
       \u0275\u0275advance();
@@ -67437,7 +68722,7 @@ var InventarioDisponibleComponent = class _InventarioDisponibleComponent {
 
 // src/app/inventario/lista-articulos/lista-articulos.component.ts
 var import_jsbarcode3 = __toESM(require_JsBarcode());
-var _c011 = ["printFrame"];
+var _c012 = ["printFrame"];
 var _c110 = ["barcodeElement"];
 var _c210 = () => ["/inventario-opciones"];
 var _c36 = (a0, a1) => ({ "bg-green-900 text-green-200": a0, "bg-red-900 text-red-200": a1 });
@@ -68080,7 +69365,7 @@ var ListaArticulosComponent = class _ListaArticulosComponent {
   };
   static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ListaArticulosComponent, selectors: [["app-lista-articulos"]], viewQuery: function ListaArticulosComponent_Query(rf, ctx) {
     if (rf & 1) {
-      \u0275\u0275viewQuery(_c011, 5);
+      \u0275\u0275viewQuery(_c012, 5);
       \u0275\u0275viewQuery(_c110, 5);
     }
     if (rf & 2) {
@@ -68517,7 +69802,7 @@ var ListaArticulosComponent = class _ListaArticulosComponent {
 })();
 
 // src/app/cuentas-cobrar/cuentas-cobrar-opciones/cuentas-cobrar-opciones.component.ts
-var _c012 = () => ["/cuentas-cobrar-opciones/apartados-pendientes"];
+var _c013 = () => ["/cuentas-cobrar-opciones/apartados-pendientes"];
 var _c111 = () => ["/cuentas-cobrar-opciones/creditos-pendientes"];
 var _c211 = () => ["/dashboard"];
 var CuentasCobrarOpcionesComponent = class _CuentasCobrarOpcionesComponent {
@@ -68563,7 +69848,7 @@ var CuentasCobrarOpcionesComponent = class _CuentasCobrarOpcionesComponent {
     }
     if (rf & 2) {
       \u0275\u0275advance(5);
-      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(3, _c012));
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(3, _c013));
       \u0275\u0275advance(9);
       \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(4, _c111));
       \u0275\u0275advance(10);
@@ -68624,7 +69909,7 @@ var CuentasCobrarOpcionesComponent = class _CuentasCobrarOpcionesComponent {
 })();
 
 // src/app/cuentas-cobrar/apartados-pendientes/apartados-pendientes.component.ts
-var _c013 = ["printFrame"];
+var _c014 = ["printFrame"];
 var _c112 = () => ["/cuentas-cobrar-opciones"];
 var _c212 = (a0, a1, a2) => ({ "bg-green-900 text-green-200": a0, "bg-red-900 text-red-200": a1, "bg-yellow-900 text-yellow-200": a2 });
 function ApartadosPendientesComponent_tr_47_Template(rf, ctx) {
@@ -69528,6 +70813,7 @@ var ApartadosPendientesComponent = class _ApartadosPendientesComponent {
       try {
         this.paymentNumber = "";
         const consecutive = yield this.supabase.getSequenceByCompany("Recibo", this.companyId);
+        yield this.supabase.updateSequenceByCompany("Recibo", this.companyId);
         const formattedId = "RE-" + String(consecutive).padStart(9, "0");
         const result = yield this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedApartado.customerid, this.companyId);
         this.paymentNumber = formattedId;
@@ -69544,7 +70830,6 @@ var ApartadosPendientesComponent = class _ApartadosPendientesComponent {
         if (this.transferPaymentAmount > 0) {
           yield this.supabase.createPaymentSplitByCompany(result, "Transferencia", this.transferPaymentAmount, this.companyId, "");
         }
-        yield this.supabase.updateSequenceByCompany("Recibo", this.companyId);
         alert("Pago creado correctamente");
         this.showPaymentReportModal = true;
         yield this.loadApartados();
@@ -69710,7 +70995,7 @@ var ApartadosPendientesComponent = class _ApartadosPendientesComponent {
   };
   static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ApartadosPendientesComponent, selectors: [["app-apartados-pendientes"]], viewQuery: function ApartadosPendientesComponent_Query(rf, ctx) {
     if (rf & 1) {
-      \u0275\u0275viewQuery(_c013, 5);
+      \u0275\u0275viewQuery(_c014, 5);
     }
     if (rf & 2) {
       let _t;
@@ -70441,7 +71726,7 @@ var ApartadosPendientesComponent = class _ApartadosPendientesComponent {
 })();
 
 // src/app/cuentas-cobrar/creditos-pendientes/creditos-pendientes.component.ts
-var _c014 = ["printFrame"];
+var _c015 = ["printFrame"];
 var _c113 = () => ["/cuentas-cobrar-opciones"];
 var _c213 = (a0, a1, a2) => ({ "bg-green-900 text-green-200": a0, "bg-red-900 text-red-200": a1, "bg-yellow-900 text-yellow-200": a2 });
 function CreditosPendientesComponent_tr_47_Template(rf, ctx) {
@@ -71342,6 +72627,7 @@ var CreditosPendientesComponent = class _CreditosPendientesComponent {
         return;
       try {
         const consecutive = yield this.supabase.getSequenceByCompany("Recibo", this.companyId);
+        yield this.supabase.updateSequenceByCompany("Recibo", this.companyId);
         const formattedId = "RE-" + String(consecutive).padStart(9, "0");
         const result = yield this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedCredit.customerid, this.companyId);
         yield this.supabase.createTransactionByCompany(String(this.selectedCredit.invoiceid), this.paymentAmount, 0, result, this.selectedCredit.customerid, this.companyId, "Recibo");
@@ -71357,7 +72643,6 @@ var CreditosPendientesComponent = class _CreditosPendientesComponent {
         if (this.transferPaymentAmount > 0) {
           yield this.supabase.createPaymentSplitByCompany(result, "Transferencia", this.transferPaymentAmount, this.companyId, "");
         }
-        yield this.supabase.updateSequenceByCompany("Recibo", this.companyId);
         alert("Pago creado correctamente");
         this.showPaymentReportModal = true;
         yield this.loadCreditos();
@@ -71523,7 +72808,7 @@ var CreditosPendientesComponent = class _CreditosPendientesComponent {
   };
   static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _CreditosPendientesComponent, selectors: [["app-creditos-pendientes"]], viewQuery: function CreditosPendientesComponent_Query(rf, ctx) {
     if (rf & 1) {
-      \u0275\u0275viewQuery(_c014, 5);
+      \u0275\u0275viewQuery(_c015, 5);
     }
     if (rf & 2) {
       let _t;
@@ -88465,7 +89750,7 @@ function ReporteGeneralComponent_div_82_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(11, 2, ctx_r1.montoTarjeta), "");
   }
 }
-function ReporteGeneralComponent_div_149_Template(rf, ctx) {
+function ReporteGeneralComponent_div_154_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div")(1, "div", 78)(2, "span");
     \u0275\u0275text(3);
@@ -88488,7 +89773,7 @@ function ReporteGeneralComponent_div_149_Template(rf, ctx) {
     \u0275\u0275styleProp("width", itemcategory_r3.quantity / ctx_r1.totalInventario * 100, "%");
   }
 }
-function ReporteGeneralComponent_div_159_Template(rf, ctx) {
+function ReporteGeneralComponent_div_164_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 75)(1, "span", 81);
     \u0275\u0275text(2, "Total de Art\xEDculos:");
@@ -88503,7 +89788,7 @@ function ReporteGeneralComponent_div_159_Template(rf, ctx) {
     \u0275\u0275textInterpolate(ctx_r1.inventWithPriceAndCategory.length);
   }
 }
-function ReporteGeneralComponent_div_160_Template(rf, ctx) {
+function ReporteGeneralComponent_div_165_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 83)(1, "span", 81);
     \u0275\u0275text(2, "Valor Total de Inventario:");
@@ -88519,7 +89804,7 @@ function ReporteGeneralComponent_div_160_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(5, 1, ctx_r1.calcularTotalArticulos()), "");
   }
 }
-function ReporteGeneralComponent_div_161_Template(rf, ctx) {
+function ReporteGeneralComponent_div_166_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 75)(1, "span", 81);
     \u0275\u0275text(2, "Total de Categor\xEDas:");
@@ -88534,7 +89819,7 @@ function ReporteGeneralComponent_div_161_Template(rf, ctx) {
     \u0275\u0275textInterpolate(ctx_r1.categoriasPrecio.length);
   }
 }
-function ReporteGeneralComponent_div_162_Template(rf, ctx) {
+function ReporteGeneralComponent_div_167_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 83)(1, "span", 81);
     \u0275\u0275text(2, "Valor Total por Categor\xEDas:");
@@ -88550,7 +89835,7 @@ function ReporteGeneralComponent_div_162_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(5, 1, ctx_r1.calcularTotalCategorias()), "");
   }
 }
-function ReporteGeneralComponent_div_163_tr_15_Template(rf, ctx) {
+function ReporteGeneralComponent_div_168_tr_15_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "tr", 91)(1, "td", 92);
     \u0275\u0275text(2);
@@ -88584,7 +89869,7 @@ function ReporteGeneralComponent_div_163_tr_15_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(12, 7, item_r4.total * item_r4.invent), "");
   }
 }
-function ReporteGeneralComponent_div_163_Template(rf, ctx) {
+function ReporteGeneralComponent_div_168_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 85)(1, "table", 86)(2, "thead", 87)(3, "tr")(4, "th", 88);
     \u0275\u0275text(5, "Art\xEDculo");
@@ -88602,7 +89887,7 @@ function ReporteGeneralComponent_div_163_Template(rf, ctx) {
     \u0275\u0275text(13, "Precio");
     \u0275\u0275elementEnd()()();
     \u0275\u0275elementStart(14, "tbody", 89);
-    \u0275\u0275template(15, ReporteGeneralComponent_div_163_tr_15_Template, 13, 9, "tr", 90);
+    \u0275\u0275template(15, ReporteGeneralComponent_div_168_tr_15_Template, 13, 9, "tr", 90);
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
@@ -88611,7 +89896,7 @@ function ReporteGeneralComponent_div_163_Template(rf, ctx) {
     \u0275\u0275property("ngForOf", ctx_r1.inventWithPriceAndCategory);
   }
 }
-function ReporteGeneralComponent_div_164_tr_11_Template(rf, ctx) {
+function ReporteGeneralComponent_div_169_tr_11_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "tr", 91)(1, "td", 92);
     \u0275\u0275text(2);
@@ -88634,7 +89919,7 @@ function ReporteGeneralComponent_div_164_tr_11_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(7, 3, categoria_r5.total), "");
   }
 }
-function ReporteGeneralComponent_div_164_Template(rf, ctx) {
+function ReporteGeneralComponent_div_169_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 85)(1, "table", 86)(2, "thead", 87)(3, "tr")(4, "th", 88);
     \u0275\u0275text(5, "Categor\xEDa");
@@ -88646,7 +89931,7 @@ function ReporteGeneralComponent_div_164_Template(rf, ctx) {
     \u0275\u0275text(9, "Valor Total");
     \u0275\u0275elementEnd()()();
     \u0275\u0275elementStart(10, "tbody", 89);
-    \u0275\u0275template(11, ReporteGeneralComponent_div_164_tr_11_Template, 8, 5, "tr", 90);
+    \u0275\u0275template(11, ReporteGeneralComponent_div_169_tr_11_Template, 8, 5, "tr", 90);
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
@@ -88655,7 +89940,7 @@ function ReporteGeneralComponent_div_164_Template(rf, ctx) {
     \u0275\u0275property("ngForOf", ctx_r1.categoriasPrecio);
   }
 }
-function ReporteGeneralComponent_div_165_tr_26_Template(rf, ctx) {
+function ReporteGeneralComponent_div_170_tr_26_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "tr", 105)(1, "td", 106);
     \u0275\u0275text(2);
@@ -88701,11 +89986,11 @@ function ReporteGeneralComponent_div_165_tr_26_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(18, 15, transaction_r7.monto_pendiente), "");
   }
 }
-function ReporteGeneralComponent_div_165_Template(rf, ctx) {
+function ReporteGeneralComponent_div_170_Template(rf, ctx) {
   if (rf & 1) {
     const _r6 = \u0275\u0275getCurrentView();
     \u0275\u0275elementStart(0, "div", 94)(1, "div", 95)(2, "div", 96);
-    \u0275\u0275listener("click", function ReporteGeneralComponent_div_165_Template_div_click_2_listener() {
+    \u0275\u0275listener("click", function ReporteGeneralComponent_div_170_Template_div_click_2_listener() {
       \u0275\u0275restoreView(_r6);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeModal());
@@ -88736,10 +90021,10 @@ function ReporteGeneralComponent_div_165_Template(rf, ctx) {
     \u0275\u0275text(24, "Monto Pendiente");
     \u0275\u0275elementEnd()()();
     \u0275\u0275elementStart(25, "tbody", 101);
-    \u0275\u0275template(26, ReporteGeneralComponent_div_165_tr_26_Template, 19, 17, "tr", 102);
+    \u0275\u0275template(26, ReporteGeneralComponent_div_170_tr_26_Template, 19, 17, "tr", 102);
     \u0275\u0275elementEnd()()()();
     \u0275\u0275elementStart(27, "div", 103)(28, "button", 104);
-    \u0275\u0275listener("click", function ReporteGeneralComponent_div_165_Template_button_click_28_listener() {
+    \u0275\u0275listener("click", function ReporteGeneralComponent_div_170_Template_button_click_28_listener() {
       \u0275\u0275restoreView(_r6);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.closeModal());
@@ -88773,6 +90058,7 @@ var ReporteGeneralComponent = class _ReporteGeneralComponent {
   montoTarjeta = 0;
   montoSinpe = 0;
   montoTransferencia = 0;
+  montoGiftCard = 0;
   totalInventario = 0;
   inventarioPorCategoria = [];
   isLoading = false;
@@ -88821,6 +90107,7 @@ var ReporteGeneralComponent = class _ReporteGeneralComponent {
         this.montoTarjeta = 0;
         this.montoSinpe = 0;
         this.montoTransferencia = 0;
+        this.montoGiftCard = 0;
         this.montoNC = 0;
         this.sumaAbonosApartados = 0;
         this.sumaAbonosCreditos = 0;
@@ -88860,6 +90147,8 @@ var ReporteGeneralComponent = class _ReporteGeneralComponent {
             this.montoSinpe = payment.amount;
           } else if (payment.doctype === "Transferencia") {
             this.montoTransferencia = payment.amount;
+          } else if (payment.doctype === "Tarjeta de Regalo") {
+            this.montoGiftCard = payment.amount;
           } else if (payment.doctype === "Vale de pago") {
             this.montoNC = payment.amount;
           }
@@ -88998,7 +90287,7 @@ ${percentage}%`;
       const fechaInicialTZ = (/* @__PURE__ */ new Date(this.fechaInicial + "T00:00:00")).toISOString();
       const fechaFinalTZ = (/* @__PURE__ */ new Date(this.fechaFinal + "T23:59:59")).toISOString();
       try {
-        if (type === "Efectivo" || type === "Tarjeta" || type === "SINPE" || type === "Transferencia" || type === "Vale de pago") {
+        if (type === "Efectivo" || type === "Tarjeta" || type === "SINPE" || type === "Transferencia" || type === "Tarjeta de Regalo" || type === "Vale de pago") {
           this.transactions = yield this.supabase.getTransactionsForDateByPaymentByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId, type);
         } else {
           this.transactions = yield this.supabase.getTransactionsForDateByTypeByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId, type);
@@ -89016,7 +90305,7 @@ ${percentage}%`;
   static \u0275fac = function ReporteGeneralComponent_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _ReporteGeneralComponent)(\u0275\u0275directiveInject(SupabaseService), \u0275\u0275directiveInject(StorageService));
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ReporteGeneralComponent, selectors: [["app-reporte-general"]], decls: 166, vars: 57, consts: [[1, "app-shell", "p-6"], ["class", "fixed inset-0 flex items-center justify-center z-50", 4, "ngIf"], [1, "max-w-7xl", "mx-auto"], [1, "mb-8"], [1, "text-3xl", "font-bold", "text-sky-600", "dark:text-sky-400", "text-center"], [1, "text-slate-600", "dark:text-gray-400", "text-center", "mt-2"], [1, "app-card", "p-6", "mb-8"], [1, "grid", "grid-cols-1", "md:grid-cols-4", "gap-4"], [1, "flex", "space-x-2"], [1, "flex-1"], [1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400", "mb-1"], ["type", "date", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "change", "ngModel"], [1, "grid", "grid-cols-1", "md:grid-cols-2", "lg:grid-cols-4", "gap-6", "mb-8"], [1, "app-tile"], [1, "flex", "items-center", "justify-between"], [1, "text-slate-600", "dark:text-gray-400", "text-sm"], [1, "text-2xl", "font-bold", "text-sky-600", "dark:text-sky-400", "mt-1"], [1, "app-icon-wrap"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-8", "w-8", "text-sky-600", "dark:text-sky-400"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"], [1, "mt-2"], [1, "text-sm", "text-slate-600", "dark:text-gray-400", "cursor-pointer", "hover:text-slate-700", "dark:text-gray-300", 3, "click"], [1, "text-green-400"], [1, "text-yellow-400"], [1, "text-sky-600", "dark:text-sky-400"], [1, "text-red-400"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-8", "w-8", "text-green-400"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"], [1, "text-purple-400"], [1, "text-pink-400"], [1, "relative"], [1, "text-sm", "text-slate-600", "dark:text-gray-400", "cursor-pointer", "hover:text-slate-700", "dark:text-gray-300", 3, "click", "mouseenter", "mouseleave"], [1, "text-indigo-400"], ["class", "absolute z-10 bg-slate-100 dark:bg-gray-800 text-white text-xs rounded-lg p-3 shadow-lg border border-gray-600 min-w-48 top-full left-0 mt-1", 4, "ngIf"], [1, "text-indigo-200"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-8", "w-8", "text-purple-400"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"], [1, "text-sm", "text-slate-600", "dark:text-gray-400", "cursor-pointer", "hover:text-slate-700", "dark:text-gray-300"], [1, "text-orange-400"], [1, "text-cyan-400"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-8", "w-8", "text-orange-400"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"], [1, "text-2xl", "font-bold", "text-red-400", "mt-1"], [1, "text-slate-600", "dark:text-gray-400", "text-sm", "mt-2"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-8", "w-8", "text-red-400"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"], [1, "grid", "grid-cols-1", "lg:grid-cols-2", "gap-6", "mb-8"], [1, "app-card", "p-6"], [1, "text-xl", "font-semibold", "text-sky-600", "dark:text-sky-400", "mb-4"], [1, "h-80"], ["id", "ventasPorCategoriaChart"], [1, "h-full", "overflow-y-auto", "pr-2", 2, "scrollbar-width", "thin", "scrollbar-color", "#4a5568 #2d3748"], [1, "space-y-4"], [4, "ngFor", "ngForOf"], [1, "app-card", "shadow-xl", "overflow-hidden"], [1, "p-6", "flex", "justify-between", "items-center"], [1, "text-xl", "font-semibold", "text-sky-600", "dark:text-sky-400"], [1, "px-4", "py-2", "bg-blue-600", "hover:bg-blue-700", "text-white", "rounded-lg", "text-sm", "transition-colors", "duration-200", 3, "click"], [1, "px-6", "pb-4"], [1, "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "p-4", "mb-4"], ["class", "flex justify-between items-center", 4, "ngIf"], ["class", "flex justify-between items-center mt-2", 4, "ngIf"], ["class", "overflow-x-auto", 4, "ngIf"], ["class", "fixed inset-0 z-[60] overflow-y-auto", "aria-labelledby", "modal-title", "role", "dialog", "aria-modal", "true", 4, "ngIf"], [1, "fixed", "inset-0", "flex", "items-center", "justify-center", "z-50"], [1, "bg-white/90", "dark:bg-gray-900/90", "backdrop-blur-sm", "rounded-lg", "shadow-xl", "p-6", "flex", "flex-col", "items-center", "border", "border-slate-200", "dark:border-gray-700"], [1, "inline-block", "animate-spin", "rounded-full", "h-10", "w-10", "border-t-2", "border-sky-600", "dark:border-sky-400", "border-r-2", "border-sky-600", "dark:border-sky-400", "border-b-2", "border-transparent", "mb-3"], [1, "text-sky-600", "dark:text-sky-400", "text-sm", "font-medium"], [1, "absolute", "z-10", "bg-slate-100", "dark:bg-gray-800", "text-white", "text-xs", "rounded-lg", "p-3", "shadow-lg", "border", "border-gray-600", "min-w-48", "top-full", "left-0", "mt-1"], [1, "absolute", "-top-1", "left-4", "w-2", "h-2", "bg-slate-100", "dark:bg-gray-800", "border-l", "border-t", "border-gray-600", "transform", "rotate-45"], [1, "space-y-2"], [1, "font-medium", "text-gray-200", "border-b", "border-gray-600", "pb-1"], ["class", "flex justify-between items-center", 4, "ngFor", "ngForOf"], [1, "border-t", "border-gray-600", "pt-2", "flex", "justify-between", "items-center", "font-medium"], [1, "text-gray-200"], [1, "flex", "justify-between", "items-center"], [1, "text-slate-700", "dark:text-gray-300"], [1, "text-indigo-400", "font-medium"], [1, "flex", "justify-between", "text-sm", "text-slate-600", "dark:text-gray-400", "mb-1"], [1, "w-full", "bg-gray-700", "rounded-full", "h-2.5"], [1, "bg-purple-600", "h-2.5", "rounded-full"], [1, "text-slate-600", "dark:text-gray-400"], [1, "text-sky-600", "dark:text-sky-400", "font-semibold"], [1, "flex", "justify-between", "items-center", "mt-2"], [1, "text-green-400", "font-semibold"], [1, "overflow-x-auto"], [1, "min-w-full", "divide-y", "divide-gray-700"], [1, "bg-slate-100", "dark:bg-gray-800"], ["scope", "col", 1, "px-6", "py-3", "text-left", "text-xs", "font-medium", "text-slate-600", "dark:text-gray-400", "uppercase", "tracking-wider"], [1, "bg-slate-50/90", "dark:bg-gray-900", "divide-y", "divide-slate-200", "dark:divide-gray-700"], ["class", "hover:bg-slate-100 dark:bg-gray-800 transition-colors duration-150", 4, "ngFor", "ngForOf"], [1, "hover:bg-slate-100", "dark:bg-gray-800", "transition-colors", "duration-150"], [1, "px-6", "py-4", "whitespace-nowrap", "text-sm", "text-slate-700", "dark:text-gray-300"], [1, "px-6", "py-4", "whitespace-nowrap", "text-sm", "text-green-400"], ["aria-labelledby", "modal-title", "role", "dialog", "aria-modal", "true", 1, "fixed", "inset-0", "z-[60]", "overflow-y-auto"], [1, "flex", "items-center", "justify-center", "min-h-screen", "px-4", "pt-4", "pb-20", "text-center", "sm:block", "sm:p-0"], ["aria-hidden", "true", 1, "fixed", "inset-0", "bg-slate-900/50", "dark:bg-black/70", "backdrop-blur-[1px]", "transition-opacity", 3, "click"], [1, "relative", "inline-block", "align-bottom", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "text-left", "overflow-hidden", "shadow-xl", "transform", "transition-all", "sm:my-8", "sm:align-middle", "sm:max-w-4xl", "sm:w-full", "z-[70]"], [1, "bg-slate-100", "dark:bg-gray-800", "px-4", "pt-5", "pb-4", "sm:p-6", "sm:pb-4"], [1, "text-base", "leading-6", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-4"], [1, "px-4", "py-2", "text-left", "text-xs", "font-medium", "text-slate-600", "dark:text-gray-400", "uppercase", "tracking-wider"], [1, "divide-y", "divide-gray-700"], ["class", "text-slate-700 dark:text-gray-300 hover:bg-gray-700 text-xs", 4, "ngFor", "ngForOf"], [1, "bg-slate-100", "dark:bg-gray-800", "px-4", "py-3", "sm:px-6", "sm:flex", "sm:flex-row-reverse"], ["type", "button", 1, "w-full", "inline-flex", "justify-center", "rounded-md", "border", "border-gray-600", "shadow-sm", "px-4", "py-2", "bg-gray-700", "text-xs", "font-medium", "text-slate-700", "dark:text-gray-300", "hover:bg-gray-600", "focus:outline-none", "focus:ring-2", "focus:ring-offset-2", "focus:ring-blue-500", "sm:ml-3", "sm:w-auto", "sm:text-sm", 3, "click"], [1, "text-slate-700", "dark:text-gray-300", "hover:bg-gray-700", "text-xs"], [1, "px-4", "py-2", "whitespace-nowrap"]], template: function ReporteGeneralComponent_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ReporteGeneralComponent, selectors: [["app-reporte-general"]], decls: 171, vars: 60, consts: [[1, "app-shell", "p-6"], ["class", "fixed inset-0 flex items-center justify-center z-50", 4, "ngIf"], [1, "max-w-7xl", "mx-auto"], [1, "mb-8"], [1, "text-3xl", "font-bold", "text-sky-600", "dark:text-sky-400", "text-center"], [1, "text-slate-600", "dark:text-gray-400", "text-center", "mt-2"], [1, "app-card", "p-6", "mb-8"], [1, "grid", "grid-cols-1", "md:grid-cols-4", "gap-4"], [1, "flex", "space-x-2"], [1, "flex-1"], [1, "block", "text-sm", "font-medium", "text-slate-600", "dark:text-gray-400", "mb-1"], ["type", "date", 1, "w-full", "p-2", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded", "text-sky-600", "dark:text-sky-400", "focus:ring-blue-500", "focus:border-blue-500", 3, "ngModelChange", "change", "ngModel"], [1, "grid", "grid-cols-1", "md:grid-cols-2", "lg:grid-cols-4", "gap-6", "mb-8"], [1, "app-tile"], [1, "flex", "items-center", "justify-between"], [1, "text-slate-600", "dark:text-gray-400", "text-sm"], [1, "text-2xl", "font-bold", "text-sky-600", "dark:text-sky-400", "mt-1"], [1, "app-icon-wrap"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-8", "w-8", "text-sky-600", "dark:text-sky-400"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"], [1, "mt-2"], [1, "text-sm", "text-slate-600", "dark:text-gray-400", "cursor-pointer", "hover:text-slate-700", "dark:text-gray-300", 3, "click"], [1, "text-green-400"], [1, "text-yellow-400"], [1, "text-sky-600", "dark:text-sky-400"], [1, "text-red-400"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-8", "w-8", "text-green-400"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"], [1, "text-purple-400"], [1, "text-pink-400"], [1, "relative"], [1, "text-sm", "text-slate-600", "dark:text-gray-400", "cursor-pointer", "hover:text-slate-700", "dark:text-gray-300", 3, "click", "mouseenter", "mouseleave"], [1, "text-indigo-400"], ["class", "absolute z-10 bg-slate-100 dark:bg-gray-800 text-white text-xs rounded-lg p-3 shadow-lg border border-gray-600 min-w-48 top-full left-0 mt-1", 4, "ngIf"], [1, "text-indigo-200"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-8", "w-8", "text-purple-400"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"], [1, "text-sm", "text-slate-600", "dark:text-gray-400", "cursor-pointer", "hover:text-slate-700", "dark:text-gray-300"], [1, "text-orange-400"], [1, "text-cyan-400"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-8", "w-8", "text-orange-400"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"], [1, "text-2xl", "font-bold", "text-red-400", "mt-1"], [1, "text-slate-600", "dark:text-gray-400", "text-sm", "mt-2"], ["xmlns", "http://www.w3.org/2000/svg", "fill", "none", "viewBox", "0 0 24 24", "stroke", "currentColor", 1, "h-8", "w-8", "text-red-400"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"], [1, "grid", "grid-cols-1", "lg:grid-cols-2", "gap-6", "mb-8"], [1, "app-card", "p-6"], [1, "text-xl", "font-semibold", "text-sky-600", "dark:text-sky-400", "mb-4"], [1, "h-80"], ["id", "ventasPorCategoriaChart"], [1, "h-full", "overflow-y-auto", "pr-2", 2, "scrollbar-width", "thin", "scrollbar-color", "#4a5568 #2d3748"], [1, "space-y-4"], [4, "ngFor", "ngForOf"], [1, "app-card", "shadow-xl", "overflow-hidden"], [1, "p-6", "flex", "justify-between", "items-center"], [1, "text-xl", "font-semibold", "text-sky-600", "dark:text-sky-400"], [1, "px-4", "py-2", "bg-blue-600", "hover:bg-blue-700", "text-white", "rounded-lg", "text-sm", "transition-colors", "duration-200", 3, "click"], [1, "px-6", "pb-4"], [1, "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "p-4", "mb-4"], ["class", "flex justify-between items-center", 4, "ngIf"], ["class", "flex justify-between items-center mt-2", 4, "ngIf"], ["class", "overflow-x-auto", 4, "ngIf"], ["class", "fixed inset-0 z-[60] overflow-y-auto", "aria-labelledby", "modal-title", "role", "dialog", "aria-modal", "true", 4, "ngIf"], [1, "fixed", "inset-0", "flex", "items-center", "justify-center", "z-50"], [1, "bg-white/90", "dark:bg-gray-900/90", "backdrop-blur-sm", "rounded-lg", "shadow-xl", "p-6", "flex", "flex-col", "items-center", "border", "border-slate-200", "dark:border-gray-700"], [1, "inline-block", "animate-spin", "rounded-full", "h-10", "w-10", "border-t-2", "border-sky-600", "dark:border-sky-400", "border-r-2", "border-sky-600", "dark:border-sky-400", "border-b-2", "border-transparent", "mb-3"], [1, "text-sky-600", "dark:text-sky-400", "text-sm", "font-medium"], [1, "absolute", "z-10", "bg-slate-100", "dark:bg-gray-800", "text-white", "text-xs", "rounded-lg", "p-3", "shadow-lg", "border", "border-gray-600", "min-w-48", "top-full", "left-0", "mt-1"], [1, "absolute", "-top-1", "left-4", "w-2", "h-2", "bg-slate-100", "dark:bg-gray-800", "border-l", "border-t", "border-gray-600", "transform", "rotate-45"], [1, "space-y-2"], [1, "font-medium", "text-gray-200", "border-b", "border-gray-600", "pb-1"], ["class", "flex justify-between items-center", 4, "ngFor", "ngForOf"], [1, "border-t", "border-gray-600", "pt-2", "flex", "justify-between", "items-center", "font-medium"], [1, "text-gray-200"], [1, "flex", "justify-between", "items-center"], [1, "text-slate-700", "dark:text-gray-300"], [1, "text-indigo-400", "font-medium"], [1, "flex", "justify-between", "text-sm", "text-slate-600", "dark:text-gray-400", "mb-1"], [1, "w-full", "bg-gray-700", "rounded-full", "h-2.5"], [1, "bg-purple-600", "h-2.5", "rounded-full"], [1, "text-slate-600", "dark:text-gray-400"], [1, "text-sky-600", "dark:text-sky-400", "font-semibold"], [1, "flex", "justify-between", "items-center", "mt-2"], [1, "text-green-400", "font-semibold"], [1, "overflow-x-auto"], [1, "min-w-full", "divide-y", "divide-gray-700"], [1, "bg-slate-100", "dark:bg-gray-800"], ["scope", "col", 1, "px-6", "py-3", "text-left", "text-xs", "font-medium", "text-slate-600", "dark:text-gray-400", "uppercase", "tracking-wider"], [1, "bg-slate-50/90", "dark:bg-gray-900", "divide-y", "divide-slate-200", "dark:divide-gray-700"], ["class", "hover:bg-slate-100 dark:bg-gray-800 transition-colors duration-150", 4, "ngFor", "ngForOf"], [1, "hover:bg-slate-100", "dark:bg-gray-800", "transition-colors", "duration-150"], [1, "px-6", "py-4", "whitespace-nowrap", "text-sm", "text-slate-700", "dark:text-gray-300"], [1, "px-6", "py-4", "whitespace-nowrap", "text-sm", "text-green-400"], ["aria-labelledby", "modal-title", "role", "dialog", "aria-modal", "true", 1, "fixed", "inset-0", "z-[60]", "overflow-y-auto"], [1, "flex", "items-center", "justify-center", "min-h-screen", "px-4", "pt-4", "pb-20", "text-center", "sm:block", "sm:p-0"], ["aria-hidden", "true", 1, "fixed", "inset-0", "bg-slate-900/50", "dark:bg-black/70", "backdrop-blur-[1px]", "transition-opacity", 3, "click"], [1, "relative", "inline-block", "align-bottom", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "text-left", "overflow-hidden", "shadow-xl", "transform", "transition-all", "sm:my-8", "sm:align-middle", "sm:max-w-4xl", "sm:w-full", "z-[70]"], [1, "bg-slate-100", "dark:bg-gray-800", "px-4", "pt-5", "pb-4", "sm:p-6", "sm:pb-4"], [1, "text-base", "leading-6", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-4"], [1, "px-4", "py-2", "text-left", "text-xs", "font-medium", "text-slate-600", "dark:text-gray-400", "uppercase", "tracking-wider"], [1, "divide-y", "divide-gray-700"], ["class", "text-slate-700 dark:text-gray-300 hover:bg-gray-700 text-xs", 4, "ngFor", "ngForOf"], [1, "bg-slate-100", "dark:bg-gray-800", "px-4", "py-3", "sm:px-6", "sm:flex", "sm:flex-row-reverse"], ["type", "button", 1, "w-full", "inline-flex", "justify-center", "rounded-md", "border", "border-gray-600", "shadow-sm", "px-4", "py-2", "bg-gray-700", "text-xs", "font-medium", "text-slate-700", "dark:text-gray-300", "hover:bg-gray-600", "focus:outline-none", "focus:ring-2", "focus:ring-offset-2", "focus:ring-blue-500", "sm:ml-3", "sm:w-auto", "sm:text-sm", 3, "click"], [1, "text-slate-700", "dark:text-gray-300", "hover:bg-gray-700", "text-xs"], [1, "px-4", "py-2", "whitespace-nowrap"]], template: function ReporteGeneralComponent_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275elementStart(0, "div", 0);
       \u0275\u0275template(1, ReporteGeneralComponent_div_1_Template, 5, 0, "div", 1);
@@ -89161,88 +90450,97 @@ ${percentage}%`;
       \u0275\u0275elementStart(90, "span", 34);
       \u0275\u0275text(91);
       \u0275\u0275pipe(92, "number");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(93, "p", 21);
+      \u0275\u0275listener("click", function ReporteGeneralComponent_Template_p_click_93_listener() {
+        return ctx.showTransactions("Tarjeta de Regalo");
+      });
+      \u0275\u0275text(94, "Gift Cards: ");
+      \u0275\u0275elementStart(95, "span", 34);
+      \u0275\u0275text(96);
+      \u0275\u0275pipe(97, "number");
       \u0275\u0275elementEnd()()()();
-      \u0275\u0275elementStart(93, "div", 17);
+      \u0275\u0275elementStart(98, "div", 17);
       \u0275\u0275namespaceSVG();
-      \u0275\u0275elementStart(94, "svg", 35);
-      \u0275\u0275element(95, "path", 36);
+      \u0275\u0275elementStart(99, "svg", 35);
+      \u0275\u0275element(100, "path", 36);
       \u0275\u0275elementEnd()()()();
       \u0275\u0275namespaceHTML();
-      \u0275\u0275elementStart(96, "div", 13)(97, "div", 14)(98, "div")(99, "p", 15);
-      \u0275\u0275text(100, "Ingresos por Tipo de Documento");
+      \u0275\u0275elementStart(101, "div", 13)(102, "div", 14)(103, "div")(104, "p", 15);
+      \u0275\u0275text(105, "Ingresos por Tipo de Documento");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(101, "div", 20)(102, "p", 37);
-      \u0275\u0275text(103, "Apartado: ");
-      \u0275\u0275elementStart(104, "span", 38);
-      \u0275\u0275text(105);
-      \u0275\u0275pipe(106, "number");
-      \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(107, "p", 37);
-      \u0275\u0275text(108, "Cr\xE9dito: ");
-      \u0275\u0275elementStart(109, "span", 39);
+      \u0275\u0275elementStart(106, "div", 20)(107, "p", 37);
+      \u0275\u0275text(108, "Apartado: ");
+      \u0275\u0275elementStart(109, "span", 38);
       \u0275\u0275text(110);
       \u0275\u0275pipe(111, "number");
       \u0275\u0275elementEnd()();
       \u0275\u0275elementStart(112, "p", 37);
-      \u0275\u0275text(113, "Contado: ");
+      \u0275\u0275text(113, "Cr\xE9dito: ");
       \u0275\u0275elementStart(114, "span", 39);
       \u0275\u0275text(115);
       \u0275\u0275pipe(116, "number");
       \u0275\u0275elementEnd()();
       \u0275\u0275elementStart(117, "p", 37);
-      \u0275\u0275text(118, "Total: ");
+      \u0275\u0275text(118, "Contado: ");
       \u0275\u0275elementStart(119, "span", 39);
       \u0275\u0275text(120);
       \u0275\u0275pipe(121, "number");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(122, "p", 37);
+      \u0275\u0275text(123, "Total: ");
+      \u0275\u0275elementStart(124, "span", 39);
+      \u0275\u0275text(125);
+      \u0275\u0275pipe(126, "number");
       \u0275\u0275elementEnd()()()();
-      \u0275\u0275elementStart(122, "div", 17);
+      \u0275\u0275elementStart(127, "div", 17);
       \u0275\u0275namespaceSVG();
-      \u0275\u0275elementStart(123, "svg", 40);
-      \u0275\u0275element(124, "path", 41);
+      \u0275\u0275elementStart(128, "svg", 40);
+      \u0275\u0275element(129, "path", 41);
       \u0275\u0275elementEnd()()()();
       \u0275\u0275namespaceHTML();
-      \u0275\u0275elementStart(125, "div", 13)(126, "div", 14)(127, "div")(128, "p", 15);
-      \u0275\u0275text(129, "Estado Inventario");
+      \u0275\u0275elementStart(130, "div", 13)(131, "div", 14)(132, "div")(133, "p", 15);
+      \u0275\u0275text(134, "Estado Inventario");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(130, "h3", 42);
-      \u0275\u0275text(131);
+      \u0275\u0275elementStart(135, "h3", 42);
+      \u0275\u0275text(136);
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(132, "p", 43);
-      \u0275\u0275text(133, "Productos en Stock");
+      \u0275\u0275elementStart(137, "p", 43);
+      \u0275\u0275text(138, "Productos en Stock");
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(134, "div", 17);
+      \u0275\u0275elementStart(139, "div", 17);
       \u0275\u0275namespaceSVG();
-      \u0275\u0275elementStart(135, "svg", 44);
-      \u0275\u0275element(136, "path", 45);
+      \u0275\u0275elementStart(140, "svg", 44);
+      \u0275\u0275element(141, "path", 45);
       \u0275\u0275elementEnd()()()()();
       \u0275\u0275namespaceHTML();
-      \u0275\u0275elementStart(137, "div", 46)(138, "div", 47)(139, "h3", 48);
-      \u0275\u0275text(140, "Ventas por Categor\xEDa");
+      \u0275\u0275elementStart(142, "div", 46)(143, "div", 47)(144, "h3", 48);
+      \u0275\u0275text(145, "Ventas por Categor\xEDa");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(141, "div", 49);
-      \u0275\u0275element(142, "canvas", 50);
+      \u0275\u0275elementStart(146, "div", 49);
+      \u0275\u0275element(147, "canvas", 50);
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(143, "div", 47)(144, "h3", 48);
-      \u0275\u0275text(145, "Inventario por Categor\xEDa");
+      \u0275\u0275elementStart(148, "div", 47)(149, "h3", 48);
+      \u0275\u0275text(150, "Inventario por Categor\xEDa");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(146, "div", 49)(147, "div", 51)(148, "div", 52);
-      \u0275\u0275template(149, ReporteGeneralComponent_div_149_Template, 8, 4, "div", 53);
+      \u0275\u0275elementStart(151, "div", 49)(152, "div", 51)(153, "div", 52);
+      \u0275\u0275template(154, ReporteGeneralComponent_div_154_Template, 8, 4, "div", 53);
       \u0275\u0275elementEnd()()()()();
-      \u0275\u0275elementStart(150, "div", 54)(151, "div", 54)(152, "div", 55)(153, "h3", 56);
-      \u0275\u0275text(154);
+      \u0275\u0275elementStart(155, "div", 54)(156, "div", 54)(157, "div", 55)(158, "h3", 56);
+      \u0275\u0275text(159);
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(155, "button", 57);
-      \u0275\u0275listener("click", function ReporteGeneralComponent_Template_button_click_155_listener() {
+      \u0275\u0275elementStart(160, "button", 57);
+      \u0275\u0275listener("click", function ReporteGeneralComponent_Template_button_click_160_listener() {
         return ctx.toggleVistaAgrupada();
       });
-      \u0275\u0275text(156);
+      \u0275\u0275text(161);
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(157, "div", 58)(158, "div", 59);
-      \u0275\u0275template(159, ReporteGeneralComponent_div_159_Template, 5, 1, "div", 60)(160, ReporteGeneralComponent_div_160_Template, 6, 3, "div", 61)(161, ReporteGeneralComponent_div_161_Template, 5, 1, "div", 60)(162, ReporteGeneralComponent_div_162_Template, 6, 3, "div", 61);
+      \u0275\u0275elementStart(162, "div", 58)(163, "div", 59);
+      \u0275\u0275template(164, ReporteGeneralComponent_div_164_Template, 5, 1, "div", 60)(165, ReporteGeneralComponent_div_165_Template, 6, 3, "div", 61)(166, ReporteGeneralComponent_div_166_Template, 5, 1, "div", 60)(167, ReporteGeneralComponent_div_167_Template, 6, 3, "div", 61);
       \u0275\u0275elementEnd()();
-      \u0275\u0275template(163, ReporteGeneralComponent_div_163_Template, 16, 1, "div", 62)(164, ReporteGeneralComponent_div_164_Template, 12, 1, "div", 62);
+      \u0275\u0275template(168, ReporteGeneralComponent_div_168_Template, 16, 1, "div", 62)(169, ReporteGeneralComponent_div_169_Template, 12, 1, "div", 62);
       \u0275\u0275elementEnd()()();
-      \u0275\u0275template(165, ReporteGeneralComponent_div_165_Template, 30, 2, "div", 63);
+      \u0275\u0275template(170, ReporteGeneralComponent_div_170_Template, 30, 2, "div", 63);
       \u0275\u0275elementEnd()();
     }
     if (rf & 2) {
@@ -89253,35 +90551,37 @@ ${percentage}%`;
       \u0275\u0275advance(4);
       \u0275\u0275twoWayProperty("ngModel", ctx.fechaFinal);
       \u0275\u0275advance(8);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(27, 29, ctx.totalSales), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(27, 30, ctx.totalSales), "");
       \u0275\u0275advance(14);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(41, 31, ctx.montoContado), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(41, 32, ctx.montoContado), "");
       \u0275\u0275advance(5);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(46, 33, ctx.montoCredito), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(46, 34, ctx.montoCredito), "");
       \u0275\u0275advance(5);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(51, 35, ctx.montoApartado), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(51, 36, ctx.montoApartado), "");
       \u0275\u0275advance(5);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(56, 37, ctx.montoGastos), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(56, 38, ctx.montoGastos), "");
       \u0275\u0275advance(14);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(70, 39, ctx.montoEfectivo), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(70, 40, ctx.montoEfectivo), "");
       \u0275\u0275advance(5);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(75, 41, ctx.montoSinpe), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(75, 42, ctx.montoSinpe), "");
       \u0275\u0275advance(6);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(81, 43, ctx.montoTarjeta), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(81, 44, ctx.montoTarjeta), "");
       \u0275\u0275advance(2);
       \u0275\u0275property("ngIf", ctx.showTooltip);
       \u0275\u0275advance(4);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(87, 45, ctx.montoTransferencia), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(87, 46, ctx.montoTransferencia), "");
       \u0275\u0275advance(5);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(92, 47, ctx.montoNC), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(92, 48, ctx.montoNC), "");
+      \u0275\u0275advance(5);
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(97, 50, ctx.montoGiftCard), "");
       \u0275\u0275advance(14);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(106, 49, ctx.sumaAbonosApartados), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(111, 52, ctx.sumaAbonosApartados), "");
       \u0275\u0275advance(5);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(111, 51, ctx.sumaAbonosCreditos), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(116, 54, ctx.sumaAbonosCreditos), "");
       \u0275\u0275advance(5);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(116, 53, ctx.montoContado), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(121, 56, ctx.montoContado), "");
       \u0275\u0275advance(5);
-      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(121, 55, ctx.montoContado + ctx.sumaAbonosApartados + ctx.sumaAbonosCreditos), "");
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(126, 58, ctx.montoContado + ctx.sumaAbonosApartados + ctx.sumaAbonosCreditos), "");
       \u0275\u0275advance(11);
       \u0275\u0275textInterpolate(ctx.totalInventario);
       \u0275\u0275advance(18);
@@ -89430,6 +90730,7 @@ ${percentage}%`;
                 </div>
                 <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300" (click)="showTransactions('Transferencia')">Transferencia: <span class="text-indigo-200">\u20A1{{montoTransferencia | number }}</span></p>
                 <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300" (click)="showTransactions('Vale de pago')">Vales de pago: <span class="text-indigo-200">\u20A1{{montoNC | number }}</span></p>
+                <p class="text-sm text-slate-600 dark:text-gray-400 cursor-pointer hover:text-slate-700 dark:text-gray-300" (click)="showTransactions('Tarjeta de Regalo')">Gift Cards: <span class="text-indigo-200">\u20A1{{montoGiftCard | number }}</span></p>
               </div>
             </div>
             <div class="app-icon-wrap">
@@ -89643,7 +90944,7 @@ ${percentage}%`;
 })();
 
 // src/app/gastos/gastos-varios/gastos-varios.component.ts
-var _c015 = () => ["/dashboard"];
+var _c016 = () => ["/dashboard"];
 function GastosVariosComponent_tr_27_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "tr")(1, "td", 17);
@@ -89859,7 +91160,7 @@ var GastosVariosComponent = class _GastosVariosComponent {
     }
     if (rf & 2) {
       \u0275\u0275advance(3);
-      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(4, _c015));
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(4, _c016));
       \u0275\u0275advance(24);
       \u0275\u0275property("ngForOf", ctx.gastos);
       \u0275\u0275advance();
@@ -90010,6 +91311,934 @@ var GastosVariosComponent = class _GastosVariosComponent {
   (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GastosVariosComponent, { className: "GastosVariosComponent", filePath: "src/app/gastos/gastos-varios/gastos-varios.component.ts", lineNumber: 14 });
 })();
 
+// src/app/gift-cards/gift-cards.component.ts
+var _c017 = () => ["/dashboard"];
+var _c114 = (a0, a1, a2) => ({ "bg-gradient-to-br from-purple-600 to-indigo-700": a0, "bg-gradient-to-br from-slate-500 to-slate-700 opacity-70": a1, "bg-gradient-to-br from-amber-600 to-orange-700": a2 });
+function GiftCardsComponent_div_25_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 19);
+    \u0275\u0275text(1, "Cargando Gift Cards...");
+    \u0275\u0275elementEnd();
+  }
+}
+function GiftCardsComponent_div_26_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 20)(1, "p", 21);
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "button", 22);
+    \u0275\u0275listener("click", function GiftCardsComponent_div_26_Template_button_click_3_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.loadGiftCards());
+    });
+    \u0275\u0275text(4, "Reintentar");
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(ctx_r1.loadError);
+  }
+}
+function GiftCardsComponent_div_27_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 19);
+    \u0275\u0275text(1, " No hay Gift Cards que coincidan con el filtro. ");
+    \u0275\u0275elementEnd();
+  }
+}
+function GiftCardsComponent_div_28_div_1_p_8_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 31);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const gc_r4 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(gc_r4.detail);
+  }
+}
+function GiftCardsComponent_div_28_div_1_p_9_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 32);
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "date");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const gc_r4 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1("Vence: ", \u0275\u0275pipeBind2(2, 1, gc_r4.expiresat, "dd/MM/yyyy"), "");
+  }
+}
+function GiftCardsComponent_div_28_div_1_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r3 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 25);
+    \u0275\u0275listener("click", function GiftCardsComponent_div_28_div_1_Template_div_click_0_listener() {
+      const gc_r4 = \u0275\u0275restoreView(_r3).$implicit;
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.selectGiftCard(gc_r4));
+    });
+    \u0275\u0275elementStart(1, "span", 26);
+    \u0275\u0275text(2);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "p", 27);
+    \u0275\u0275text(4);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(5, "p", 28);
+    \u0275\u0275text(6);
+    \u0275\u0275pipe(7, "number");
+    \u0275\u0275elementEnd();
+    \u0275\u0275template(8, GiftCardsComponent_div_28_div_1_p_8_Template, 2, 1, "p", 29)(9, GiftCardsComponent_div_28_div_1_p_9_Template, 3, 4, "p", 30);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const gc_r4 = ctx.$implicit;
+    \u0275\u0275property("ngClass", \u0275\u0275pureFunction3(8, _c114, gc_r4.status === "activa", gc_r4.status === "anulada", gc_r4.status === "agotada"));
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(gc_r4.status);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(gc_r4.code);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(7, 6, gc_r4.balance), "");
+    \u0275\u0275advance(2);
+    \u0275\u0275property("ngIf", gc_r4.detail);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", gc_r4.expiresat);
+  }
+}
+function GiftCardsComponent_div_28_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 23);
+    \u0275\u0275template(1, GiftCardsComponent_div_28_div_1_Template, 10, 12, "div", 24);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275property("ngForOf", ctx_r1.filteredGiftCards);
+  }
+}
+function GiftCardsComponent_div_29_p_7_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 36);
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "date");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" Vence: ", \u0275\u0275pipeBind2(2, 1, ctx_r1.selectedGiftCard.expiresat, "dd/MM/yyyy"), " ");
+  }
+}
+function GiftCardsComponent_div_29_p_8_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 36);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" Detalle: ", ctx_r1.selectedGiftCard.detail, " ");
+  }
+}
+function GiftCardsComponent_div_29_p_15_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 48);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(ctx_r1.detailError);
+  }
+}
+function GiftCardsComponent_div_29_div_25_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 36);
+    \u0275\u0275text(1, "Cargando historial...");
+    \u0275\u0275elementEnd();
+  }
+}
+function GiftCardsComponent_div_29_div_26_tr_15_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "tr", 56)(1, "td", 57);
+    \u0275\u0275text(2);
+    \u0275\u0275pipe(3, "date");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "td", 57);
+    \u0275\u0275text(5);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(6, "td", 53);
+    \u0275\u0275text(7);
+    \u0275\u0275pipe(8, "number");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(9, "td", 53);
+    \u0275\u0275text(10);
+    \u0275\u0275pipe(11, "number");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(12, "td", 57);
+    \u0275\u0275text(13);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const mov_r6 = ctx.$implicit;
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(3, 5, mov_r6.createddatetime, "dd/MM/yyyy HH:mm"));
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(mov_r6.movementtype);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(8, 8, mov_r6.amount), "");
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(11, 10, mov_r6.balanceafter), "");
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(mov_r6.reason || "-");
+  }
+}
+function GiftCardsComponent_div_29_div_26_tr_16_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "tr")(1, "td", 58);
+    \u0275\u0275text(2, "Sin movimientos");
+    \u0275\u0275elementEnd()();
+  }
+}
+function GiftCardsComponent_div_29_div_26_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 49)(1, "table", 50)(2, "thead", 51)(3, "tr")(4, "th", 52);
+    \u0275\u0275text(5, "Fecha");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(6, "th", 52);
+    \u0275\u0275text(7, "Tipo");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(8, "th", 53);
+    \u0275\u0275text(9, "Monto");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(10, "th", 53);
+    \u0275\u0275text(11, "Saldo");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(12, "th", 52);
+    \u0275\u0275text(13, "Motivo");
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275elementStart(14, "tbody");
+    \u0275\u0275template(15, GiftCardsComponent_div_29_div_26_tr_15_Template, 14, 12, "tr", 54)(16, GiftCardsComponent_div_29_div_26_tr_16_Template, 3, 0, "tr", 55);
+    \u0275\u0275elementEnd()()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance(15);
+    \u0275\u0275property("ngForOf", ctx_r1.movements);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r1.movements.length === 0);
+  }
+}
+function GiftCardsComponent_div_29_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r5 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 33)(1, "div", 34)(2, "div")(3, "p", 35);
+    \u0275\u0275text(4);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(5, "p", 36);
+    \u0275\u0275text(6);
+    \u0275\u0275elementEnd();
+    \u0275\u0275template(7, GiftCardsComponent_div_29_p_7_Template, 3, 4, "p", 37)(8, GiftCardsComponent_div_29_p_8_Template, 2, 1, "p", 37);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(9, "div", 38)(10, "p", 39);
+    \u0275\u0275text(11);
+    \u0275\u0275pipe(12, "number");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(13, "button", 40);
+    \u0275\u0275listener("click", function GiftCardsComponent_div_29_Template_button_click_13_listener() {
+      \u0275\u0275restoreView(_r5);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.closeDetail());
+    });
+    \u0275\u0275text(14, "Cerrar");
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275template(15, GiftCardsComponent_div_29_p_15_Template, 2, 1, "p", 41);
+    \u0275\u0275elementStart(16, "div", 42)(17, "button", 43);
+    \u0275\u0275listener("click", function GiftCardsComponent_div_29_Template_button_click_17_listener() {
+      \u0275\u0275restoreView(_r5);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.openAdjustModal());
+    });
+    \u0275\u0275text(18, " Ajustar Saldo ");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(19, "button", 44);
+    \u0275\u0275listener("click", function GiftCardsComponent_div_29_Template_button_click_19_listener() {
+      \u0275\u0275restoreView(_r5);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.openVoidModal());
+    });
+    \u0275\u0275text(20, " Anular ");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(21, "button", 45);
+    \u0275\u0275listener("click", function GiftCardsComponent_div_29_Template_button_click_21_listener() {
+      \u0275\u0275restoreView(_r5);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.openShare());
+    });
+    \u0275\u0275text(22, " Compartir ");
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(23, "h3", 46);
+    \u0275\u0275text(24, "Historial de Movimientos");
+    \u0275\u0275elementEnd();
+    \u0275\u0275template(25, GiftCardsComponent_div_29_div_25_Template, 2, 0, "div", 37)(26, GiftCardsComponent_div_29_div_26_Template, 17, 2, "div", 47);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance(4);
+    \u0275\u0275textInterpolate(ctx_r1.selectedGiftCard.code);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1("Estado: ", ctx_r1.selectedGiftCard.status, "");
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r1.selectedGiftCard.expiresat);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r1.selectedGiftCard.detail);
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(12, 11, ctx_r1.selectedGiftCard.balance), "");
+    \u0275\u0275advance(4);
+    \u0275\u0275property("ngIf", ctx_r1.detailError);
+    \u0275\u0275advance(2);
+    \u0275\u0275property("disabled", ctx_r1.selectedGiftCard.status === "anulada");
+    \u0275\u0275advance(2);
+    \u0275\u0275property("disabled", ctx_r1.selectedGiftCard.status === "anulada");
+    \u0275\u0275advance(2);
+    \u0275\u0275property("disabled", ctx_r1.selectedGiftCard.status === "anulada");
+    \u0275\u0275advance(4);
+    \u0275\u0275property("ngIf", ctx_r1.isLoadingDetail);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", !ctx_r1.isLoadingDetail);
+  }
+}
+function GiftCardsComponent_div_30_p_13_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 73);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(ctx_r1.adjustError);
+  }
+}
+function GiftCardsComponent_div_30_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r7 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 59)(1, "div", 60)(2, "div", 61);
+    \u0275\u0275listener("click", function GiftCardsComponent_div_30_Template_div_click_2_listener() {
+      \u0275\u0275restoreView(_r7);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.closeAdjustModal());
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "div", 62)(4, "div", 63)(5, "h3", 64);
+    \u0275\u0275text(6, "Ajustar Saldo");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(7, "label", 65);
+    \u0275\u0275text(8, " Monto (positivo para sumar, negativo para restar) ");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(9, "input", 66);
+    \u0275\u0275twoWayListener("ngModelChange", function GiftCardsComponent_div_30_Template_input_ngModelChange_9_listener($event) {
+      \u0275\u0275restoreView(_r7);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.adjustDelta, $event) || (ctx_r1.adjustDelta = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(10, "label", 67);
+    \u0275\u0275text(11, "Motivo");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(12, "input", 68);
+    \u0275\u0275twoWayListener("ngModelChange", function GiftCardsComponent_div_30_Template_input_ngModelChange_12_listener($event) {
+      \u0275\u0275restoreView(_r7);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.adjustReason, $event) || (ctx_r1.adjustReason = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275template(13, GiftCardsComponent_div_30_p_13_Template, 2, 1, "p", 69);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(14, "div", 70)(15, "button", 71);
+    \u0275\u0275listener("click", function GiftCardsComponent_div_30_Template_button_click_15_listener() {
+      \u0275\u0275restoreView(_r7);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.confirmAdjust());
+    });
+    \u0275\u0275text(16, "Confirmar");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(17, "button", 72);
+    \u0275\u0275listener("click", function GiftCardsComponent_div_30_Template_button_click_17_listener() {
+      \u0275\u0275restoreView(_r7);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.closeAdjustModal());
+    });
+    \u0275\u0275text(18, "Cancelar");
+    \u0275\u0275elementEnd()()()()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance(9);
+    \u0275\u0275twoWayProperty("ngModel", ctx_r1.adjustDelta);
+    \u0275\u0275advance(3);
+    \u0275\u0275twoWayProperty("ngModel", ctx_r1.adjustReason);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r1.adjustError);
+  }
+}
+function GiftCardsComponent_div_31_p_12_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 73);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(ctx_r1.voidError);
+  }
+}
+function GiftCardsComponent_div_31_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r8 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 59)(1, "div", 60)(2, "div", 61);
+    \u0275\u0275listener("click", function GiftCardsComponent_div_31_Template_div_click_2_listener() {
+      \u0275\u0275restoreView(_r8);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.closeVoidModal());
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "div", 62)(4, "div", 63)(5, "h3", 64);
+    \u0275\u0275text(6, "Anular Gift Card");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(7, "p", 74);
+    \u0275\u0275text(8, " Esta acci\xF3n deja el saldo en \u20A10 y la Gift Card ya no podr\xE1 redimirse. ");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(9, "label", 75);
+    \u0275\u0275text(10, "Motivo");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(11, "input", 76);
+    \u0275\u0275twoWayListener("ngModelChange", function GiftCardsComponent_div_31_Template_input_ngModelChange_11_listener($event) {
+      \u0275\u0275restoreView(_r8);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.voidReason, $event) || (ctx_r1.voidReason = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275template(12, GiftCardsComponent_div_31_p_12_Template, 2, 1, "p", 69);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(13, "div", 70)(14, "button", 77);
+    \u0275\u0275listener("click", function GiftCardsComponent_div_31_Template_button_click_14_listener() {
+      \u0275\u0275restoreView(_r8);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.confirmVoid());
+    });
+    \u0275\u0275text(15, "Anular");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(16, "button", 72);
+    \u0275\u0275listener("click", function GiftCardsComponent_div_31_Template_button_click_16_listener() {
+      \u0275\u0275restoreView(_r8);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.closeVoidModal());
+    });
+    \u0275\u0275text(17, "Cancelar");
+    \u0275\u0275elementEnd()()()()();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance(11);
+    \u0275\u0275twoWayProperty("ngModel", ctx_r1.voidReason);
+    \u0275\u0275advance();
+    \u0275\u0275property("ngIf", ctx_r1.voidError);
+  }
+}
+var GiftCardsComponent = class _GiftCardsComponent {
+  supabase;
+  storage;
+  companyId = 0;
+  companyName = "";
+  liability = 0;
+  isLoading = false;
+  giftCards = [];
+  filteredGiftCards = [];
+  filterCode = "";
+  filterStatus = "todas";
+  loadError = "";
+  selectedGiftCard = null;
+  movements = [];
+  isLoadingDetail = false;
+  detailError = "";
+  showAdjustModal = false;
+  adjustDelta = null;
+  adjustReason = "";
+  adjustError = "";
+  showVoidModal = false;
+  voidReason = "";
+  voidError = "";
+  showShareModal = false;
+  giftCardToShare = null;
+  constructor(supabase, storage) {
+    this.supabase = supabase;
+    this.storage = storage;
+  }
+  ngOnInit() {
+    return __async(this, null, function* () {
+      this.companyId = this.storage.getItem("companyId");
+      this.companyName = this.storage.getItem("companyName");
+      yield this.loadLiability();
+      yield this.loadGiftCards();
+    });
+  }
+  loadLiability() {
+    return __async(this, null, function* () {
+      try {
+        this.liability = yield this.supabase.getGiftCardLiabilityByCompany(this.companyId);
+      } catch (error) {
+        console.error("Error al cargar el pasivo de Gift Cards:", error);
+      }
+    });
+  }
+  loadGiftCards() {
+    return __async(this, null, function* () {
+      this.isLoading = true;
+      this.loadError = "";
+      try {
+        this.giftCards = (yield this.supabase.listGiftCardsByCompany(this.companyId)) ?? [];
+        this.applyFilters();
+      } catch (error) {
+        console.error("Error al cargar las Gift Cards:", error);
+        this.loadError = "Ocurri\xF3 un error al cargar las Gift Cards.";
+      } finally {
+        this.isLoading = false;
+      }
+    });
+  }
+  applyFilters() {
+    const term = this.filterCode.trim().toLowerCase();
+    this.filteredGiftCards = this.giftCards.filter((gc) => {
+      const matchesCode = !term || gc.code.toLowerCase().includes(term);
+      const matchesStatus = this.filterStatus === "todas" || gc.status === this.filterStatus;
+      return matchesCode && matchesStatus;
+    });
+  }
+  setStatusFilter(status) {
+    this.filterStatus = status;
+    this.applyFilters();
+  }
+  selectGiftCard(giftCard) {
+    return __async(this, null, function* () {
+      this.detailError = "";
+      this.selectedGiftCard = giftCard;
+      this.movements = [];
+      this.isLoadingDetail = true;
+      try {
+        const fresh = yield this.supabase.getGiftCardByCode(giftCard.code, this.companyId);
+        if (fresh && fresh.length > 0) {
+          this.selectedGiftCard = __spreadValues(__spreadValues({}, giftCard), fresh[0]);
+        }
+        this.movements = yield this.supabase.listGiftCardMovementsByCompany(giftCard.giftcardid, this.companyId);
+      } catch (error) {
+        console.error("Error al cargar los movimientos:", error);
+        this.detailError = "Ocurri\xF3 un error al cargar el historial de esta Gift Card.";
+      } finally {
+        this.isLoadingDetail = false;
+      }
+    });
+  }
+  closeDetail() {
+    this.selectedGiftCard = null;
+    this.movements = [];
+  }
+  refreshSelectedGiftCard() {
+    return __async(this, null, function* () {
+      const giftCardId = this.selectedGiftCard?.giftcardid;
+      yield this.loadGiftCards();
+      yield this.loadLiability();
+      const refreshed = this.giftCards.find((gc) => gc.giftcardid === giftCardId);
+      if (refreshed) {
+        yield this.selectGiftCard(refreshed);
+      }
+    });
+  }
+  openAdjustModal() {
+    this.adjustDelta = null;
+    this.adjustReason = "";
+    this.adjustError = "";
+    this.showAdjustModal = true;
+  }
+  closeAdjustModal() {
+    this.showAdjustModal = false;
+  }
+  confirmAdjust() {
+    return __async(this, null, function* () {
+      this.adjustError = "";
+      if (!this.adjustDelta || !this.adjustReason) {
+        this.adjustError = "Ingrese un monto y un motivo.";
+        return;
+      }
+      try {
+        yield this.supabase.adjustGiftCardByCompany(this.selectedGiftCard.giftcardid, this.adjustDelta, this.adjustReason, this.companyId);
+        this.closeAdjustModal();
+        yield this.refreshSelectedGiftCard();
+      } catch (error) {
+        console.error("Error al ajustar la Gift Card:", error);
+        this.adjustError = error?.message || "Ocurri\xF3 un error al ajustar la Gift Card.";
+      }
+    });
+  }
+  openVoidModal() {
+    this.voidReason = "";
+    this.voidError = "";
+    this.showVoidModal = true;
+  }
+  closeVoidModal() {
+    this.showVoidModal = false;
+  }
+  confirmVoid() {
+    return __async(this, null, function* () {
+      this.voidError = "";
+      if (!this.voidReason) {
+        this.voidError = "Ingrese un motivo.";
+        return;
+      }
+      try {
+        yield this.supabase.voidGiftCardByCompany(this.selectedGiftCard.giftcardid, this.voidReason, this.companyId);
+        this.closeVoidModal();
+        yield this.refreshSelectedGiftCard();
+      } catch (error) {
+        console.error("Error al anular la Gift Card:", error);
+        this.voidError = error?.message || "Ocurri\xF3 un error al anular la Gift Card.";
+      }
+    });
+  }
+  openShare() {
+    if (!this.selectedGiftCard)
+      return;
+    this.giftCardToShare = {
+      code: this.selectedGiftCard.code,
+      balance: this.selectedGiftCard.balance,
+      expiresAt: this.selectedGiftCard.expiresat,
+      detail: this.selectedGiftCard.detail
+    };
+    this.showShareModal = true;
+  }
+  closeShare() {
+    this.showShareModal = false;
+    this.giftCardToShare = null;
+  }
+  static \u0275fac = function GiftCardsComponent_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _GiftCardsComponent)(\u0275\u0275directiveInject(SupabaseService), \u0275\u0275directiveInject(StorageService));
+  };
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GiftCardsComponent, selectors: [["app-gift-cards"]], decls: 33, vars: 20, consts: [[1, "app-shell", "p-6"], [1, "max-w-6xl", "mx-auto"], [1, "flex", "justify-between", "items-center", "mb-6"], [1, "text-3xl", "font-bold", "text-sky-600", "dark:text-sky-400"], [1, "app-nav-btn", 3, "routerLink"], [1, "app-card", "p-4", "mb-6", "border-l-4", "border-purple-500"], [1, "text-slate-600", "dark:text-gray-400", "text-sm"], [1, "text-2xl", "font-bold", "text-purple-500"], [1, "app-card", "p-4", "mb-6"], [1, "flex", "flex-col", "sm:flex-row", "gap-3", "sm:items-center"], ["type", "text", "placeholder", "Filtrar por c\xF3digo...", 1, "flex-1", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "px-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", 3, "ngModelChange", "ngModel"], [1, "flex", "flex-wrap", "gap-2"], ["type", "button", 1, "px-3", "py-1.5", "rounded-full", "text-xs", "font-medium", "transition-colors", 3, "click", "ngClass"], ["class", "text-center text-slate-600 dark:text-gray-400 py-8", 4, "ngIf"], ["class", "text-center py-8", 4, "ngIf"], ["class", "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6", 4, "ngIf"], ["class", "app-card p-6 mb-6", 4, "ngIf"], ["class", "fixed inset-0 z-50 overflow-y-auto", "role", "dialog", "aria-modal", "true", 4, "ngIf"], [3, "closed", "show", "giftCard", "companyName"], [1, "text-center", "text-slate-600", "dark:text-gray-400", "py-8"], [1, "text-center", "py-8"], [1, "text-red-400", "mb-3"], ["type", "button", 1, "px-4", "py-2", "bg-blue-600", "text-white", "rounded-lg", "hover:bg-blue-700", 3, "click"], [1, "grid", "grid-cols-1", "sm:grid-cols-2", "lg:grid-cols-3", "gap-4", "mb-6"], ["class", "relative rounded-xl p-5 cursor-pointer shadow-lg hover:scale-[1.02] transition-transform text-white overflow-hidden", 3, "ngClass", "click", 4, "ngFor", "ngForOf"], [1, "relative", "rounded-xl", "p-5", "cursor-pointer", "shadow-lg", "hover:scale-[1.02]", "transition-transform", "text-white", "overflow-hidden", 3, "click", "ngClass"], [1, "absolute", "top-3", "right-3", "px-2", "py-0.5", "rounded-full", "text-[10px]", "font-semibold", "uppercase", "tracking-wide", "bg-black/25"], [1, "font-mono", "text-lg", "tracking-widest", "mb-4"], [1, "text-2xl", "font-bold", "mb-1"], ["class", "text-xs text-white/80 truncate", 4, "ngIf"], ["class", "text-xs text-white/70 mt-2", 4, "ngIf"], [1, "text-xs", "text-white/80", "truncate"], [1, "text-xs", "text-white/70", "mt-2"], [1, "app-card", "p-6", "mb-6"], [1, "flex", "justify-between", "items-start", "mb-4"], [1, "text-xl", "font-medium", "text-white", "font-mono"], [1, "text-sm", "text-slate-600", "dark:text-gray-400"], ["class", "text-sm text-slate-600 dark:text-gray-400", 4, "ngIf"], [1, "text-right"], [1, "text-2xl", "font-bold", "text-green-400"], ["type", "button", 1, "text-xs", "text-slate-600", "dark:text-gray-400", "hover:text-white", "mt-1", 3, "click"], ["class", "text-xs text-red-400 mb-3", 4, "ngIf"], [1, "flex", "space-x-2", "mb-6"], ["type", "button", 1, "px-4", "py-2", "bg-blue-600", "text-white", "rounded-lg", "hover:bg-blue-700", "disabled:opacity-50", 3, "click", "disabled"], ["type", "button", 1, "px-4", "py-2", "bg-red-600", "text-white", "rounded-lg", "hover:bg-red-700", "disabled:opacity-50", 3, "click", "disabled"], ["type", "button", 1, "px-4", "py-2", "bg-gray-900", "text-white", "rounded-lg", "hover:bg-black", "disabled:opacity-50", 3, "click", "disabled"], [1, "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-2"], ["class", "overflow-x-auto", 4, "ngIf"], [1, "text-xs", "text-red-400", "mb-3"], [1, "overflow-x-auto"], [1, "w-full", "text-sm", "text-slate-700", "dark:text-gray-300"], [1, "text-xs", "uppercase", "bg-slate-100", "dark:bg-gray-900", "text-sky-700", "dark:text-sky-400"], [1, "px-3", "py-2", "text-left"], [1, "px-3", "py-2", "text-right"], ["class", "border-b border-gray-700", 4, "ngFor", "ngForOf"], [4, "ngIf"], [1, "border-b", "border-gray-700"], [1, "px-3", "py-2"], ["colspan", "5", 1, "px-3", "py-4", "text-center", "text-slate-600", "dark:text-gray-400"], ["role", "dialog", "aria-modal", "true", 1, "fixed", "inset-0", "z-50", "overflow-y-auto"], [1, "flex", "items-end", "justify-center", "min-h-screen", "pt-4", "px-4", "pb-20", "text-center", "sm:block", "sm:p-0"], [1, "fixed", "inset-0", "bg-slate-900/50", "dark:bg-black/70", "backdrop-blur-[1px]", 3, "click"], [1, "inline-block", "align-bottom", "bg-slate-100", "dark:bg-gray-800", "rounded-lg", "text-left", "overflow-hidden", "shadow-xl", "sm:my-8", "sm:align-middle", "sm:max-w-md", "sm:w-full", "border", "border-gray-700", "relative", "z-[9999]"], [1, "p-6"], [1, "text-xl", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-4"], ["for", "adjustDelta", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "number", "id", "adjustDelta", "step", "100", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "px-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", "mb-3", 3, "ngModelChange", "ngModel"], ["for", "adjustReason", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "text", "id", "adjustReason", "placeholder", "Ej: reclamo de cliente", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "px-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", 3, "ngModelChange", "ngModel"], ["class", "text-xs mt-2 text-red-400", 4, "ngIf"], [1, "bg-slate-100", "dark:bg-gray-900", "px-4", "py-3", "sm:flex", "sm:flex-row-reverse", "border-t", "border-slate-200", "dark:border-gray-800"], ["type", "button", 1, "w-full", "sm:w-auto", "sm:ml-3", "px-4", "py-2", "bg-blue-600", "text-white", "rounded-md", "hover:bg-blue-700", 3, "click"], ["type", "button", 1, "mt-3", "sm:mt-0", "w-full", "sm:w-auto", "px-4", "py-2", "bg-slate-100", "dark:bg-gray-800", "text-slate-700", "dark:text-gray-300", "rounded-md", "border", "border-gray-700", "hover:bg-gray-700", 3, "click"], [1, "text-xs", "mt-2", "text-red-400"], [1, "text-sm", "text-slate-600", "dark:text-gray-400", "mb-3"], ["for", "voidReason", 1, "block", "text-sm", "font-medium", "text-sky-600", "dark:text-sky-400", "mb-1"], ["type", "text", "id", "voidReason", "placeholder", "Ej: c\xF3digo comprometido", 1, "w-full", "bg-slate-100", "dark:bg-gray-800", "border", "border-gray-700", "rounded-lg", "py-2", "px-4", "text-white", "focus:outline-none", "focus:ring-2", "focus:ring-blue-500", 3, "ngModelChange", "ngModel"], ["type", "button", 1, "w-full", "sm:w-auto", "sm:ml-3", "px-4", "py-2", "bg-red-600", "text-white", "rounded-md", "hover:bg-red-700", 3, "click"]], template: function GiftCardsComponent_Template(rf, ctx) {
+    if (rf & 1) {
+      \u0275\u0275elementStart(0, "div", 0)(1, "div", 1)(2, "div", 2)(3, "h1", 3);
+      \u0275\u0275text(4, "Gift Cards");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(5, "button", 4);
+      \u0275\u0275text(6, "Volver al Panel");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(7, "div", 5)(8, "p", 6);
+      \u0275\u0275text(9, "Saldo total pendiente en Gift Cards activas");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(10, "p", 7);
+      \u0275\u0275text(11);
+      \u0275\u0275pipe(12, "number");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(13, "div", 8)(14, "div", 9)(15, "input", 10);
+      \u0275\u0275twoWayListener("ngModelChange", function GiftCardsComponent_Template_input_ngModelChange_15_listener($event) {
+        \u0275\u0275twoWayBindingSet(ctx.filterCode, $event) || (ctx.filterCode = $event);
+        return $event;
+      });
+      \u0275\u0275listener("ngModelChange", function GiftCardsComponent_Template_input_ngModelChange_15_listener() {
+        return ctx.applyFilters();
+      });
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(16, "div", 11)(17, "button", 12);
+      \u0275\u0275listener("click", function GiftCardsComponent_Template_button_click_17_listener() {
+        return ctx.setStatusFilter("todas");
+      });
+      \u0275\u0275text(18, "Todas");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(19, "button", 12);
+      \u0275\u0275listener("click", function GiftCardsComponent_Template_button_click_19_listener() {
+        return ctx.setStatusFilter("activa");
+      });
+      \u0275\u0275text(20, "Activas");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(21, "button", 12);
+      \u0275\u0275listener("click", function GiftCardsComponent_Template_button_click_21_listener() {
+        return ctx.setStatusFilter("agotada");
+      });
+      \u0275\u0275text(22, "Agotadas");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(23, "button", 12);
+      \u0275\u0275listener("click", function GiftCardsComponent_Template_button_click_23_listener() {
+        return ctx.setStatusFilter("anulada");
+      });
+      \u0275\u0275text(24, "Anuladas");
+      \u0275\u0275elementEnd()()()();
+      \u0275\u0275template(25, GiftCardsComponent_div_25_Template, 2, 0, "div", 13)(26, GiftCardsComponent_div_26_Template, 5, 1, "div", 14)(27, GiftCardsComponent_div_27_Template, 2, 0, "div", 13)(28, GiftCardsComponent_div_28_Template, 2, 1, "div", 15)(29, GiftCardsComponent_div_29_Template, 27, 13, "div", 16);
+      \u0275\u0275elementEnd();
+      \u0275\u0275template(30, GiftCardsComponent_div_30_Template, 19, 3, "div", 17)(31, GiftCardsComponent_div_31_Template, 18, 2, "div", 17);
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(32, "app-gift-card-share", 18);
+      \u0275\u0275listener("closed", function GiftCardsComponent_Template_app_gift_card_share_closed_32_listener() {
+        return ctx.closeShare();
+      });
+      \u0275\u0275elementEnd();
+    }
+    if (rf & 2) {
+      \u0275\u0275advance(5);
+      \u0275\u0275property("routerLink", \u0275\u0275pureFunction0(19, _c017));
+      \u0275\u0275advance(6);
+      \u0275\u0275textInterpolate1("\u20A1", \u0275\u0275pipeBind1(12, 17, ctx.liability), "");
+      \u0275\u0275advance(4);
+      \u0275\u0275twoWayProperty("ngModel", ctx.filterCode);
+      \u0275\u0275advance(2);
+      \u0275\u0275property("ngClass", ctx.filterStatus === "todas" ? "bg-sky-600 text-white" : "bg-slate-200 dark:bg-gray-700 text-slate-700 dark:text-gray-300");
+      \u0275\u0275advance(2);
+      \u0275\u0275property("ngClass", ctx.filterStatus === "activa" ? "bg-green-600 text-white" : "bg-slate-200 dark:bg-gray-700 text-slate-700 dark:text-gray-300");
+      \u0275\u0275advance(2);
+      \u0275\u0275property("ngClass", ctx.filterStatus === "agotada" ? "bg-amber-600 text-white" : "bg-slate-200 dark:bg-gray-700 text-slate-700 dark:text-gray-300");
+      \u0275\u0275advance(2);
+      \u0275\u0275property("ngClass", ctx.filterStatus === "anulada" ? "bg-gray-600 text-white" : "bg-slate-200 dark:bg-gray-700 text-slate-700 dark:text-gray-300");
+      \u0275\u0275advance(2);
+      \u0275\u0275property("ngIf", ctx.isLoading);
+      \u0275\u0275advance();
+      \u0275\u0275property("ngIf", !ctx.isLoading && ctx.loadError);
+      \u0275\u0275advance();
+      \u0275\u0275property("ngIf", !ctx.isLoading && !ctx.loadError && ctx.filteredGiftCards.length === 0);
+      \u0275\u0275advance();
+      \u0275\u0275property("ngIf", !ctx.isLoading && !ctx.loadError && ctx.filteredGiftCards.length > 0);
+      \u0275\u0275advance();
+      \u0275\u0275property("ngIf", ctx.selectedGiftCard);
+      \u0275\u0275advance();
+      \u0275\u0275property("ngIf", ctx.showAdjustModal);
+      \u0275\u0275advance();
+      \u0275\u0275property("ngIf", ctx.showVoidModal);
+      \u0275\u0275advance();
+      \u0275\u0275property("show", ctx.showShareModal)("giftCard", ctx.giftCardToShare)("companyName", ctx.companyName);
+    }
+  }, dependencies: [CommonModule, NgClass, NgForOf, NgIf, DecimalPipe, DatePipe, FormsModule, DefaultValueAccessor, NumberValueAccessor, NgControlStatus, NgModel, RouterModule, RouterLink, GiftCardShareComponent], encapsulation: 2 });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(GiftCardsComponent, [{
+    type: Component,
+    args: [{ selector: "app-gift-cards", standalone: true, imports: [CommonModule, FormsModule, RouterModule, GiftCardShareComponent], template: `<!-- src/app/gift-cards/gift-cards.component.html -->
+<div class="app-shell p-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400">Gift Cards</h1>
+      <button [routerLink]="['/dashboard']" class="app-nav-btn">Volver al Panel</button>
+    </div>
+
+    <div class="app-card p-4 mb-6 border-l-4 border-purple-500">
+      <p class="text-slate-600 dark:text-gray-400 text-sm">Saldo total pendiente en Gift Cards activas</p>
+      <p class="text-2xl font-bold text-purple-500">\u20A1{{ liability | number }}</p>
+    </div>
+
+    <div class="app-card p-4 mb-6">
+      <div class="flex flex-col sm:flex-row gap-3 sm:items-center">
+        <input
+          type="text"
+          [(ngModel)]="filterCode"
+          (ngModelChange)="applyFilters()"
+          placeholder="Filtrar por c\xF3digo..."
+          class="flex-1 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" (click)="setStatusFilter('todas')" class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors" [ngClass]="filterStatus === 'todas' ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-gray-700 text-slate-700 dark:text-gray-300'">Todas</button>
+          <button type="button" (click)="setStatusFilter('activa')" class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors" [ngClass]="filterStatus === 'activa' ? 'bg-green-600 text-white' : 'bg-slate-200 dark:bg-gray-700 text-slate-700 dark:text-gray-300'">Activas</button>
+          <button type="button" (click)="setStatusFilter('agotada')" class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors" [ngClass]="filterStatus === 'agotada' ? 'bg-amber-600 text-white' : 'bg-slate-200 dark:bg-gray-700 text-slate-700 dark:text-gray-300'">Agotadas</button>
+          <button type="button" (click)="setStatusFilter('anulada')" class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors" [ngClass]="filterStatus === 'anulada' ? 'bg-gray-600 text-white' : 'bg-slate-200 dark:bg-gray-700 text-slate-700 dark:text-gray-300'">Anuladas</button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center text-slate-600 dark:text-gray-400 py-8">Cargando Gift Cards...</div>
+
+    <div *ngIf="!isLoading && loadError" class="text-center py-8">
+      <p class="text-red-400 mb-3">{{ loadError }}</p>
+      <button type="button" (click)="loadGiftCards()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Reintentar</button>
+    </div>
+
+    <div *ngIf="!isLoading && !loadError && filteredGiftCards.length === 0" class="text-center text-slate-600 dark:text-gray-400 py-8">
+      No hay Gift Cards que coincidan con el filtro.
+    </div>
+
+    <div *ngIf="!isLoading && !loadError && filteredGiftCards.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+      <div
+        *ngFor="let gc of filteredGiftCards"
+        (click)="selectGiftCard(gc)"
+        class="relative rounded-xl p-5 cursor-pointer shadow-lg hover:scale-[1.02] transition-transform text-white overflow-hidden"
+        [ngClass]="{
+          'bg-gradient-to-br from-purple-600 to-indigo-700': gc.status === 'activa',
+          'bg-gradient-to-br from-slate-500 to-slate-700 opacity-70': gc.status === 'anulada',
+          'bg-gradient-to-br from-amber-600 to-orange-700': gc.status === 'agotada'
+        }">
+        <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-black/25">{{ gc.status }}</span>
+        <p class="font-mono text-lg tracking-widest mb-4">{{ gc.code }}</p>
+        <p class="text-2xl font-bold mb-1">\u20A1{{ gc.balance | number }}</p>
+        <p class="text-xs text-white/80 truncate" *ngIf="gc.detail">{{ gc.detail }}</p>
+        <p class="text-xs text-white/70 mt-2" *ngIf="gc.expiresat">Vence: {{ gc.expiresat | date:'dd/MM/yyyy' }}</p>
+      </div>
+    </div>
+
+    <div *ngIf="selectedGiftCard" class="app-card p-6 mb-6">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <p class="text-xl font-medium text-white font-mono">{{ selectedGiftCard.code }}</p>
+          <p class="text-sm text-slate-600 dark:text-gray-400">Estado: {{ selectedGiftCard.status }}</p>
+          <p class="text-sm text-slate-600 dark:text-gray-400" *ngIf="selectedGiftCard.expiresat">
+            Vence: {{ selectedGiftCard.expiresat | date:'dd/MM/yyyy' }}
+          </p>
+          <p class="text-sm text-slate-600 dark:text-gray-400" *ngIf="selectedGiftCard.detail">
+            Detalle: {{ selectedGiftCard.detail }}
+          </p>
+        </div>
+        <div class="text-right">
+          <p class="text-2xl font-bold text-green-400">\u20A1{{ selectedGiftCard.balance | number }}</p>
+          <button type="button" (click)="closeDetail()" class="text-xs text-slate-600 dark:text-gray-400 hover:text-white mt-1">Cerrar</button>
+        </div>
+      </div>
+
+      <p *ngIf="detailError" class="text-xs text-red-400 mb-3">{{ detailError }}</p>
+
+      <div class="flex space-x-2 mb-6">
+        <button
+          type="button"
+          (click)="openAdjustModal()"
+          [disabled]="selectedGiftCard.status === 'anulada'"
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+          Ajustar Saldo
+        </button>
+        <button
+          type="button"
+          (click)="openVoidModal()"
+          [disabled]="selectedGiftCard.status === 'anulada'"
+          class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
+          Anular
+        </button>
+        <button
+          type="button"
+          (click)="openShare()"
+          [disabled]="selectedGiftCard.status === 'anulada'"
+          class="px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-black disabled:opacity-50">
+          Compartir
+        </button>
+      </div>
+
+      <h3 class="text-sm font-medium text-sky-600 dark:text-sky-400 mb-2">Historial de Movimientos</h3>
+      <div *ngIf="isLoadingDetail" class="text-sm text-slate-600 dark:text-gray-400">Cargando historial...</div>
+      <div *ngIf="!isLoadingDetail" class="overflow-x-auto">
+        <table class="w-full text-sm text-slate-700 dark:text-gray-300">
+          <thead class="text-xs uppercase bg-slate-100 dark:bg-gray-900 text-sky-700 dark:text-sky-400">
+            <tr>
+              <th class="px-3 py-2 text-left">Fecha</th>
+              <th class="px-3 py-2 text-left">Tipo</th>
+              <th class="px-3 py-2 text-right">Monto</th>
+              <th class="px-3 py-2 text-right">Saldo</th>
+              <th class="px-3 py-2 text-left">Motivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let mov of movements" class="border-b border-gray-700">
+              <td class="px-3 py-2">{{ mov.createddatetime | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td class="px-3 py-2">{{ mov.movementtype }}</td>
+              <td class="px-3 py-2 text-right">\u20A1{{ mov.amount | number }}</td>
+              <td class="px-3 py-2 text-right">\u20A1{{ mov.balanceafter | number }}</td>
+              <td class="px-3 py-2">{{ mov.reason || '-' }}</td>
+            </tr>
+            <tr *ngIf="movements.length === 0">
+              <td colspan="5" class="px-3 py-4 text-center text-slate-600 dark:text-gray-400">Sin movimientos</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Adjust Modal -->
+  <div *ngIf="showAdjustModal" class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px]" (click)="closeAdjustModal()"></div>
+      <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl sm:my-8 sm:align-middle sm:max-w-md sm:w-full border border-gray-700 relative z-[9999]">
+        <div class="p-6">
+          <h3 class="text-xl font-medium text-sky-600 dark:text-sky-400 mb-4">Ajustar Saldo</h3>
+          <label for="adjustDelta" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">
+            Monto (positivo para sumar, negativo para restar)
+          </label>
+          <input
+            type="number"
+            id="adjustDelta"
+            [(ngModel)]="adjustDelta"
+            class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3"
+            step="100">
+          <label for="adjustReason" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Motivo</label>
+          <input
+            type="text"
+            id="adjustReason"
+            [(ngModel)]="adjustReason"
+            class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="Ej: reclamo de cliente">
+          <p *ngIf="adjustError" class="text-xs mt-2 text-red-400">{{ adjustError }}</p>
+        </div>
+        <div class="bg-slate-100 dark:bg-gray-900 px-4 py-3 sm:flex sm:flex-row-reverse border-t border-slate-200 dark:border-gray-800">
+          <button type="button" class="w-full sm:w-auto sm:ml-3 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700" (click)="confirmAdjust()">Confirmar</button>
+          <button type="button" class="mt-3 sm:mt-0 w-full sm:w-auto px-4 py-2 bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300 rounded-md border border-gray-700 hover:bg-gray-700" (click)="closeAdjustModal()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Void Modal -->
+  <div *ngIf="showVoidModal" class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px]" (click)="closeVoidModal()"></div>
+      <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl sm:my-8 sm:align-middle sm:max-w-md sm:w-full border border-gray-700 relative z-[9999]">
+        <div class="p-6">
+          <h3 class="text-xl font-medium text-sky-600 dark:text-sky-400 mb-4">Anular Gift Card</h3>
+          <p class="text-sm text-slate-600 dark:text-gray-400 mb-3">
+            Esta acci\xF3n deja el saldo en \u20A10 y la Gift Card ya no podr\xE1 redimirse.
+          </p>
+          <label for="voidReason" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Motivo</label>
+          <input
+            type="text"
+            id="voidReason"
+            [(ngModel)]="voidReason"
+            class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="Ej: c\xF3digo comprometido">
+          <p *ngIf="voidError" class="text-xs mt-2 text-red-400">{{ voidError }}</p>
+        </div>
+        <div class="bg-slate-100 dark:bg-gray-900 px-4 py-3 sm:flex sm:flex-row-reverse border-t border-slate-200 dark:border-gray-800">
+          <button type="button" class="w-full sm:w-auto sm:ml-3 px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700" (click)="confirmVoid()">Anular</button>
+          <button type="button" class="mt-3 sm:mt-0 w-full sm:w-auto px-4 py-2 bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300 rounded-md border border-gray-700 hover:bg-gray-700" (click)="closeVoidModal()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-gift-card-share
+  [show]="showShareModal"
+  [giftCard]="giftCardToShare"
+  [companyName]="companyName"
+  (closed)="closeShare()">
+</app-gift-card-share>
+` }]
+  }], () => [{ type: SupabaseService }, { type: StorageService }], null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(GiftCardsComponent, { className: "GiftCardsComponent", filePath: "src/app/gift-cards/gift-cards.component.ts", lineNumber: 16 });
+})();
+
 // src/app/app.routes.ts
 var routes = [
   {
@@ -90094,6 +92323,11 @@ var routes = [
   {
     path: "gastos-varios",
     component: GastosVariosComponent,
+    canActivate: [AuthGuard]
+  },
+  {
+    path: "gift-cards",
+    component: GiftCardsComponent,
     canActivate: [AuthGuard]
   },
   {

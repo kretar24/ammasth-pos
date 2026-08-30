@@ -640,13 +640,6 @@ async completePayment() {
     let pendingAmountForThis = 0;
 
     this.invoiceNumber = "";
-    const invoice = await this.supabase.getSequenceByCompany("Factura", this.companyId);
-    // Se incrementa el consecutivo inmediatamente después de leerlo (antes de crear la
-    // factura) para reducir al mínimo la ventana en la que otra sesión/terminal podría
-    // leer el mismo número antes de que se marque como usado.
-    await this.supabase.updateSequenceByCompany("Factura", this.companyId);
-    const formattedId = 'FAC-' + String(invoice).padStart(9, '0');
-    this.invoiceNumber = formattedId;
 
     const invoiceType = this.isApartado ? 'Apartado' : 'Factura';
     const docType = this.usarSaldoAFavor? 'Factura Contado' : this.isApartado? 'Apartado': this.selectedClient.customertype.toLowerCase() !== 'crédito' || (this.selectedClient.customertype.toLowerCase() === 'crédito' && this.payAsContado)? 'Factura Contado' : this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado? 'Factura Crédito' : 'Sin Tipo Documento';
@@ -659,12 +652,10 @@ async completePayment() {
     const daysToAdd = this.isApartado? this.diasApartado: this.selectedClient.customertype.toLowerCase() === 'crédito' && !this.payAsContado? this.selectedClient.creditlimitdays: 0;
     const dueDate = this.calculateDueDate(daysToAdd);
     this.dueDateGlobal = dueDate;
-    const result = await this.supabase.createInvoiceByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, pendingAmountForThis, invoiceType, pendingAmountForThis, formattedId, this.paymentMethod, this.companyId, docType, dueDate);
-    if (result === null || result === undefined) {
-      throw new Error('No se pudo crear la cabecera de la factura.');
-    }
 
-    for (const item of this.items) {
+    // Se arma el detalle de líneas con la misma matemática de impuesto/monto que antes,
+    // para enviarlo junto con la cabecera en una sola instrucción.
+    const lineas = this.items.map(item => {
       const discountLocal = item.discount === null || item.discount === undefined ? 0 : item.discount;
       const cantidadConDescuento = item.quantity * (1 - (discountLocal / 100));
       const lineAmount = item.price * cantidadConDescuento;
@@ -674,10 +665,30 @@ async completePayment() {
       // Las líneas de venta de Gift Card están exentas de impuesto sin importar CalculaIVA.
       const precioNeto = (this.calculaiva && !item.isGiftCardSale) ? item.price / 1.13 : item.price;
       const taxAmount = (this.calculaiva && !item.isGiftCardSale) ? (precioNeto * cantidadConDescuento * 0.13) : 0;
-      const linea = await this.supabase.createInvoiceDetailByCompany(result, item.price, taxAmount, discountLocal, lineAmount,  item.quantity, item.itemid, this.companyId);
-      if (linea !== 'Linea creada correctamente') {
-        throw new Error(`Error al guardar el producto: ${item.itemname}`);
-      }
+      return {
+        salesprice: item.price,
+        taxamount: taxAmount,
+        discount: discountLocal,
+        lineamount: lineAmount,
+        quantity: item.quantity,
+        itemid: item.itemid
+      };
+    });
+
+    // Cabecera + CustTrans + líneas en una sola transacción. El consecutivo se genera
+    // dentro del RPC (bloqueo de fila sobre la secuencia), lo que impide que dos
+    // terminales/pestañas tomen el mismo InvoiceConsecutive; el UNIQUE en la tabla es
+    // la red de seguridad.
+    const created = await this.supabase.createInvoiceWithDetailsByCompany(this.selectedClient.customerid, this.subtotal, this.discount, this.tax, pendingAmountForThis, invoiceType, pendingAmountForThis, this.companyId, this.paymentMethod, docType, dueDate, lineas);
+    if (created === null || created === undefined || created.invoice_id === null || created.invoice_id === undefined) {
+      throw new Error('No se pudo crear la factura.');
+    }
+    const result = created.invoice_id;
+    const formattedId = created.invoice_consecutive;
+    this.invoiceNumber = formattedId;
+
+    // Movimientos de inventario (antes se hacían dentro del bucle de líneas).
+    for (const item of this.items) {
       if (!item.isGiftCardSale) {
         await this.createMovement(item.itemid, item.quantity, docType, formattedId);
       }
