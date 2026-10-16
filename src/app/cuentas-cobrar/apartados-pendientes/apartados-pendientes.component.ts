@@ -5,6 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { SupabaseClient } from '@supabase/supabase-js';
 import { StorageService } from '../../storage.service';
 import { SupabaseService } from '../../supabase.service';
+import { environment } from '../../../environments/environment';
 
 
 @Component({
@@ -147,6 +148,16 @@ export class ApartadosPendientesComponent implements OnInit {
       const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedApartado.customerid, this.companyId)
       this.paymentNumber = formattedId;
       await this.supabase.createTransactionByCompany(String(this.selectedApartado.invoiceid), this.paymentAmount, 0, result, this.selectedApartado.customerid, this.companyId, 'Recibo');
+
+      if (this.selectedApartado.pendingamount - this.paymentAmount === 0) {
+        let lines = this.selectedApartado.itemdetails;
+        if (typeof lines === 'string') {
+          lines = JSON.parse(lines);
+        }
+        for (const line of lines || []) {
+          await this.supabase.createItemMovementWithoutDestiny(line.itemid, environment.ALMACEN, environment.UBICACION, environment.APARTADO, line.quantity, this.companyId, 'Salida de Apartado');
+        }
+      }
 
       if (this.cashPaymentAmount > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId, '');

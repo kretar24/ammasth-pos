@@ -1,79 +1,79 @@
 {
-  "hash": "0602a5dd",
+  "hash": "2a85fd84",
   "configHash": "f9e94d13",
-  "lockfileHash": "36f0eea4",
-  "browserHash": "ed3088b2",
+  "lockfileHash": "c4588311",
+  "browserHash": "7f707727",
   "optimized": {
     "@angular/common": {
       "src": "../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
       "file": "@angular_common.js",
-      "fileHash": "95481f04",
+      "fileHash": "9b8a8fc4",
       "needsInterop": false
     },
     "@angular/core": {
       "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "06b6952a",
+      "fileHash": "9117ff31",
       "needsInterop": false
     },
     "@angular/forms": {
       "src": "../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
       "file": "@angular_forms.js",
-      "fileHash": "f22582de",
+      "fileHash": "cf32bdee",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "3cddc3e5",
+      "fileHash": "45afffab",
       "needsInterop": false
     },
     "@angular/router": {
       "src": "../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
       "file": "@angular_router.js",
-      "fileHash": "a5f07b17",
+      "fileHash": "c34b6ee0",
       "needsInterop": false
     },
     "@supabase/supabase-js": {
       "src": "../../../../../../node_modules/@supabase/supabase-js/dist/module/index.js",
       "file": "@supabase_supabase-js.js",
-      "fileHash": "9928fd0b",
+      "fileHash": "c38a4102",
       "needsInterop": false
     },
     "chart.js": {
       "src": "../../../../../../node_modules/chart.js/dist/chart.js",
       "file": "chart__js.js",
-      "fileHash": "38ed9379",
+      "fileHash": "a36ccd1f",
       "needsInterop": false
     },
     "chartjs-plugin-datalabels": {
       "src": "../../../../../../node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.esm.js",
       "file": "chartjs-plugin-datalabels.js",
-      "fileHash": "92de83f0",
+      "fileHash": "4262f491",
+      "needsInterop": false
+    },
+    "html2canvas": {
+      "src": "../../../../../../node_modules/html2canvas/dist/html2canvas.esm.js",
+      "file": "html2canvas.js",
+      "fileHash": "a54f8a49",
       "needsInterop": false
     },
     "jsbarcode": {
       "src": "../../../../../../node_modules/jsbarcode/bin/JsBarcode.js",
       "file": "jsbarcode.js",
-      "fileHash": "e3f33acb",
+      "fileHash": "a3da0ff5",
       "needsInterop": true
-    },
-    "html2canvas": {
-      "src": "../../../../../../node_modules/html2canvas/dist/html2canvas.esm.js",
-      "file": "html2canvas.js",
-      "fileHash": "f16a9d76",
-      "needsInterop": false
     }
   },
   "chunks": {
     "browser-U366SZMB": {
       "file": "browser-U366SZMB.js"
     },
-    "chunk-3YK3ID5P": {
-      "file": "chunk-3YK3ID5P.js"
-    },
     "chunk-5JB4KNXG": {
       "file": "chunk-5JB4KNXG.js"
+    },
+    "chunk-3YK3ID5P": {
+      "file": "chunk-3YK3ID5P.js"
     },
     "chunk-H6YB7H5I": {
       "file": "chunk-H6YB7H5I.js"
