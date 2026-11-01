@@ -394,10 +394,20 @@ export class ReporteGeneralComponent implements OnInit {
     ventanaImpresion.document.close();
   }
 
+  escapeHtml(value: any): string {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   construirHtmlInformeFormal(data: any): string {
     const formatMonto = (monto: number) => '₡' + (monto || 0).toLocaleString('es-CR');
     const formatFecha = (fecha: string) => new Date(fecha).toLocaleDateString('es-CR');
     const fechaGeneracion = new Date().toLocaleString('es-CR');
+    const esc = (value: any) => this.escapeHtml(value);
 
     const totalPorTipo = (data.resumenPorTipoInforme || []).reduce((sum: number, r: any) => sum + (r.monto || 0), 0);
     const totalPorPago = (data.resumenPorPagoInforme || []).reduce((sum: number, r: any) => sum + (r.amount || 0), 0);
@@ -416,21 +426,21 @@ export class ReporteGeneralComponent implements OnInit {
 
     const filasFacturas = (data.facturasInforme || []).map((f: any) => `
       <tr>
-        <td>${f.cedula ?? ''}</td>
-        <td>${f.nombre_cliente ?? ''}</td>
-        <td>${f.documento ?? ''}</td>
-        <td>${f.tipo ?? ''}</td>
+        <td>${esc(f.cedula)}</td>
+        <td>${esc(f.nombre_cliente)}</td>
+        <td>${esc(f.documento)}</td>
+        <td>${esc(f.tipo)}</td>
         <td>${formatFecha(f.fecha)}</td>
         <td class="monto">${formatMonto(f.monto)}</td>
       </tr>`).join('');
 
     const filasRecibos = (data.recibosInforme || []).map((r: any) => `
       <tr>
-        <td>${r.cedula ?? ''}</td>
-        <td>${r.nombre_cliente ?? ''}</td>
-        <td>${r.numero_recibo ?? ''}</td>
-        <td>${r.documento_referencia ?? ''}</td>
-        <td>${r.tipo ?? ''}</td>
+        <td>${esc(r.cedula)}</td>
+        <td>${esc(r.nombre_cliente)}</td>
+        <td>${esc(r.numero_recibo)}</td>
+        <td>${esc(r.documento_referencia)}</td>
+        <td>${esc(r.tipo)}</td>
         <td>${formatFecha(r.fecha)}</td>
         <td class="monto">${formatMonto(r.monto)}</td>
       </tr>`).join('');
@@ -528,8 +538,8 @@ export class ReporteGeneralComponent implements OnInit {
       </head>
       <body>
         <div class="encabezado">
-          <h1>${data.companyName ?? ''}</h1>
-          <p>Cédula: ${data.cedula ?? ''} &nbsp;|&nbsp; Teléfono: ${data.telefono ?? ''}</p>
+          <h1>${esc(data.companyName)}</h1>
+          <p>Cédula: ${esc(data.cedula)} &nbsp;|&nbsp; Teléfono: ${esc(data.telefono)}</p>
           <h2>Informe Financiero de Ingresos y Cobros</h2>
           <p>Periodo: ${data.fechaInicial ?? ''} al ${data.fechaFinal ?? ''}</p>
           <p>Generado el: ${fechaGeneracion}</p>
