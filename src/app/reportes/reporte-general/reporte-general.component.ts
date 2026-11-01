@@ -37,6 +37,7 @@ export class ReporteGeneralComponent implements OnInit {
   inventarioPorCategoria: any[] = [];
 
   isLoading: boolean = false;
+  isGeneratingReport: boolean = false;
 
   ventasPorCategoria: any[] = [];
 
@@ -325,5 +326,310 @@ export class ReporteGeneralComponent implements OnInit {
   closeModal() {
     this.showTransactionsModal = false;
     this.transactions = [];
+  }
+
+  async generarInformeFormal() {
+    this.isGeneratingReport = true;
+    try {
+      const fechaInicialTZ = new Date(this.fechaInicial + 'T00:00:00').toISOString();
+      const fechaFinalTZ = new Date(this.fechaFinal + 'T23:59:59').toISOString();
+
+      const tiposDocumento = ['Factura Contado', 'Factura Crédito', 'Apartado'];
+      const facturasPorTipo = await Promise.all(
+        tiposDocumento.map(tipo =>
+          this.supabase.getInvoicesForFormalReportByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId, tipo)
+        )
+      );
+      const facturasInforme = tiposDocumento
+        .flatMap((tipo, i) => facturasPorTipo[i].map((f: any) => ({ ...f, tipo })))
+        .sort((a: any, b: any) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+
+      const resumenPorTipoInforme = tiposDocumento.map(tipo => ({
+        tipo,
+        monto: facturasInforme.filter((f: any) => f.tipo === tipo).reduce((sum: number, f: any) => sum + f.monto, 0)
+      }));
+
+      const resumenPorPagoInforme = await this.supabase.getPaymentsForFormalReportByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId);
+
+      const tiposAbono = ['Factura Crédito', 'Apartado'];
+      const recibosPorTipo = await Promise.all(
+        tiposAbono.map(tipo =>
+          this.supabase.getReceiptsForFormalReportByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId, tipo)
+        )
+      );
+      const recibosInforme = tiposAbono
+        .flatMap((tipo, i) => recibosPorTipo[i].map((r: any) => ({ ...r, tipo })))
+        .sort((a: any, b: any) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+
+      this.abrirVentanaInformeFormal({
+        companyName: this.storage.getItem('companyName'),
+        cedula: this.storage.getItem('cedula'),
+        telefono: this.storage.getItem('telefono'),
+        fechaInicial: this.fechaInicial,
+        fechaFinal: this.fechaFinal,
+        facturasInforme,
+        resumenPorTipoInforme,
+        resumenPorPagoInforme,
+        recibosInforme
+      });
+    } catch (error) {
+      console.error('Error al generar el informe formal:', error);
+      alert('Ocurrió un error al generar el informe. Intenta de nuevo.');
+    } finally {
+      this.isGeneratingReport = false;
+    }
+  }
+
+  abrirVentanaInformeFormal(data: any): void {
+    const ventanaImpresion = window.open('', '_blank', 'width=900,height=700');
+
+    if (!ventanaImpresion) {
+      alert('Por favor, permite las ventanas emergentes para generar el informe.');
+      return;
+    }
+
+    const html = this.construirHtmlInformeFormal(data);
+
+    ventanaImpresion.document.write(html);
+    ventanaImpresion.document.close();
+  }
+
+  construirHtmlInformeFormal(data: any): string {
+    const formatMonto = (monto: number) => '₡' + (monto || 0).toLocaleString('es-CR');
+    const formatFecha = (fecha: string) => new Date(fecha).toLocaleDateString('es-CR');
+    const fechaGeneracion = new Date().toLocaleString('es-CR');
+
+    const totalPorTipo = (data.resumenPorTipoInforme || []).reduce((sum: number, r: any) => sum + (r.monto || 0), 0);
+    const totalPorPago = (data.resumenPorPagoInforme || []).reduce((sum: number, r: any) => sum + (r.amount || 0), 0);
+
+    const filasResumenTipo = (data.resumenPorTipoInforme || []).map((r: any) => `
+      <tr>
+        <td>${r.tipo}</td>
+        <td class="monto">${formatMonto(r.monto)}</td>
+      </tr>`).join('');
+
+    const filasResumenPago = (data.resumenPorPagoInforme || []).map((r: any) => `
+      <tr>
+        <td>${r.doctype}</td>
+        <td class="monto">${formatMonto(r.amount)}</td>
+      </tr>`).join('');
+
+    const filasFacturas = (data.facturasInforme || []).map((f: any) => `
+      <tr>
+        <td>${f.cedula ?? ''}</td>
+        <td>${f.nombre_cliente ?? ''}</td>
+        <td>${f.documento ?? ''}</td>
+        <td>${f.tipo ?? ''}</td>
+        <td>${formatFecha(f.fecha)}</td>
+        <td class="monto">${formatMonto(f.monto)}</td>
+      </tr>`).join('');
+
+    const filasRecibos = (data.recibosInforme || []).map((r: any) => `
+      <tr>
+        <td>${r.cedula ?? ''}</td>
+        <td>${r.nombre_cliente ?? ''}</td>
+        <td>${r.numero_recibo ?? ''}</td>
+        <td>${r.documento_referencia ?? ''}</td>
+        <td>${r.tipo ?? ''}</td>
+        <td>${formatFecha(r.fecha)}</td>
+        <td class="monto">${formatMonto(r.monto)}</td>
+      </tr>`).join('');
+
+    return `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>Informe Financiero de Ingresos y Cobros</title>
+        <style>
+          * {
+            box-sizing: border-box;
+          }
+          body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #1a1a1a;
+            width: 21.59cm;
+            max-width: 816px;
+            margin: 0 auto;
+            padding: 24px;
+            font-size: 12px;
+          }
+          .encabezado {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #1a1a1a;
+            padding-bottom: 12px;
+          }
+          .encabezado h1 {
+            font-size: 18px;
+            margin: 0 0 4px 0;
+          }
+          .encabezado h2 {
+            font-size: 15px;
+            margin: 8px 0 4px 0;
+          }
+          .encabezado p {
+            margin: 2px 0;
+            font-size: 12px;
+          }
+          .seccion {
+            margin-bottom: 24px;
+            break-inside: avoid;
+          }
+          .seccion h3 {
+            font-size: 14px;
+            background: #f0f0f0;
+            padding: 6px 8px;
+            margin: 0 0 8px 0;
+            border-left: 4px solid #0369a1;
+          }
+          table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+          }
+          th, td {
+            border: 1px solid #cccccc;
+            padding: 6px 8px;
+            text-align: left;
+          }
+          th {
+            background: #e5e7eb;
+            font-weight: bold;
+          }
+          td.monto, th.monto {
+            text-align: right;
+          }
+          tfoot td {
+            font-weight: bold;
+            background: #f9fafb;
+          }
+          tr {
+            break-inside: avoid;
+          }
+          .vacio {
+            text-align: center;
+            font-style: italic;
+            color: #666666;
+          }
+          @media print {
+            body {
+              width: 100%;
+              padding: 0;
+            }
+            .seccion {
+              break-inside: avoid;
+            }
+            tr {
+              break-inside: avoid;
+            }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="encabezado">
+          <h1>${data.companyName ?? ''}</h1>
+          <p>Cédula: ${data.cedula ?? ''} &nbsp;|&nbsp; Teléfono: ${data.telefono ?? ''}</p>
+          <h2>Informe Financiero de Ingresos y Cobros</h2>
+          <p>Periodo: ${data.fechaInicial ?? ''} al ${data.fechaFinal ?? ''}</p>
+          <p>Generado el: ${fechaGeneracion}</p>
+        </div>
+
+        <div class="seccion">
+          <h3>Resumen por Tipo de Documento</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo de Documento</th>
+                <th class="monto">Monto</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filasResumenTipo || '<tr><td colspan="2" class="vacio">Sin movimientos en el periodo seleccionado</td></tr>'}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Total General</td>
+                <td class="monto">${formatMonto(totalPorTipo)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="seccion">
+          <h3>Resumen por Método de Pago</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Método de Pago</th>
+                <th class="monto">Monto</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filasResumenPago || '<tr><td colspan="2" class="vacio">Sin movimientos en el periodo seleccionado</td></tr>'}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Total General</td>
+                <td class="monto">${formatMonto(totalPorPago)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="seccion">
+          <h3>Listado de Facturas</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Cédula</th>
+                <th>Cliente</th>
+                <th>Documento</th>
+                <th>Tipo</th>
+                <th>Fecha</th>
+                <th class="monto">Monto</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filasFacturas || '<tr><td colspan="6" class="vacio">Sin facturas en el periodo seleccionado</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="seccion">
+          <h3>Listado de Recibos</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Cédula</th>
+                <th>Cliente</th>
+                <th>Número de Recibo</th>
+                <th>Documento de Referencia</th>
+                <th>Tipo</th>
+                <th>Fecha</th>
+                <th class="monto">Monto</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filasRecibos || '<tr><td colspan="7" class="vacio">Sin recibos en el periodo seleccionado</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+
+        <script>
+          window.onload = function() {
+            try {
+              window.print();
+            } catch (e) {
+              console.log('Error al imprimir:', e);
+            }
+            setTimeout(function() {
+              window.close();
+            }, 1000);
+          };
+        </script>
+      </body>
+      </html>
+    `;
   }
 }

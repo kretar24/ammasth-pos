@@ -33,6 +33,16 @@
                 class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
             </div>
           </div>
+
+          <div class="flex items-end">
+            <button
+              type="button"
+              (click)="generarInformeFormal()"
+              [disabled]="isGeneratingReport"
+              class="w-full p-2 bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white rounded font-medium text-sm">
+              {{ isGeneratingReport ? 'Generando...' : 'Generar Informe Formal' }}
+            </button>
+          </div>
       </div>
   
       <!-- Tarjetas de Resumen -->
