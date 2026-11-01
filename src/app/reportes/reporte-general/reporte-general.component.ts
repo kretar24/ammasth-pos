@@ -328,7 +328,37 @@ export class ReporteGeneralComponent implements OnInit {
     this.transactions = [];
   }
 
+  private async fetchAllPages(fetchPage: (from: number, to: number) => Promise<any[]>): Promise<any[]> {
+    const pageSize = 1000;
+    let all: any[] = [];
+    let from = 0;
+    while (true) {
+      const page = await fetchPage(from, from + pageSize - 1);
+      all = all.concat(page);
+      if (page.length < pageSize) break;
+      from += pageSize;
+    }
+    return all;
+  }
+
   async generarInformeFormal() {
+    if (!this.fechaInicial || !this.fechaFinal || this.fechaInicial > this.fechaFinal) {
+      alert('Selecciona un rango de fechas válido (la fecha inicial no puede ser posterior a la fecha final).');
+      return;
+    }
+
+    // Abrir la ventana de forma síncrona, antes de cualquier await, para evitar
+    // que el navegador bloquee el popup por no estar ya dentro del gesto del click.
+    const ventanaImpresion = window.open('', '_blank', 'width=900,height=700');
+
+    if (!ventanaImpresion) {
+      alert('Por favor, permite las ventanas emergentes para generar el informe.');
+      return;
+    }
+
+    ventanaImpresion.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Informe Financiero de Ingresos y Cobros</title></head><body><p style="font-family: Arial, Helvetica, sans-serif; padding: 24px;">Generando informe...</p></body></html>');
+    ventanaImpresion.document.close();
+
     this.isGeneratingReport = true;
     try {
       const fechaInicialTZ = new Date(this.fechaInicial + 'T00:00:00').toISOString();
@@ -337,7 +367,9 @@ export class ReporteGeneralComponent implements OnInit {
       const tiposDocumento = ['Factura Contado', 'Factura Crédito', 'Apartado'];
       const facturasPorTipo = await Promise.all(
         tiposDocumento.map(tipo =>
-          this.supabase.getInvoicesForFormalReportByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId, tipo)
+          this.fetchAllPages((from, to) =>
+            this.supabase.getInvoicesForFormalReportByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId, tipo, from, to)
+          )
         )
       );
       const facturasInforme = tiposDocumento
@@ -349,19 +381,30 @@ export class ReporteGeneralComponent implements OnInit {
         monto: facturasInforme.filter((f: any) => f.tipo === tipo).reduce((sum: number, f: any) => sum + f.monto, 0)
       }));
 
-      const resumenPorPagoInforme = await this.supabase.getPaymentsForFormalReportByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId);
+      const ordenMetodosPago = ['Efectivo', 'Tarjeta', 'SINPE', 'Transferencia', 'Tarjeta de Regalo', 'Vale de pago'];
+      const resumenPorPagoInforme = (await this.supabase.getPaymentsForFormalReportByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId))
+        .slice()
+        .sort((a: any, b: any) => {
+          const iA = ordenMetodosPago.indexOf(a.doctype);
+          const iB = ordenMetodosPago.indexOf(b.doctype);
+          const posA = iA === -1 ? ordenMetodosPago.length : iA;
+          const posB = iB === -1 ? ordenMetodosPago.length : iB;
+          return posA - posB;
+        });
 
       const tiposAbono = ['Factura Crédito', 'Apartado'];
       const recibosPorTipo = await Promise.all(
         tiposAbono.map(tipo =>
-          this.supabase.getReceiptsForFormalReportByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId, tipo)
+          this.fetchAllPages((from, to) =>
+            this.supabase.getReceiptsForFormalReportByCompany(fechaInicialTZ, fechaFinalTZ, this.companyId, tipo, from, to)
+          )
         )
       );
       const recibosInforme = tiposAbono
         .flatMap((tipo, i) => recibosPorTipo[i].map((r: any) => ({ ...r, tipo })))
         .sort((a: any, b: any) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
 
-      this.abrirVentanaInformeFormal({
+      this.abrirVentanaInformeFormal(ventanaImpresion, {
         companyName: this.storage.getItem('companyName'),
         cedula: this.storage.getItem('cedula'),
         telefono: this.storage.getItem('telefono'),
@@ -375,21 +418,22 @@ export class ReporteGeneralComponent implements OnInit {
     } catch (error) {
       console.error('Error al generar el informe formal:', error);
       alert('Ocurrió un error al generar el informe. Intenta de nuevo.');
+      try {
+        ventanaImpresion.document.open();
+        ventanaImpresion.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Informe Financiero de Ingresos y Cobros</title></head><body><p style="font-family: Arial, Helvetica, sans-serif; padding: 24px; color: #b91c1c;">Ocurrió un error al generar el informe.</p></body></html>');
+        ventanaImpresion.document.close();
+      } catch (writeError) {
+        console.error('Error al actualizar la ventana del informe con el mensaje de error:', writeError);
+      }
     } finally {
       this.isGeneratingReport = false;
     }
   }
 
-  abrirVentanaInformeFormal(data: any): void {
-    const ventanaImpresion = window.open('', '_blank', 'width=900,height=700');
-
-    if (!ventanaImpresion) {
-      alert('Por favor, permite las ventanas emergentes para generar el informe.');
-      return;
-    }
-
+  abrirVentanaInformeFormal(ventanaImpresion: Window, data: any): void {
     const html = this.construirHtmlInformeFormal(data);
 
+    ventanaImpresion.document.open();
     ventanaImpresion.document.write(html);
     ventanaImpresion.document.close();
   }
@@ -414,13 +458,13 @@ export class ReporteGeneralComponent implements OnInit {
 
     const filasResumenTipo = (data.resumenPorTipoInforme || []).map((r: any) => `
       <tr>
-        <td>${r.tipo}</td>
+        <td>${esc(r.tipo)}</td>
         <td class="monto">${formatMonto(r.monto)}</td>
       </tr>`).join('');
 
     const filasResumenPago = (data.resumenPorPagoInforme || []).map((r: any) => `
       <tr>
-        <td>${r.doctype}</td>
+        <td>${esc(r.doctype)}</td>
         <td class="monto">${formatMonto(r.amount)}</td>
       </tr>`).join('');
 
@@ -541,7 +585,7 @@ export class ReporteGeneralComponent implements OnInit {
           <h1>${esc(data.companyName)}</h1>
           <p>Cédula: ${esc(data.cedula)} &nbsp;|&nbsp; Teléfono: ${esc(data.telefono)}</p>
           <h2>Informe Financiero de Ingresos y Cobros</h2>
-          <p>Periodo: ${data.fechaInicial ?? ''} al ${data.fechaFinal ?? ''}</p>
+          <p>Periodo: ${esc(data.fechaInicial)} al ${esc(data.fechaFinal)}</p>
           <p>Generado el: ${fechaGeneracion}</p>
         </div>
 

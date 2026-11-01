@@ -14,35 +14,33 @@
   
       <!-- Filtros -->
       <div class="app-card p-6 mb-8">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div class="flex space-x-2">
+        <div class="flex flex-col md:flex-row md:items-end gap-4 flex-wrap">
+          <div class="flex space-x-2 md:max-w-sm">
             <div class="flex-1">
               <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Fecha Inicial</label>
-              <input 
-                type="date" 
+              <input
+                type="date"
                 [(ngModel)]="fechaInicial"
                 (change)="filtrarInformacion()"
                 class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
             </div>
             <div class="flex-1">
               <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Fecha Final</label>
-              <input 
-                type="date" 
+              <input
+                type="date"
                 [(ngModel)]="fechaFinal"
                 (change)="filtrarInformacion()"
                 class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
             </div>
           </div>
 
-          <div class="flex items-end">
-            <button
-              type="button"
-              (click)="generarInformeFormal()"
-              [disabled]="isGeneratingReport"
-              class="w-full p-2 bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white rounded font-medium text-sm">
-              {{ isGeneratingReport ? 'Generando...' : 'Generar Informe Formal' }}
-            </button>
-          </div>
+          <button
+            type="button"
+            (click)="generarInformeFormal()"
+            [disabled]="isGeneratingReport"
+            class="w-full md:w-auto px-4 p-2 bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white rounded font-medium text-sm whitespace-nowrap">
+            {{ isGeneratingReport ? 'Generando...' : 'Generar Informe Formal' }}
+          </button>
       </div>
   
       <!-- Tarjetas de Resumen -->

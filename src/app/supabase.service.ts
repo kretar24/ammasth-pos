@@ -1936,14 +1936,18 @@ export class SupabaseService {
     return data;
   }
 
-  async getInvoicesForFormalReportByCompany(dateFrom: string, dateTo: string, companyId: number, doctype: string) {
-    const { data, error } = await this.supabase.rpc('get_invoices_for_formal_report_by_company',
+  async getInvoicesForFormalReportByCompany(dateFrom: string, dateTo: string, companyId: number, doctype: string, rangeFrom?: number, rangeTo?: number) {
+    let query = this.supabase.rpc('get_invoices_for_formal_report_by_company',
       {
         datefrom: dateFrom,
         dateto: dateTo,
         companyid: companyId,
         doctype: doctype
       });
+    if (rangeFrom !== undefined && rangeTo !== undefined) {
+      query = query.range(rangeFrom, rangeTo);
+    }
+    const { data, error } = await query;
     if (error) {
       console.error('Error al obtener las facturas del informe formal:', error.message);
       throw error;
@@ -1965,14 +1969,18 @@ export class SupabaseService {
     return data;
   }
 
-  async getReceiptsForFormalReportByCompany(dateFrom: string, dateTo: string, companyId: number, doctype: string) {
-    const { data, error } = await this.supabase.rpc('get_receipts_for_formal_report_by_company',
+  async getReceiptsForFormalReportByCompany(dateFrom: string, dateTo: string, companyId: number, doctype: string, rangeFrom?: number, rangeTo?: number) {
+    let query = this.supabase.rpc('get_receipts_for_formal_report_by_company',
       {
         datefrom: dateFrom,
         dateto: dateTo,
         companyid: companyId,
         doctype: doctype
       });
+    if (rangeFrom !== undefined && rangeTo !== undefined) {
+      query = query.range(rangeFrom, rangeTo);
+    }
+    const { data, error } = await query;
     if (error) {
       console.error('Error al obtener los recibos del informe formal:', error.message);
       throw error;
