@@ -1936,6 +1936,50 @@ export class SupabaseService {
     return data;
   }
 
+  async getInvoicesForFormalReportByCompany(dateFrom: string, dateTo: string, companyId: number, doctype: string) {
+    const { data, error } = await this.supabase.rpc('get_invoices_for_formal_report_by_company',
+      {
+        datefrom: dateFrom,
+        dateto: dateTo,
+        companyid: companyId,
+        doctype: doctype
+      });
+    if (error) {
+      console.error('Error al obtener las facturas del informe formal:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getPaymentsForFormalReportByCompany(dateFrom: string, dateTo: string, companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_payments_for_formal_report_by_company',
+      {
+        datefrom: dateFrom,
+        dateto: dateTo,
+        companyid: companyId
+      });
+    if (error) {
+      console.error('Error al obtener los pagos del informe formal:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getReceiptsForFormalReportByCompany(dateFrom: string, dateTo: string, companyId: number, doctype: string) {
+    const { data, error } = await this.supabase.rpc('get_receipts_for_formal_report_by_company',
+      {
+        datefrom: dateFrom,
+        dateto: dateTo,
+        companyid: companyId,
+        doctype: doctype
+      });
+    if (error) {
+      console.error('Error al obtener los recibos del informe formal:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
   async getBanksByCompany(companyId: number) {
     const { data, error } = await this.supabase.rpc('get_banks_by_company', 
       {
