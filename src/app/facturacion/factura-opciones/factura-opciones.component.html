@@ -1,41 +1,37 @@
-<div class="app-shell p-6">
-    <div class="max-w-7xl mx-auto">
-      <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400 mb-8 text-center">Facturación</h1>
-      
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-        <!-- Nueva Factura -->
-        <div [routerLink]="['/facturacion-opciones/nueva-factura']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Nueva Factura</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Genera una nueva factura para tus clientes</p>
-        </div>
-  
-        <!-- Cierre de Cajas -->
-        <div [routerLink]="['/facturacion-opciones/cierre-cajas']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Cierre de Cajas</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Realiza el cierre y balance diario de cajas</p>
-        </div>
-        <div class="mt-8 flex justify-start">
-          <button type="button" [routerLink]="['/dashboard']" class="app-nav-btn">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Volver al Dashboard
-          </button>
-        </div>
-      </div>
+<div class="scr-page">
+  <div class="scr-inner narrow">
+
+    <a [routerLink]="['/dashboard']" class="scr-back">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 19l-7-7 7-7" />
+      </svg>
+      Panel de control
+    </a>
+
+    <h1 class="scr-title">Facturación</h1>
+
+    <div class="scr-grid cols-2">
+
+      <a [routerLink]="['/facturacion-opciones/nueva-factura']" class="scr-tile">
+        <span class="scr-tile-head">
+          <svg class="scr-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 4v16m8-8H4" />
+          </svg>
+          <span class="scr-tile-title">Nueva factura</span>
+        </span>
+        <span class="scr-tile-desc">Genera una nueva factura para tus clientes</span>
+      </a>
+
+      <a [routerLink]="['/facturacion-opciones/cierre-cajas']" class="scr-tile">
+        <span class="scr-tile-head">
+          <svg class="scr-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span class="scr-tile-title">Cierre de cajas</span>
+        </span>
+        <span class="scr-tile-desc">Realiza el cierre y balance diario de cajas</span>
+      </a>
+
     </div>
   </div>
+</div>

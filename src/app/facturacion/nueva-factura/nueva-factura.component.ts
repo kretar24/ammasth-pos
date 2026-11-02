@@ -11,7 +11,8 @@ import { GiftCardShareComponent, GiftCardShareData } from '../../shared/gift-car
   selector: 'app-nueva-factura',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, GiftCardShareComponent],
-  templateUrl: './nueva-factura.component.html'
+  templateUrl: './nueva-factura.component.html',
+  styleUrl: './nueva-factura.component.scss'
 })
 export class NuevaFacturaComponent {
   @ViewChild('barcodeField')

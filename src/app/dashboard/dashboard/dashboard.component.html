@@ -1,105 +1,117 @@
-<div class="app-shell p-6">
-  <div class="max-w-7xl mx-auto">
-    <div class="flex justify-between items-center mb-8">
-      <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400">Panel de Control</h1>
-      <button 
-          type="button"
-          (click)="logout()" 
-          class="app-nav-btn"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
-          <span>Cerrar Sesión</span>
-        </button>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Clientes -->
-        <div [routerLink]="['/clientes-opciones']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Clientes</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Administra tu cartera de clientes y sus datos</p>
-        </div>
-  
-        <!-- Facturación -->
-        <div [routerLink]="['/facturacion-opciones']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Facturación</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Genera y gestiona facturas de ventas</p>
-        </div>
-  
-        <!-- Inventario -->
-        <div [routerLink]="['/inventario-opciones']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Inventario</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Administra productos y existencias</p>
-        </div>
-  
-        <!-- Cuentas por Cobrar -->
-        <div [routerLink]="['/cuentas-cobrar-opciones']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Cuentas por Cobrar</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Controla pagos pendientes y créditos</p>
-        </div>
-  
-        <!-- Reportes -->
-        <div [routerLink]="['/reportes-generales']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Reportes</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Visualiza estadísticas y reportes</p>
-        </div>
-        <div [routerLink]="['/gastos-varios']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Gastos</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Gestiona los gastos varios del negocio</p>
-        </div>
-        <div [routerLink]="['/gift-cards']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Gift Cards</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm">Consulta, ajusta o anula Gift Cards</p>
+<div class="dash">
+  <div class="dash-inner">
+
+    <header class="dash-topbar">
+      <div class="dash-brand">
+        <span class="dash-mark" aria-hidden="true">A</span>
+        <div class="dash-brand-text">
+          <span class="dash-brand-name">Amma POS</span>
+          <span class="dash-brand-scope" *ngIf="companyName">{{ companyName }}</span>
         </div>
       </div>
+
+      <button type="button" (click)="logout()" class="dash-logout">
+        <svg xmlns="http://www.w3.org/2000/svg" class="dash-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+        </svg>
+        <span>Cerrar sesión</span>
+      </button>
+    </header>
+
+    <div class="dash-title-row">
+      <h1 class="dash-title">Panel de control</h1>
+      <p class="dash-subtitle">{{ todayLabel }}</p>
     </div>
+
+    <!-- Tarea más frecuente: un clic desde la portada -->
+    <a [routerLink]="['/facturacion-opciones']" class="dash-featured">
+      <span class="dash-featured-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+      </span>
+      <span class="dash-featured-text">
+        <span class="dash-featured-title">Facturación</span>
+        <span class="dash-featured-desc">Genera y gestiona facturas de venta</span>
+      </span>
+      <svg class="dash-featured-arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 5l7 7-7 7" />
+      </svg>
+    </a>
+
+    <section class="dash-group">
+      <h2 class="dash-group-label">Operación diaria</h2>
+      <div class="dash-grid">
+
+        <a [routerLink]="['/clientes-opciones']" class="dash-tile">
+          <span class="dash-tile-head">
+            <svg class="dash-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <span class="dash-tile-title">Clientes</span>
+          </span>
+          <span class="dash-tile-desc">Administra tu cartera de clientes y sus datos</span>
+        </a>
+
+        <a [routerLink]="['/cuentas-cobrar-opciones']" class="dash-tile">
+          <span class="dash-tile-head">
+            <svg class="dash-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="dash-tile-title">Cuentas por cobrar</span>
+          </span>
+          <span class="dash-tile-desc">Controla pagos pendientes y créditos</span>
+        </a>
+
+        <a [routerLink]="['/gift-cards']" class="dash-tile">
+          <span class="dash-tile-head">
+            <svg class="dash-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span class="dash-tile-title">Gift cards</span>
+          </span>
+          <span class="dash-tile-desc">Consulta, ajusta o anula gift cards</span>
+        </a>
+
+      </div>
+    </section>
+
+    <section class="dash-group">
+      <h2 class="dash-group-label">Gestión del negocio</h2>
+      <div class="dash-grid">
+
+        <a [routerLink]="['/inventario-opciones']" class="dash-tile">
+          <span class="dash-tile-head">
+            <svg class="dash-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+            <span class="dash-tile-title">Inventario</span>
+          </span>
+          <span class="dash-tile-desc">Administra productos y existencias</span>
+        </a>
+
+        <a [routerLink]="['/reportes-generales']" class="dash-tile">
+          <span class="dash-tile-head">
+            <svg class="dash-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <span class="dash-tile-title">Reportes</span>
+          </span>
+          <span class="dash-tile-desc">Visualiza estadísticas y reportes</span>
+        </a>
+
+        <a [routerLink]="['/gastos-varios']" class="dash-tile">
+          <span class="dash-tile-head">
+            <svg class="dash-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M2.25 9h19.5m-16.5 5.25h6M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+            </svg>
+            <span class="dash-tile-title">Gastos</span>
+          </span>
+          <span class="dash-tile-desc">Gestiona los gastos varios del negocio</span>
+        </a>
+
+      </div>
+    </section>
+
   </div>
+</div>

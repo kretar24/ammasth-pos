@@ -1,605 +1,407 @@
-<div class="app-shell p-6">
-  <div class="max-w-7xl mx-auto">
-    <div class="flex justify-between items-center mb-8">
-      <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400">Inventario Disponible</h1>
-      <button 
-        (click)="abrirModalIngresoInventario()" 
-        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center transition-all duration-200 transform hover:scale-105">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+<div class="scr-page">
+  <div class="scr-inner">
+
+    <a [routerLink]="['/inventario-opciones']" class="scr-back">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 19l-7-7 7-7" />
+      </svg>
+      Gestión de inventario
+    </a>
+
+    <div class="scr-head-row">
+      <h1 class="scr-title">Inventario disponible</h1>
+      <button (click)="abrirModalIngresoInventario()" class="scr-btn scr-btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
         </svg>
-        Ingresar Inventario
+        Ingresar inventario
       </button>
     </div>
-      <!-- Search and Filter -->
-      <div class="app-card p-6 mb-6">
-        <div class="flex flex-col md:flex-row gap-4">
-          <div class="flex-1">
-            <input 
-              type="text" 
-              placeholder="Buscar artículo..." 
-              [(ngModel)]="searchTerm"
-              (ngModelChange)="applyFilters()"
-              class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
-          </div>
-          <div>
-            <select 
-              [(ngModel)]="filterUbicacion"
-              (ngModelChange)="applyFilters()"
-              class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
-              <option value="all">Todas las ubicaciones</option>
-              <option value="GENERAL">GENERAL</option>
-              <option value="APARTADO">APARTADO</option>
-            </select>
-          </div>
-          <div>
-            <select 
-              [(ngModel)]="filterStock"
-              (ngModelChange)="applyFilters()"
-              class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
-              <option value="all">Todos</option>
-              <option value="disponible">Con stock</option>
-              <option value="agotado">Agotado</option>
-              <option value="bajo">Stock bajo</option>
-            </select>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Inventory Table -->
-      <div class="app-card shadow-xl overflow-hidden">
-        <!-- Desktop View -->
-        <div class="hidden md:block">
-          <table class="min-w-full divide-y divide-gray-700">
-            <thead class="bg-slate-100 dark:bg-gray-800">
-              <tr>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Código</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Nombre</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Precio</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Categoría</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Ubicación</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Cantidad</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Estado</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Acciones</th>
-              </tr>
-            </thead>
-            <tbody class="bg-slate-50/90 dark:bg-gray-900 divide-y divide-slate-200 dark:divide-gray-700">
-              <tr *ngFor="let item of filteredInventario">
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-sky-600 dark:text-sky-400">{{ item.itemid }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ item.itemname }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{ item.price }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ item.itemcategoryname }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ item.shelfname }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ item.quantity }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">
-                  <span [ngClass]="{
-                    'bg-green-900 text-green-200': item.quantity > 12,
-                    'bg-red-900 text-red-200': item.quantity === 0,
-                    'bg-yellow-900 text-yellow-200': item.quantity < 12 
-                  }" class="px-2 py-1 rounded-full text-xs">
-                    {{ item.quantity < 9 ? 'Bajo' : 'Disponible' | titlecase }}
-                  </span>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">
-                  <div class="flex space-x-2">
-                    <button 
-                      (click)="crearMovimiento(item)"
-                      class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
-                      <span class="hidden sm:inline">Crear Movimiento</span>
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-                      </svg>
-                    </button>
-                    <button 
-                      (click)="verTransacciones(item)"
-                      class="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
-                      <span class="hidden sm:inline">Ver Transacciones</span>
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                      </svg>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              
-              <!-- Empty state -->
-              <tr *ngIf="filteredInventario.length === 0">
-                <td colspan="6" class="px-6 py-10 text-center text-slate-600 dark:text-gray-400">
-                  No se encontraron artículos con los criterios de búsqueda.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        
-        <!-- Mobile View - Cards -->
-        <div class="md:hidden">
-          <div *ngFor="let item of filteredInventario" class="border-b border-gray-700 p-4">
-            <div class="flex justify-between items-start mb-2">
-              <div>
-                <h3 class="text-sky-600 dark:text-sky-400 font-medium">{{ item.itemname }}</h3>
-                <p class="text-xs text-slate-600 dark:text-gray-400">Código: {{ item.itemid }}</p>
-              </div>
-              <span [ngClass]="{
-                'bg-green-900 text-green-200': item.quantity > 12,
-                'bg-red-900 text-red-200': item.quantity === 0,
-                'bg-yellow-900 text-yellow-200': item.quantity < 12 
-              }" class="px-2 py-1 rounded-full text-xs">
-                {{ item.quantity < 9 ? 'Bajo' : 'Disponible' | titlecase }}
-              </span>
-            </div>
-            
-            <div class="grid grid-cols-2 gap-2 mt-2 mb-3">
-              <div>
-                <p class="text-xs text-slate-600 dark:text-gray-400">Ubicación:</p>
-                <p class="text-sm text-slate-700 dark:text-gray-300">{{ item.shelfname }}</p>
-              </div>
-              <div>
-                <p class="text-xs text-slate-600 dark:text-gray-400">Cantidad:</p>
-                <p class="text-sm text-slate-700 dark:text-gray-300">{{ item.quantity }}</p>
-              </div>
-            </div>
-            
-            <div class="flex space-x-2 mt-3">
-              <button 
-                (click)="crearMovimiento(item)"
-                class="flex-1 px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-xs">
-                Crear Movimiento
-              </button>
-              <button 
-                (click)="verTransacciones(item)"
-                class="flex-1 px-3 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors text-xs">
-                Ver Transacciones
-              </button>
-            </div>
-          </div>
-          
-          <!-- Empty state for mobile -->
-          <div *ngIf="filteredInventario.length === 0" class="p-8 text-center text-slate-600 dark:text-gray-400">
-            No se encontraron artículos con los criterios de búsqueda.
-          </div>
-        </div>
-      </div>
-      
-      <!-- Back Button -->
-      <div class="mt-8 flex justify-start">
-        <button [routerLink]="['/inventario-opciones']" class="app-nav-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Volver
-        </button>
+
+    <!-- Search and Filter -->
+    <div class="scr-card" style="padding: 16px 20px; margin-bottom: 20px;">
+      <div class="flex flex-col md:flex-row gap-3">
+        <input
+          type="text"
+          placeholder="Buscar artículo…"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilters()"
+          class="scr-input"
+          style="flex:1;">
+        <select [(ngModel)]="filterUbicacion" (ngModelChange)="applyFilters()" class="scr-select" style="max-width: 200px;">
+          <option value="all">Todas las ubicaciones</option>
+          <option value="GENERAL">GENERAL</option>
+          <option value="APARTADO">APARTADO</option>
+        </select>
+        <select [(ngModel)]="filterStock" (ngModelChange)="applyFilters()" class="scr-select" style="max-width: 180px;">
+          <option value="all">Todos</option>
+          <option value="disponible">Con stock</option>
+          <option value="agotado">Agotado</option>
+          <option value="bajo">Stock bajo</option>
+        </select>
       </div>
     </div>
 
-    <!-- Movements Modal -->
-    <div *ngIf="showMovementsModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <!-- Background overlay -->
-        <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="closeMovementsModal()"></div>
-
-        <!-- Modal panel -->
-        <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full border border-gray-700 relative z-[9999]">
-          <div class="bg-slate-100 dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
-            <div class="flex justify-between items-center mb-4">
-              <h3 class="text-xl leading-6 font-medium text-sky-600 dark:text-sky-400" id="modal-title">
-                Movimientos del Artículo
-              </h3>
-              <button 
-                type="button" 
-                class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
-                (click)="closeMovementsModal()">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 dark:text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            
-            <!-- Article Info -->
-            <div class="bg-slate-100 dark:bg-gray-900 rounded-lg p-3 mb-4 flex justify-between items-center border border-slate-200 dark:border-gray-700">
-              <div>
-                <h4 class="text-lg font-medium text-sky-600 dark:text-sky-400">{{ selectedItem?.itemname }}</h4>
-                <p class="text-sm text-slate-600 dark:text-gray-400">Código: {{ selectedItem?.itemid }}</p>
-              </div>
-              <div>
-                <span [ngClass]="{
-                  'bg-green-900 text-green-200': selectedItem?.quantity > 12,
-                  'bg-red-900 text-red-200': selectedItem?.quantity === 0,
-                  'bg-yellow-900 text-yellow-200': selectedItem?.quantity < 12 && selectedItem?.quantity > 0
-                }" class="px-2 py-1 rounded-full text-xs">
-                  {{ selectedItem?.quantity }} unidades
+    <!-- Inventory Table -->
+    <div class="scr-card">
+      <div class="hidden md:block" style="overflow-x:auto;">
+        <table class="scr-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nombre</th>
+              <th class="num">Precio</th>
+              <th>Categoría</th>
+              <th>Ubicación</th>
+              <th class="num">Cantidad</th>
+              <th>Estado</th>
+              <th class="actions-col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of filteredInventario">
+              <td class="muted">{{ item.itemid }}</td>
+              <td>{{ item.itemname }}</td>
+              <td class="num">₡{{ item.price }}</td>
+              <td class="muted">{{ item.itemcategoryname }}</td>
+              <td class="muted">{{ item.shelfname }}</td>
+              <td class="num">{{ item.quantity }}</td>
+              <td>
+                <span class="scr-pill"
+                  [class.scr-pill-positive]="item.quantity > 12"
+                  [class.scr-pill-negative]="item.quantity === 0"
+                  [class.scr-pill-warning]="item.quantity < 12 && item.quantity > 0">
+                  {{ (item.quantity < 9 ? 'Bajo' : 'Disponible') | titlecase }}
                 </span>
-              </div>
-            </div>
-            
-            <!-- Movements Table -->
-            <div class="mt-4 max-h-[calc(100vh-300px)] overflow-y-auto custom-scrollbar">
-              <div *ngIf="movements.length === 0" class="text-center py-8 text-slate-600 dark:text-gray-400">
-                No hay movimientos registrados para este artículo.
-              </div>
-              
-              <!-- Desktop Table View -->
-              <div class="hidden sm:block">
-                <table class="min-w-full divide-y divide-gray-700">
-                  <thead class="bg-slate-100 dark:bg-gray-900">
-                    <tr>
-                      <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Tipo</th>
-                      <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Cantidad</th>
-                      <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Fecha</th>
-                      <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Notas</th>
-                    </tr>
-                  </thead>
-                  <tbody class="bg-slate-100 dark:bg-gray-800 divide-y divide-gray-700">
-                    <tr *ngFor="let movement of movements" class="hover:bg-gray-750">
-                      <td class="px-3 py-2 whitespace-nowrap">
-                        <span [ngClass]="{
-                          'bg-green-900 text-green-200': movement.quantity > 0,
-                          'bg-red-900 text-red-200': movement.quantity < 0
-                        }" class="px-2 py-1 rounded-full text-xs">
-                          {{ movement.quantity > 0 ? 'Entrada' : 'Salida' }}
-                        </span>
-                      </td>
-                      <td class="px-3 py-2 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ movement.quantity }}</td>
-                      <td class="px-3 py-2 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ movement.createddatetime | date:'dd/MM/yyyy HH:mm' }}</td>
-                      <td class="px-3 py-2 text-sm text-slate-700 dark:text-gray-300">
-                        <div class="max-w-xs truncate">{{ movement.notes || '-' }}</div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              
-              <!-- Mobile List View -->
-              <div class="sm:hidden">
-                <div *ngFor="let movement of movements" class="border-b border-gray-700 py-3">
-                  <div class="flex justify-between items-center mb-2">
-                    <span [ngClass]="{
-                      'bg-green-900 text-green-200': movement.quantity > 0,
-                      'bg-red-900 text-red-200': movement.quantity < 0
-                    }" class="px-2 py-1 rounded-full text-xs">
-                      {{ movement.quantity > 0 ? 'Entrada' : 'Salida' }}
-                    </span>
-                    <span class="text-xs text-slate-600 dark:text-gray-400">{{ movement.createddatetime | date:'dd/MM/yyyy HH:mm' }}</span>
-                  </div>
-                  
-                  <div class="grid grid-cols-2 gap-2 mt-2">
-                    <div>
-                      <p class="text-xs text-slate-600 dark:text-gray-400">Cantidad:</p>
-                      <p class="text-sm text-slate-700 dark:text-gray-300">{{ movement.quantity }}</p>
-                    </div>
-                    <div>
-                      <p class="text-xs text-slate-600 dark:text-gray-400">Ubicación:</p>
-                      <p class="text-sm text-slate-700 dark:text-gray-300">{{ movement.location }}</p>
-                    </div>
-                  </div>
-                  
-                  <div *ngIf="movement.notes" class="mt-2">
-                    <p class="text-xs text-slate-600 dark:text-gray-400">Notas:</p>
-                    <p class="text-sm text-slate-700 dark:text-gray-300">{{ movement.notes }}</p>
-                  </div>
+              </td>
+              <td class="actions-col">
+                <div class="flex gap-2">
+                  <button (click)="crearMovimiento(item)" class="scr-btn scr-btn-secondary scr-btn-sm">
+                    <span class="hidden sm:inline">Crear movimiento</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sm:hidden" style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                    </svg>
+                  </button>
+                  <button (click)="verTransacciones(item)" class="scr-btn scr-btn-secondary scr-btn-sm">
+                    <span class="hidden sm:inline">Ver transacciones</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="sm:hidden" style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    </svg>
+                  </button>
                 </div>
-              </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="filteredInventario.length === 0" class="scr-empty-row">
+              <td colspan="8">No se encontraron artículos con los criterios de búsqueda.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile View - Cards -->
+      <div class="md:hidden">
+        <div *ngFor="let item of filteredInventario" style="border-bottom: 1px solid var(--border); padding: 16px;">
+          <div class="flex justify-between items-start" style="margin-bottom: 8px;">
+            <div>
+              <h3 style="color: var(--text); font-weight: 600; font-size: 14px;">{{ item.itemname }}</h3>
+              <p class="scr-tile-desc">Código: {{ item.itemid }}</p>
+            </div>
+            <span class="scr-pill"
+              [class.scr-pill-positive]="item.quantity > 12"
+              [class.scr-pill-negative]="item.quantity === 0"
+              [class.scr-pill-warning]="item.quantity < 12 && item.quantity > 0">
+              {{ (item.quantity < 9 ? 'Bajo' : 'Disponible') | titlecase }}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2" style="margin: 8px 0 12px;">
+            <div>
+              <p class="scr-tile-desc">Ubicación:</p>
+              <p style="color: var(--text); font-size: 14px;">{{ item.shelfname }}</p>
+            </div>
+            <div>
+              <p class="scr-tile-desc">Cantidad:</p>
+              <p style="color: var(--text); font-size: 14px;">{{ item.quantity }}</p>
             </div>
           </div>
-          <div class="bg-slate-100 dark:bg-gray-900 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t border-slate-200 dark:border-gray-800">
-            <button type="button" 
-              class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"
-              (click)="closeMovementsModal()">
-              Cerrar
-            </button>
+
+          <div class="flex gap-2">
+            <button (click)="crearMovimiento(item)" class="scr-btn scr-btn-secondary scr-btn-sm" style="flex:1;">Crear movimiento</button>
+            <button (click)="verTransacciones(item)" class="scr-btn scr-btn-secondary scr-btn-sm" style="flex:1;">Ver transacciones</button>
           </div>
         </div>
-      </div>
-    </div>
 
-    <div *ngIf="showCreateMovementModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <!-- Background overlay -->
-        <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="closeCreateMovementModal()"></div>
-
-        <!-- Modal panel -->
-        <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-700 relative z-[9999]">
-          <div class="bg-slate-100 dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
-            <div class="flex justify-between items-center mb-4">
-              <h3 class="text-xl leading-6 font-medium text-sky-600 dark:text-sky-400" id="modal-title">
-                Crear Movimiento de Inventario
-              </h3>
-              <button 
-                type="button" 
-                class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
-                (click)="closeCreateMovementModal()">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 dark:text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            
-            <!-- Article Info (Non-editable) -->
-            <div class="bg-slate-100 dark:bg-gray-900 rounded-lg p-3 mb-4 flex justify-between items-center border border-slate-200 dark:border-gray-700">
-              <div>
-                <h4 class="text-lg font-medium text-sky-600 dark:text-sky-400">{{ selectedItem?.itemname }}</h4>
-                <p class="text-sm text-slate-600 dark:text-gray-400">Código: {{ selectedItem?.itemid }}</p>
-              </div>
-              <div>
-                <span [ngClass]="{
-                  'bg-green-900 text-green-200': selectedItem?.quantity > 12,
-                  'bg-red-900 text-red-200': selectedItem?.quantity === 0,
-                  'bg-yellow-900 text-yellow-200': selectedItem?.quantity < 12 && selectedItem?.quantity > 0
-                }" class="px-2 py-1 rounded-full text-xs">
-                  {{ selectedItem?.quantity }} unidades
-                </span>
-              </div>
-            </div>
-            
-            <!-- Movement Form -->
-            <form [formGroup]="movimientoForm" (ngSubmit)="submitMovimiento()" class="space-y-4">
-              <!-- Tipo de Movimiento -->
-              <div>
-                <label class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-2">Tipo de Movimiento</label>
-                <div class="flex flex-wrap gap-4">
-                  <label class="relative flex items-center cursor-pointer">
-                    <input 
-                      type="radio" 
-                      formControlName="tipoMovimiento" 
-                      value="entrada" 
-                      class="sr-only peer"
-                      (change)="onTipoMovimientoChange()">
-                    <div class="w-10 h-10 bg-slate-100 dark:bg-gray-800 border-2 border-gray-700 rounded-lg peer-checked:border-blue-500 peer-checked:bg-blue-900 flex items-center justify-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-600 dark:text-gray-400 peer-checked:text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
-                      </svg>
-                    </div>
-                    <span class="ml-2 text-slate-700 dark:text-gray-300">Entrada</span>
-                  </label>
-                  
-                  <label class="relative flex items-center cursor-pointer">
-                    <input 
-                      type="radio" 
-                      formControlName="tipoMovimiento" 
-                      value="salida" 
-                      class="sr-only peer"
-                      (change)="onTipoMovimientoChange()">
-                    <div class="w-10 h-10 bg-slate-100 dark:bg-gray-800 border-2 border-gray-700 rounded-lg peer-checked:border-blue-500 peer-checked:bg-blue-900 flex items-center justify-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-600 dark:text-gray-400 peer-checked:text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                      </svg>
-                    </div>
-                    <span class="ml-2 text-slate-700 dark:text-gray-300">Salida</span>
-                  </label>
-                </div>
-                <div *ngIf="movimientoForm.get('tipoMovimiento')?.invalid && movimientoForm.get('tipoMovimiento')?.touched" class="text-red-500 text-xs mt-1">
-                  Selecciona un tipo de movimiento
-                </div>
-              </div>
-
-              <!-- Cantidad -->
-              <div>
-                <label for="cantidad" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Cantidad</label>
-                <input 
-                  type="number" 
-                  id="cantidad" 
-                  formControlName="cantidad"
-                  class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="0"
-                  min="1"
-                  step="1">
-                <div *ngIf="movimientoForm.get('cantidad')?.invalid && movimientoForm.get('cantidad')?.touched" class="text-red-500 text-xs mt-1">
-                  <span *ngIf="movimientoForm.get('cantidad')?.errors?.['required']">Cantidad es requerida</span>
-                  <span *ngIf="movimientoForm.get('cantidad')?.errors?.['min']">Cantidad debe ser mayor a 0</span>
-                </div>
-              </div>
-
-              
-              <!-- <div *ngIf="movimientoForm.get('tipoMovimiento')?.value === 'entrada'" class="space-y-4">
-                <div class="flex items-center">
-                  <label class="relative inline-flex items-center cursor-pointer">
-                    <input 
-                      type="checkbox" 
-                      formControlName="esNotaCredito" 
-                      class="sr-only peer"
-                      (change)="onNotaCreditoChange()">
-                    <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                    <span class="ml-3 text-sm font-medium text-slate-700 dark:text-gray-300">Es Nota de Crédito</span>
-                  </label>
-                </div>
-
-                <div *ngIf="movimientoForm.get('esNotaCredito')?.value">
-                  <label for="numeroFactura" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Número de Factura</label>
-                  <input 
-                    type="text" 
-                    id="numeroFactura" 
-                    formControlName="numeroFactura"
-                    class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="Ej: FAC-001">
-                  <div *ngIf="movimientoForm.get('numeroFactura')?.invalid && movimientoForm.get('numeroFactura')?.touched" class="text-red-500 text-xs mt-1">
-                    Número de factura es requerido para notas de crédito
-                  </div>
-                </div>
-              </div> -->
-
-              <!-- Notas -->
-              <div>
-                <label for="notas" class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-1">Notas</label>
-                <textarea 
-                  id="notas" 
-                  formControlName="notas"
-                  rows="2"
-                  class="w-full bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded-lg py-2 px-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Detalles adicionales sobre este movimiento"></textarea>
-              </div>
-            </form>
-          </div>
-          <div class="bg-slate-100 dark:bg-gray-900 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t border-slate-200 dark:border-gray-800">
-            <button 
-              type="button" 
-              (click)="submitMovimiento()"
-              [disabled]="movimientoForm.invalid || isProcessingMovimiento"
-              class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed">
-              <svg *ngIf="isProcessingMovimiento" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-              {{ isProcessingMovimiento ? 'Procesando...' : 'Procesar Movimiento' }}
-            </button>
-            <button 
-              type="button" 
-              class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-700 shadow-sm px-4 py-2 bg-slate-100 dark:bg-gray-800 text-base font-medium text-slate-600 dark:text-gray-400 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
-              (click)="closeCreateMovementModal()"
-              [disabled]="isProcessingMovimiento">
-              Cancelar
-            </button>
-
-          </div>
-        </div>
-      </div>
-    </div>
-    <div *ngIf="showIngresoInventarioModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <!-- Background overlay -->
-        <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="cerrarModalIngresoInventario()"></div>
-
-        <!-- Modal panel -->
-        <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-700 relative z-[9999]">
-          <div class="bg-slate-100 dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
-            <div class="flex justify-between items-center mb-4">
-              <h3 class="text-xl leading-6 font-medium text-sky-600 dark:text-sky-400" id="modal-title">
-                Ingresar Inventario
-              </h3>
-              <button 
-                type="button" 
-                class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
-                (click)="cerrarModalIngresoInventario()">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 dark:text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            
-            <!-- Buscador de Artículos -->
-            <div class="mb-6">
-              <label class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-2">Buscar Artículo</label>
-              <div class="relative">
-                <input 
-                  type="text" 
-                  [(ngModel)]="busquedaArticulo" 
-                  (input)="buscarArticulos()"
-                  placeholder="Buscar por código o nombre" 
-                  class="w-full bg-gray-700 border border-gray-600 rounded-lg py-2 pl-10 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <svg class="h-5 w-5 text-slate-600 dark:text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
-                  </svg>
-                </div>
-              </div>
-              
-              <!-- Resultados de la búsqueda -->
-              <div *ngIf="articulosEncontrados.length > 0" class="mt-2 bg-gray-700 rounded-lg max-h-60 overflow-y-auto">
-                <div 
-                  *ngFor="let articulo of articulosEncontrados" 
-                  (click)="seleccionarArticulo(articulo)"
-                  class="px-4 py-2 hover:bg-gray-600 cursor-pointer border-b border-gray-600 last:border-b-0">
-                  <div class="flex justify-between">
-                    <div>
-                      <p class="text-white font-medium">{{articulo.itemname}}</p>
-                      <p class="text-slate-600 dark:text-gray-400 text-xs">Código: {{articulo.itemid}}</p>
-                    </div>
-                    <!-- <div class="text-right">
-                      <p class="text-sky-600 dark:text-sky-400">Stock: {{articulo.stock || 0}}</p>
-                    </div> -->
-                  </div>
-                </div>
-              </div>
-              
-              <div *ngIf="busquedaArticulo && articulosEncontrados.length === 0" class="mt-2 bg-gray-700 rounded-lg p-3 text-center">
-                <p class="text-slate-600 dark:text-gray-400">No se encontraron artículos</p>
-              </div>
-            </div>
-            
-            <!-- Artículo seleccionado -->
-            <div *ngIf="articuloSeleccionado" class="mb-6 bg-gray-700 rounded-lg p-4">
-              <div class="flex justify-between items-center mb-2">
-                <h4 class="text-lg font-medium text-white">Artículo Seleccionado</h4>
-                <button 
-                  (click)="limpiarArticuloSeleccionado()" 
-                  class="text-slate-600 dark:text-gray-400 hover:text-red-400">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-              <p class="text-sky-600 dark:text-sky-400 font-medium">{{articuloSeleccionado.itemname}}</p>
-              <p class="text-slate-600 dark:text-gray-400 text-sm">Código: {{articuloSeleccionado.itemid}}</p>
-              <!-- <p class="text-slate-600 dark:text-gray-400 text-sm">Stock actual: {{articuloSeleccionado.stock || 0}}</p> -->
-            </div>
-            
-            <!-- Datos de ingreso -->
-            <div class="space-y-4">
-              <!-- Ubicación -->
-              <div>
-                <label class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-2">Ubicación</label>
-                <select 
-                  [(ngModel)]="ubicacionIngreso" 
-                  class="w-full bg-gray-700 border border-gray-600 rounded-lg py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                  <option value="">Seleccione una ubicación</option>
-                  <option value="GENERAL">GENERAL</option>
-                  <option value="APARTADO">APARTADO</option>
-                  <!-- Agregar más ubicaciones si es necesario -->
-                </select>
-                <p *ngIf="mostrarErrores && !ubicacionIngreso" class="text-red-500 text-xs mt-1">
-                  Seleccione una ubicación
-                </p>
-              </div>
-              
-              <!-- Cantidad -->
-              <div>
-                <label class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-2">Cantidad</label>
-                <input 
-                  type="number" 
-                  [(ngModel)]="cantidadIngreso" 
-                  placeholder="Ingrese la cantidad" 
-                  min="1"
-                  class="w-full bg-gray-700 border border-gray-600 rounded-lg py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <p *ngIf="mostrarErrores && (!cantidadIngreso || cantidadIngreso <= 0)" class="text-red-500 text-xs mt-1">
-                  Ingrese una cantidad válida (mayor a 0)
-                </p>
-              </div>
-              
-              <!-- Detalle (Opcional) -->
-              <div>
-                <label class="block text-sm font-medium text-sky-600 dark:text-sky-400 mb-2">Detalle (Opcional)</label>
-                <textarea 
-                  [(ngModel)]="detalleIngreso" 
-                  placeholder="Ingrese un detalle del ingreso" 
-                  rows="3"
-                  class="w-full bg-gray-700 border border-gray-600 rounded-lg py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-              </div>
-            </div>
-          </div>
-          
-          <!-- Botones de acción -->
-          <div class="bg-slate-100 dark:bg-gray-900 px-4 py-3 sm:px-6 flex justify-end border-t border-slate-200 dark:border-gray-800 space-x-3">
-            <button 
-              type="button" 
-              class="px-4 py-2 app-btn-muted"
-              (click)="cerrarModalIngresoInventario()">
-              Cancelar
-            </button>
-            <button 
-              type="button" 
-              (click)="guardarIngresoInventario()"
-              [disabled]="!esFormularioValido() || isProcessingIngreso"
-              class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
-              <svg *ngIf="isProcessingIngreso" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-              <svg *ngIf="!isProcessingIngreso" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-              </svg>
-              Guardar
-            </button>
-          </div>
+        <div *ngIf="filteredInventario.length === 0" class="scr-tile-desc" style="padding: 32px; text-align:center;">
+          No se encontraron artículos con los criterios de búsqueda.
         </div>
       </div>
     </div>
   </div>
+
+  <!-- Movements Modal -->
+  <div *ngIf="showMovementsModal" class="scr-modal-overlay" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="scr-modal-panel" style="max-width: 760px;">
+      <div class="scr-modal-head">
+        <h3 class="scr-modal-title" id="modal-title">Movimientos del artículo</h3>
+        <button type="button" class="scr-modal-close" (click)="closeMovementsModal()" aria-label="Cerrar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="scr-modal-body">
+        <div class="scr-summary-box flex justify-between items-center">
+          <div>
+            <h4 style="color: var(--text); font-weight: 600;">{{ selectedItem?.itemname }}</h4>
+            <p class="scr-tile-desc">Código: {{ selectedItem?.itemid }}</p>
+          </div>
+          <span class="scr-pill"
+            [class.scr-pill-positive]="selectedItem?.quantity > 12"
+            [class.scr-pill-negative]="selectedItem?.quantity === 0"
+            [class.scr-pill-warning]="selectedItem?.quantity < 12 && selectedItem?.quantity > 0">
+            {{ selectedItem?.quantity }} unidades
+          </span>
+        </div>
+
+        <div class="custom-scrollbar" style="max-height: calc(100vh - 340px); overflow-y: auto;">
+          <div *ngIf="movements.length === 0" class="scr-tile-desc" style="text-align:center; padding: 24px 0;">
+            No hay movimientos registrados para este artículo.
+          </div>
+
+          <!-- Desktop Table View -->
+          <div class="hidden sm:block">
+            <table class="scr-table">
+              <thead>
+                <tr>
+                  <th>Tipo</th>
+                  <th class="num">Cantidad</th>
+                  <th>Fecha</th>
+                  <th>Notas</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let movement of movements">
+                  <td>
+                    <span class="scr-pill" [class.scr-pill-positive]="movement.quantity > 0" [class.scr-pill-negative]="movement.quantity < 0">
+                      {{ movement.quantity > 0 ? 'Entrada' : 'Salida' }}
+                    </span>
+                  </td>
+                  <td class="num">{{ movement.quantity }}</td>
+                  <td class="muted">{{ movement.createddatetime | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td class="muted">
+                    <div class="truncate" style="max-width: 280px;">{{ movement.notes || '-' }}</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile List View -->
+          <div class="sm:hidden">
+            <div *ngFor="let movement of movements" style="border-bottom: 1px solid var(--border); padding: 12px 0;">
+              <div class="flex justify-between items-center" style="margin-bottom: 8px;">
+                <span class="scr-pill" [class.scr-pill-positive]="movement.quantity > 0" [class.scr-pill-negative]="movement.quantity < 0">
+                  {{ movement.quantity > 0 ? 'Entrada' : 'Salida' }}
+                </span>
+                <span class="scr-tile-desc">{{ movement.createddatetime | date:'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <p class="scr-tile-desc">Cantidad:</p>
+                  <p style="color: var(--text); font-size: 14px;">{{ movement.quantity }}</p>
+                </div>
+                <div>
+                  <p class="scr-tile-desc">Ubicación:</p>
+                  <p style="color: var(--text); font-size: 14px;">{{ movement.location }}</p>
+                </div>
+              </div>
+
+              <div *ngIf="movement.notes" style="margin-top: 8px;">
+                <p class="scr-tile-desc">Notas:</p>
+                <p style="color: var(--text); font-size: 14px;">{{ movement.notes }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scr-modal-foot">
+        <button type="button" class="scr-btn scr-btn-primary" (click)="closeMovementsModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Movement Modal -->
+  <div *ngIf="showCreateMovementModal" class="scr-modal-overlay" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="scr-modal-panel">
+      <div class="scr-modal-head">
+        <h3 class="scr-modal-title" id="modal-title">Crear movimiento de inventario</h3>
+        <button type="button" class="scr-modal-close" (click)="closeCreateMovementModal()" aria-label="Cerrar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="scr-modal-body">
+        <div class="scr-summary-box flex justify-between items-center">
+          <div>
+            <h4 style="color: var(--text); font-weight: 600;">{{ selectedItem?.itemname }}</h4>
+            <p class="scr-tile-desc">Código: {{ selectedItem?.itemid }}</p>
+          </div>
+          <span class="scr-pill"
+            [class.scr-pill-positive]="selectedItem?.quantity > 12"
+            [class.scr-pill-negative]="selectedItem?.quantity === 0"
+            [class.scr-pill-warning]="selectedItem?.quantity < 12 && selectedItem?.quantity > 0">
+            {{ selectedItem?.quantity }} unidades
+          </span>
+        </div>
+
+        <form [formGroup]="movimientoForm" (ngSubmit)="submitMovimiento()" style="display:flex; flex-direction:column; gap:16px;">
+          <div class="scr-field">
+            <label class="scr-label">Tipo de movimiento</label>
+            <div class="flex flex-wrap gap-4">
+              <label class="scr-radio-option">
+                <input type="radio" formControlName="tipoMovimiento" value="entrada" class="scr-radio-input" (change)="onTipoMovimientoChange()">
+                <span class="scr-radio-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                  </svg>
+                </span>
+                <span class="scr-radio-label">Entrada</span>
+              </label>
+
+              <label class="scr-radio-option">
+                <input type="radio" formControlName="tipoMovimiento" value="salida" class="scr-radio-input" (change)="onTipoMovimientoChange()">
+                <span class="scr-radio-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                  </svg>
+                </span>
+                <span class="scr-radio-label">Salida</span>
+              </label>
+            </div>
+            <div *ngIf="movimientoForm.get('tipoMovimiento')?.invalid && movimientoForm.get('tipoMovimiento')?.touched" style="color: var(--negative); font-size: 12px;">
+              Selecciona un tipo de movimiento
+            </div>
+          </div>
+
+          <div class="scr-field">
+            <label class="scr-label" for="cantidad">Cantidad</label>
+            <input type="number" id="cantidad" formControlName="cantidad" class="scr-input" placeholder="0" min="1" step="1">
+            <div *ngIf="movimientoForm.get('cantidad')?.invalid && movimientoForm.get('cantidad')?.touched" style="color: var(--negative); font-size: 12px;">
+              <span *ngIf="movimientoForm.get('cantidad')?.errors?.['required']">Cantidad es requerida</span>
+              <span *ngIf="movimientoForm.get('cantidad')?.errors?.['min']">Cantidad debe ser mayor a 0</span>
+            </div>
+          </div>
+
+          <div class="scr-field">
+            <label class="scr-label" for="notas">Notas</label>
+            <textarea id="notas" formControlName="notas" rows="2" class="scr-textarea" placeholder="Detalles adicionales sobre este movimiento"></textarea>
+          </div>
+        </form>
+      </div>
+
+      <div class="scr-modal-foot">
+        <button type="button" (click)="closeCreateMovementModal()" [disabled]="isProcessingMovimiento" class="scr-btn scr-btn-secondary">Cancelar</button>
+        <button type="button" (click)="submitMovimiento()" [disabled]="movimientoForm.invalid || isProcessingMovimiento" class="scr-btn scr-btn-primary">
+          <svg *ngIf="isProcessingMovimiento" class="animate-spin" style="width:14px;height:14px;margin-right:6px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          {{ isProcessingMovimiento ? 'Procesando…' : 'Procesar movimiento' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ingreso de Inventario Modal -->
+  <div *ngIf="showIngresoInventarioModal" class="scr-modal-overlay" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="scr-modal-panel">
+      <div class="scr-modal-head">
+        <h3 class="scr-modal-title" id="modal-title">Ingresar inventario</h3>
+        <button type="button" class="scr-modal-close" (click)="cerrarModalIngresoInventario()" aria-label="Cerrar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="scr-modal-body">
+        <div class="scr-field">
+          <label class="scr-label">Buscar artículo</label>
+          <input
+            type="text"
+            [(ngModel)]="busquedaArticulo"
+            (input)="buscarArticulos()"
+            placeholder="Buscar por código o nombre"
+            class="scr-input">
+
+          <div *ngIf="articulosEncontrados.length > 0" class="scr-search-results">
+            <div *ngFor="let articulo of articulosEncontrados" (click)="seleccionarArticulo(articulo)" class="scr-search-result">
+              <p style="color: var(--text); font-weight: 500; font-size: 14px;">{{ articulo.itemname }}</p>
+              <p class="scr-tile-desc">Código: {{ articulo.itemid }}</p>
+            </div>
+          </div>
+
+          <div *ngIf="busquedaArticulo && articulosEncontrados.length === 0" class="scr-tile-desc" style="text-align:center; padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px;">
+            No se encontraron artículos
+          </div>
+        </div>
+
+        <div *ngIf="articuloSeleccionado" class="scr-summary-box">
+          <div class="flex justify-between items-center" style="margin-bottom: 4px;">
+            <h4 style="color: var(--text); font-weight: 600; font-size: 14px;">Artículo seleccionado</h4>
+            <button (click)="limpiarArticuloSeleccionado()" class="scr-modal-close" style="width:24px;height:24px;" aria-label="Quitar selección">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <p style="color: var(--text); font-weight: 500;">{{ articuloSeleccionado.itemname }}</p>
+          <p class="scr-tile-desc">Código: {{ articuloSeleccionado.itemid }}</p>
+        </div>
+
+        <div class="scr-field">
+          <label class="scr-label">Ubicación</label>
+          <select [(ngModel)]="ubicacionIngreso" class="scr-select">
+            <option value="">Seleccione una ubicación</option>
+            <option value="GENERAL">GENERAL</option>
+            <option value="APARTADO">APARTADO</option>
+          </select>
+          <p *ngIf="mostrarErrores && !ubicacionIngreso" style="color: var(--negative); font-size: 12px;">Seleccione una ubicación</p>
+        </div>
+
+        <div class="scr-field">
+          <label class="scr-label">Cantidad</label>
+          <input type="number" [(ngModel)]="cantidadIngreso" placeholder="Ingrese la cantidad" min="1" class="scr-input">
+          <p *ngIf="mostrarErrores && (!cantidadIngreso || cantidadIngreso <= 0)" style="color: var(--negative); font-size: 12px;">
+            Ingrese una cantidad válida (mayor a 0)
+          </p>
+        </div>
+
+        <div class="scr-field">
+          <label class="scr-label">Detalle (opcional)</label>
+          <textarea [(ngModel)]="detalleIngreso" placeholder="Ingrese un detalle del ingreso" rows="3" class="scr-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="scr-modal-foot">
+        <button type="button" (click)="cerrarModalIngresoInventario()" class="scr-btn scr-btn-secondary">Cancelar</button>
+        <button type="button" (click)="guardarIngresoInventario()" [disabled]="!esFormularioValido() || isProcessingIngreso" class="scr-btn scr-btn-primary">
+          <svg *ngIf="isProcessingIngreso" class="animate-spin" style="width:14px;height:14px;margin-right:6px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <svg *ngIf="!isProcessingIngreso" xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;margin-right:4px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 13l4 4L19 7" />
+          </svg>
+          Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

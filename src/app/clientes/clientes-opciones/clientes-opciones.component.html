@@ -1,43 +1,37 @@
-<div class="app-shell p-6">
-    <div class="max-w-7xl mx-auto">
-      <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400 mb-8 text-center">Gestión de Clientes</h1>
-      
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Crear Cliente -->
-        <div [routerLink]="['/clientes-opciones/crear-cliente']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Crear Cliente</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm mb-4">Registra un nuevo cliente en el sistema</p>
-        </div>
-  
-        <!-- Lista de Clientes -->
-        <div [routerLink]="['/clientes-opciones/lista-clientes']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Lista de Clientes</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm mb-4">Consulta y gestiona los clientes existentes</p>
-        </div>
-      </div>
-  
-      <!-- Back Button -->
-      <div class="mt-8 flex justify-start">
-        <button [routerLink]="['/dashboard']" class="app-nav-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+<div class="scr-page">
+  <div class="scr-inner narrow">
+
+    <a [routerLink]="['/dashboard']" class="scr-back">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 19l-7-7 7-7" />
+      </svg>
+      Panel de control
+    </a>
+
+    <h1 class="scr-title">Gestión de clientes</h1>
+
+    <div class="scr-grid cols-2">
+
+      <a [routerLink]="['/clientes-opciones/crear-cliente']" class="scr-tile">
+        <span class="scr-tile-head">
+          <svg class="scr-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
           </svg>
-          Volver al Dashboard
-        </button>
-      </div>
+          <span class="scr-tile-title">Crear cliente</span>
+        </span>
+        <span class="scr-tile-desc">Registra un nuevo cliente en el sistema</span>
+      </a>
+
+      <a [routerLink]="['/clientes-opciones/lista-clientes']" class="scr-tile">
+        <span class="scr-tile-head">
+          <svg class="scr-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span class="scr-tile-title">Lista de clientes</span>
+        </span>
+        <span class="scr-tile-desc">Consulta y gestiona los clientes existentes</span>
+      </a>
+
     </div>
   </div>
+</div>

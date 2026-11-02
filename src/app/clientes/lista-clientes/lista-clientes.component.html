@@ -1,1168 +1,832 @@
-<div class="app-shell p-6">
-    <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-16">
-      <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400 mb-8 text-center">Lista de Clientes</h1>
-      
-      <!-- Search and Filter -->
-      <div class="app-card p-6 mb-6">
-        <div class="flex flex-col md:flex-row gap-4">
-          <div class="flex-1">
-            <input 
-              type="text" 
-              placeholder="Buscar cliente..." 
-              [(ngModel)]="searchTerm"
-              (ngModelChange)="applyFilters()"
-              class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
+<div class="scr-page">
+  <div class="scr-inner">
+
+    <a [routerLink]="['/clientes-opciones']" class="scr-back">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 19l-7-7 7-7" />
+      </svg>
+      Gestión de clientes
+    </a>
+
+    <h1 class="scr-title">Lista de clientes</h1>
+
+    <!-- Search and Filter -->
+    <div class="scr-card" style="padding: 16px 20px; margin-bottom: 20px;">
+      <div class="flex flex-col md:flex-row gap-3">
+        <input
+          type="text"
+          placeholder="Buscar cliente…"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilters()"
+          class="scr-input"
+          style="flex:1;">
+        <select
+          [(ngModel)]="filterType"
+          (ngModelChange)="applyFilters()"
+          class="scr-select"
+          style="max-width: 220px;">
+          <option value="all">Todos los tipos</option>
+          <option *ngFor="let tipoCliente of tiposClientes" [value]="tipoCliente.custtypeid">{{ tipoCliente.custtypename }}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Clients Table -->
+    <div class="scr-card">
+      <div class="hidden md:block" style="overflow-x:auto;">
+        <table class="scr-table">
+          <thead>
+            <tr>
+              <th>Cédula</th>
+              <th>Nombre</th>
+              <th>Teléfono</th>
+              <th>Tipo</th>
+              <th class="num">Límite crédito</th>
+              <th class="num">Crédito disponible</th>
+              <th class="num">Días crédito</th>
+              <th class="actions-col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let cliente of filteredClientes">
+              <td class="muted">{{ cliente.cedula }}</td>
+              <td>{{ cliente.customername }}</td>
+              <td class="muted">{{ cliente.phone }}</td>
+              <td>
+                <span class="scr-pill"
+                  [class.scr-pill-neutral]="cliente.customertype === 'Contado'"
+                  [class.scr-pill-warning]="cliente.customertype === 'Crédito'">
+                  {{ cliente.customertype | titlecase }}
+                </span>
+              </td>
+              <td class="num">₡{{ cliente.creditlimit | number:'1.2-2' }}</td>
+              <td class="num">₡{{ cliente.creditlimit - cliente.montopendiente | number:'1.2-2' }}</td>
+              <td class="num">{{ cliente.creditlimitdays }}</td>
+              <td class="actions-col">
+                <div class="flex gap-2">
+                  <button (click)="openEditModal(cliente)" class="scr-btn scr-btn-secondary scr-btn-sm">Editar</button>
+                  <button (click)="openTransactionsModal(cliente)" class="scr-btn scr-btn-secondary scr-btn-sm">Transacciones</button>
+                  <button (click)="openPaymentModal(cliente)" class="scr-btn scr-btn-primary scr-btn-sm">Realizar pago</button>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="filteredClientes.length === 0" class="scr-empty-row">
+              <td colspan="8">No se encontraron clientes con los criterios de búsqueda.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile View - Cards -->
+      <div class="md:hidden">
+        <div *ngFor="let cliente of filteredClientes" style="border-bottom: 1px solid var(--border); padding: 16px;">
+          <div class="flex justify-between items-start" style="margin-bottom: 8px;">
+            <div>
+              <h3 style="color: var(--text); font-weight: 600; font-size: 14px;">{{ cliente.customername }}</h3>
+              <p class="scr-tile-desc">Código: {{ cliente.cedula }}</p>
+            </div>
+            <span class="scr-pill"
+              [class.scr-pill-neutral]="cliente.customertype === 'Contado'"
+              [class.scr-pill-warning]="cliente.customertype === 'Crédito'">
+              {{ cliente.customertype | titlecase }}
+            </span>
           </div>
-          <div>
-            <select 
-              [(ngModel)]="filterType"
-              (ngModelChange)="applyFilters()"
-              class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
-              <option value="all">Todos los tipos</option>
-              <option *ngFor="let tipoCliente of tiposClientes" [value]="tipoCliente.custtypeid">{{ tipoCliente.custtypename }}</option>
-            </select>
+
+          <div class="grid grid-cols-2 gap-2 text-sm" style="margin-bottom: 12px;">
+            <div>
+              <p class="scr-tile-desc">Teléfono:</p>
+              <p style="color: var(--text);">{{ cliente.phone }}</p>
+            </div>
+            <div>
+              <p class="scr-tile-desc">Crédito disponible:</p>
+              <p style="color: var(--text);">₡{{ cliente.creditlimit - cliente.montopendiente | number:'1.2-2' }}</p>
+            </div>
+            <div>
+              <p class="scr-tile-desc">Días crédito:</p>
+              <p style="color: var(--text);">{{ cliente.creditlimitdays }}</p>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button (click)="openEditModal(cliente)" class="scr-btn scr-btn-secondary scr-btn-sm" style="flex:1;">Editar</button>
+            <button (click)="openTransactionsModal(cliente)" class="scr-btn scr-btn-secondary scr-btn-sm" style="flex:1;">Transacciones</button>
+            <button (click)="openPaymentModal(cliente)" class="scr-btn scr-btn-primary scr-btn-sm" style="flex:1;">Pago</button>
           </div>
         </div>
+
+        <div *ngIf="filteredClientes.length === 0" class="scr-tile-desc" style="padding: 32px; text-align:center;">
+          No se encontraron clientes con los criterios de búsqueda.
+        </div>
       </div>
-      
-      <!-- Clients Table -->
-      <div class="app-card shadow-xl overflow-hidden">
-        <!-- Desktop View -->
-        <div class="hidden md:block">
-          <table class="min-w-full divide-y divide-gray-700">
-            <thead class="bg-slate-100 dark:bg-gray-800">
+    </div>
+
+    <!-- Pagination -->
+    <div class="scr-card flex justify-between items-center" style="padding: 14px 20px; margin-top: 16px;">
+      <div class="scr-tile-desc">
+        Mostrando {{ filteredClientes.length }} de {{ clientes.length }} clientes
+      </div>
+      <div class="flex gap-2">
+        <button class="scr-btn scr-btn-secondary scr-btn-sm">Anterior</button>
+        <button class="scr-btn scr-btn-secondary scr-btn-sm">Siguiente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de edición -->
+  <div *ngIf="showEditModal" class="scr-modal-overlay" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="scr-modal-panel" style="max-width: 640px;">
+      <div class="scr-modal-head">
+        <h3 class="scr-modal-title" id="modal-title">Editar cliente</h3>
+        <button type="button" class="scr-modal-close" (click)="closeEditModal()" aria-label="Cerrar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form (ngSubmit)="saveClientChanges()">
+        <div class="scr-modal-body">
+          <div class="scr-grid cols-2">
+            <div class="scr-field">
+              <label class="scr-label" for="cedula">Cédula</label>
+              <input type="text" id="cedula" name="cedula" [(ngModel)]="editingClient.cedula" class="scr-input" required>
+            </div>
+
+            <div class="scr-field">
+              <label class="scr-label" for="customername">Nombre</label>
+              <input type="text" id="customername" name="customername" [(ngModel)]="editingClient.customername" class="scr-input" required>
+            </div>
+
+            <div class="scr-field">
+              <label class="scr-label" for="phone">Teléfono</label>
+              <input type="text" id="phone" name="phone" [(ngModel)]="editingClient.phone" class="scr-input">
+            </div>
+
+            <div class="scr-field">
+              <label class="scr-label" for="customertype">Tipo</label>
+              <select id="customertype" name="customertype" [(ngModel)]="editingClient.customertypeid" class="scr-select">
+                <option *ngFor="let tipoCliente of tiposClientes" [value]="tipoCliente.custtypeid">{{ tipoCliente.custtypename }}</option>
+              </select>
+            </div>
+
+            <div class="scr-field">
+              <label class="scr-label" for="creditlimit">Límite de crédito</label>
+              <input type="number" id="creditlimit" name="creditlimit" [(ngModel)]="editingClient.creditlimit" class="scr-input" [disabled]="editingClient.customertype !== 'Crédito'">
+            </div>
+
+            <div class="scr-field">
+              <label class="scr-label" for="creditlimitdays">Días de crédito</label>
+              <input type="number" id="creditlimitdays" name="creditlimitdays" [(ngModel)]="editingClient.creditlimitdays" class="scr-input" [disabled]="editingClient.customertype !== 'Crédito'">
+            </div>
+
+            <div class="scr-field">
+              <label class="scr-label" for="email">Email</label>
+              <input type="email" id="email" name="email" [(ngModel)]="editingClient.email" class="scr-input">
+            </div>
+
+            <div class="scr-field" style="grid-column: 1 / -1;">
+              <label class="scr-label" for="address">Dirección</label>
+              <textarea id="address" name="address" [(ngModel)]="editingClient.address" rows="2" class="scr-textarea"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="scr-modal-foot">
+          <button type="button" (click)="closeEditModal()" class="scr-btn scr-btn-secondary">Cancelar</button>
+          <button type="submit" class="scr-btn scr-btn-primary">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de pago -->
+  <div *ngIf="showPaymentModal" class="scr-modal-overlay" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="scr-modal-panel" style="max-width: 1180px;">
+      <div class="scr-modal-head">
+        <h3 class="scr-modal-title" id="modal-title">Realizar pago — {{ selectedClient?.customername }}</h3>
+        <button type="button" class="scr-modal-close" (click)="closePaymentModal()" aria-label="Cerrar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="scr-modal-body">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="scr-field">
+            <label class="scr-label">Monto en efectivo</label>
+            <div class="scr-money-field">
+              <span class="scr-money-prefix">₡</span>
+              <input type="number" [(ngModel)]="cashPaymentAmount" (ngModelChange)="updateTotalPayment()" class="scr-input" min="0">
+            </div>
+          </div>
+
+          <div class="scr-field">
+            <label class="scr-label">Tarjeta</label>
+            <div class="scr-money-field">
+              <span class="scr-money-prefix">₡</span>
+              <input type="number" [(ngModel)]="cardPaymentAmount" (ngModelChange)="updateTotalPayment()" class="scr-input" min="0">
+            </div>
+            <select [(ngModel)]="referenceTarjeta" class="scr-select" style="margin-top: 6px;">
+              <option *ngFor="let bank of bankNameList" [value]="bank.bankname">{{ bank.bankname }}</option>
+            </select>
+          </div>
+
+          <div class="scr-field">
+            <label class="scr-label">SINPE</label>
+            <div class="scr-money-field">
+              <span class="scr-money-prefix">₡</span>
+              <input type="number" [(ngModel)]="sinpePaymentAmount" (ngModelChange)="updateTotalPayment()" class="scr-input" min="0">
+            </div>
+          </div>
+
+          <div class="scr-field">
+            <label class="scr-label">Transferencia</label>
+            <div class="scr-money-field">
+              <span class="scr-money-prefix">₡</span>
+              <input type="number" [(ngModel)]="transferPaymentAmount" (ngModelChange)="updateTotalPayment()" class="scr-input" min="0">
+            </div>
+          </div>
+
+          <div class="scr-field">
+            <label class="scr-label">Total del pago</label>
+            <div class="scr-money-field">
+              <span class="scr-money-prefix">₡</span>
+              <input type="number" [value]="paymentAmount" readonly class="scr-input">
+            </div>
+          </div>
+
+          <div class="scr-field" style="grid-column: 1 / -1;">
+            <label class="scr-label">Pendiente de aplicar</label>
+            <div class="scr-money-field" style="max-width: 260px;">
+              <span class="scr-money-prefix">₡</span>
+              <input type="number" [value]="remainingAmount" readonly class="scr-input">
+            </div>
+          </div>
+        </div>
+
+        <!-- Transactions Table -->
+        <div style="overflow-x:auto;">
+          <table class="scr-table">
+            <thead>
               <tr>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Cedula</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Nombre</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Teléfono</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Tipo</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Límite Crédito</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Crédito disponible</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Días Crédito</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Acciones</th>
+                <th>Sel.</th>
+                <th>Factura</th>
+                <th>Fecha</th>
+                <th>Vencimiento</th>
+                <th>Estado</th>
+                <th class="num">Monto original</th>
+                <th class="num">Monto pendiente</th>
+                <th>Intereses</th>
+                <th class="num">Monto a pagar</th>
+                <th class="num">Monto de intereses</th>
               </tr>
             </thead>
-            <tbody class="bg-slate-50/90 dark:bg-gray-900 divide-y divide-slate-200 dark:divide-gray-700">
-              <tr *ngFor="let cliente of filteredClientes">
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-sky-600 dark:text-sky-400">{{ cliente.cedula }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ cliente.customername }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ cliente.phone }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">
-                  <span [ngClass]="{
-                    'bg-blue-900 text-blue-200': cliente.customertype === 'Contado',
-                    'bg-yellow-900 text-yellow-200': cliente.customertype === 'Crédito'
-                  }" class="px-2 py-1 rounded-full text-xs">
-                    {{ cliente.customertype | titlecase }}
+            <tbody>
+              <tr *ngFor="let transaction of clientTransactions; let i = index" [style.background]="transaction.interesesAplicados ? 'var(--raised)' : null">
+                <td>
+                  <input type="checkbox" class="scr-check" [(ngModel)]="transaction.selected" (change)="updatePaymentDistribution()">
+                </td>
+                <td class="muted">#{{ transaction.invoiceconsecutive }}</td>
+                <td class="muted">{{ transaction.createddatetime | date:'dd/MM/yyyy' }}</td>
+                <td class="muted">{{ transaction.duedate | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <span class="scr-pill"
+                    [class.scr-pill-positive]="transaction.estado_vencimiento === 'Al día'"
+                    [class.scr-pill-negative]="transaction.estado_vencimiento === 'Vencido'"
+                    [class.scr-pill-warning]="transaction.estado_vencimiento === 'Próximo a vencer'">
+                    {{ transaction.estado_vencimiento }}
                   </span>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{ cliente.creditlimit | number:'1.2-2' }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{ cliente.creditlimit - cliente.montopendiente | number:'1.2-2' }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ cliente.creditlimitdays }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">
-                  <div class="flex space-x-2">
-                    <button (click)="openEditModal(cliente)" class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
-                      Editar
+                <td class="num">₡{{ transaction.totalamount | number:'1.2-2' }}</td>
+                <td class="num">₡{{ transaction.pendingamount | number:'1.2-2' }}</td>
+                <td>
+                  <div class="flex items-center flex-wrap gap-1">
+                    <span style="color: var(--negative); font-size: 12px;">₡{{ transaction.interestamount || 0 | number:'1.2-2' }}</span>
+                    <button
+                      *ngIf="isInvoiceOverdue(transaction) && !transaction.interesesAplicados"
+                      (click)="aplicarInteresesFactura(i)"
+                      class="scr-btn scr-btn-ghost-negative scr-btn-sm">
+                      Aplicar
                     </button>
-                    <button (click)="openTransactionsModal(cliente) "class="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
-                      Transacciones
-                    </button>
-                    <button (click)="openPaymentModal(cliente)" class="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 transition-colors">
-                      Realizar Pago
+                    <span *ngIf="transaction.interesesAplicados" class="scr-pill scr-pill-positive">Aplicado</span>
+                    <button
+                      *ngIf="transaction.interestamount > 0"
+                      (click)="anularInteresesFactura(transaction)"
+                      class="scr-btn scr-btn-secondary scr-btn-sm">
+                      Anular
                     </button>
                   </div>
                 </td>
-              </tr>
-              
-              <!-- Empty state -->
-              <tr *ngIf="filteredClientes.length === 0">
-                <td colspan="9" class="px-6 py-10 text-center text-slate-600 dark:text-gray-400">
-                  No se encontraron clientes con los criterios de búsqueda.
+                <td>
+                  <div class="scr-money-field">
+                    <span class="scr-money-prefix">₡</span>
+                    <input
+                      type="number"
+                      [(ngModel)]="transaction.applyAmount"
+                      (ngModelChange)="updateRemainingAmount()"
+                      [max]="transaction.pendingamount + (transaction.interesesAplicados ? transaction.interesCalculado : transaction.interestamount > 0 ? transaction.interestamount : 0)"
+                      [disabled]="!transaction.selected"
+                      class="scr-input"
+                      style="width: 130px;">
+                  </div>
                 </td>
+                <td>
+                  <div *ngIf="transaction.interesesAplicados || transaction.interestamount" class="scr-money-field" style="width: 110px;">
+                    <span class="scr-money-prefix">₡</span>
+                    <input
+                      type="number"
+                      [(ngModel)]="transaction.interesAPagar"
+                      (ngModelChange)="updateRemainingAmount()"
+                      [max]="transaction.interesCalculado"
+                      [disabled]="!transaction.selected"
+                      class="scr-input"
+                      style="border-color: var(--negative); color: var(--negative);">
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="clientTransactions.length === 0" class="scr-empty-row">
+                <td colspan="10">No hay facturas pendientes para este cliente.</td>
               </tr>
             </tbody>
           </table>
         </div>
-        
-        <!-- Mobile View - Cards -->
-        <div class="md:hidden">
-          <div *ngFor="let cliente of filteredClientes" class="border-b border-gray-700 p-4">
-            <div class="flex justify-between items-start mb-2">
-              <div>
-                <h3 class="text-sky-600 dark:text-sky-400 font-medium">{{ cliente.customername }}</h3>
-                <p class="text-xs text-slate-600 dark:text-gray-400">Código: {{ cliente.cedula }}</p>
-              </div>
-              <span [ngClass]="{
-                'bg-blue-900 text-blue-200': cliente.customertype === 'Contado',
-                'bg-yellow-900 text-yellow-200': cliente.customertype === 'Crédito'
-              }" class="px-2 py-1 rounded-full text-xs">
-                {{ cliente.customertype | titlecase }}
-              </span>
+
+        <!-- Resumen de Totales -->
+        <div class="scr-summary-box">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div>
+              <label class="scr-label">Total pendiente global</label>
+              <div class="scr-kpi-value" style="font-size: 17px;">₡{{ getTotalPendingAmount() | number:'1.2-2' }}</div>
             </div>
-            
-            <div class="grid grid-cols-2 gap-2 text-sm mb-3">
-              <div>
-                <p class="text-slate-600 dark:text-gray-400">Teléfono:</p>
-                <p class="text-slate-700 dark:text-gray-300">{{ cliente.phone }}</p>
-              </div>
-              <div>
-                <p class="text-slate-600 dark:text-gray-400">Límite Crédito:</p>
-                <p class="text-slate-700 dark:text-gray-300">₡{{ cliente.creditlimit - cliente.montopendiente | number:'1.2-2' }}</p>
-              </div>
-              <div>
-                <p class="text-slate-600 dark:text-gray-400">Días Crédito:</p>
-                <p class="text-slate-700 dark:text-gray-300">{{ cliente.creditlimitdays }}</p>
+            <div>
+              <label class="scr-label">Total seleccionado</label>
+              <div class="scr-kpi-value" style="font-size: 17px; color: var(--positive);">₡{{ getSelectedAmount() | number:'1.2-2' }}</div>
+            </div>
+            <div>
+              <label class="scr-label">Total a aplicar</label>
+              <div class="scr-kpi-value" style="font-size: 17px;">₡{{ paymentAmount | number:'1.2-2' }}</div>
+            </div>
+            <div>
+              <label class="scr-label">Pendiente por aplicar</label>
+              <div class="scr-kpi-value" style="font-size: 17px;" [style.color]="remainingAmount > 0 ? 'var(--negative)' : 'var(--positive)'">
+                ₡{{ remainingAmount | number:'1.2-2' }}
               </div>
             </div>
-            
-            <div class="flex space-x-2">
-              <button (click)="openEditModal(cliente)" class="flex-1 px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm">
-                Editar
-              </button>
-              <button (click)="openTransactionsModal(cliente)" class="flex-1 px-3 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors text-sm">
-                Transacciones
-              </button>
-              <button (click)="openPaymentModal(cliente)" class="flex-1 px-3 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors text-sm">
-                Realizar Pago
-              </button>
-            </div>
-          </div>
-          
-          <!-- Empty state for mobile -->
-          <div *ngIf="filteredClientes.length === 0" class="p-10 text-center text-slate-600 dark:text-gray-400">
-            No se encontraron clientes con los criterios de búsqueda.
           </div>
         </div>
       </div>
-      
-      <!-- Pagination -->
-      <div class="mt-6 flex justify-between items-center app-card p-4">
-        <div class="text-slate-600 dark:text-gray-400 text-sm">
-          Mostrando {{ filteredClientes.length }} de {{ clientes.length }} clientes
-        </div>
-        <div class="flex space-x-2">
-          <button class="px-3 py-1 bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300 rounded hover:bg-gray-700 transition-colors disabled:opacity-50">
-            Anterior
-          </button>
-          <button class="px-3 py-1 bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300 rounded hover:bg-gray-700 transition-colors disabled:opacity-50">
-            Siguiente
-          </button>
-        </div>
-      </div>
-      
-      <!-- Back Button -->
-      <div class="mt-8 flex justify-start">
-        <button [routerLink]="['/clientes-opciones']" class="app-nav-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+
+      <div class="scr-modal-foot">
+        <button type="button" (click)="closePaymentModal()" class="scr-btn scr-btn-secondary">Cancelar</button>
+        <button
+          (click)="applyPayment()"
+          [disabled]="processingPayment || paymentAmount <= 0 || remainingAmount > 0"
+          class="scr-btn scr-btn-primary">
+          <svg *ngIf="processingPayment" class="animate-spin" style="width:14px;height:14px;margin-right:6px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          Volver
+          {{ processingPayment ? 'Procesando…' : 'Procesar pago' }}
         </button>
       </div>
     </div>
+  </div>
 
-    <div *ngIf="showEditModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <!-- Background overlay -->
-        <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="closeEditModal()"></div>
-    
-        <!-- Modal panel -->
-        <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-700 relative z-[9999]">
-          <div class="bg-slate-100 dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
-            <div class="flex justify-between items-center mb-4">
-              <h3 class="text-xl leading-6 font-medium text-sky-600 dark:text-sky-400" id="modal-title">
-                Editar Cliente
-              </h3>
-              <button 
-                type="button" 
-                class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
-                (click)="closeEditModal()">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 dark:text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            
-            <!-- Edit Form -->
-            <form (ngSubmit)="saveClientChanges()">
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <!-- Cedula -->
-                <div>
-                  <label for="cedula" class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Cédula</label>
-                  <input 
-                    type="text" 
-                    id="cedula" 
-                    name="cedula"
-                    [(ngModel)]="editingClient.cedula" 
-                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
-                    required>
-                </div>
-                
-                <!-- Customer Name -->
-                <div>
-                  <label for="customername" class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Nombre</label>
-                  <input 
-                    type="text" 
-                    id="customername" 
-                    name="customername"
-                    [(ngModel)]="editingClient.customername" 
-                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
-                    required>
-                </div>
-                
-                <!-- Phone -->
-                <div>
-                  <label for="phone" class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Teléfono</label>
-                  <input 
-                    type="text" 
-                    id="phone" 
-                    name="phone"
-                    [(ngModel)]="editingClient.phone" 
-                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500">
-                </div>
-                
-                <!-- Customer Type -->
-                <div>
-                  <label for="customertype" class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Tipo</label>
-                  <select 
-                    id="customertype" 
-                    name="customertype"
-                    [(ngModel)]="editingClient.customertypeid" 
-                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500">
-                    <option *ngFor="let tipoCliente of tiposClientes" [value]="tipoCliente.custtypeid">{{ tipoCliente.custtypename }}</option>
-                  </select>
-                </div>
-                
-                <!-- Credit Limit -->
-                <div>
-                  <label for="creditlimit" class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Límite de Crédito</label>
-                  <input 
-                    type="number" 
-                    id="creditlimit" 
-                    name="creditlimit"
-                    [(ngModel)]="editingClient.creditlimit" 
-                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
-                    [disabled]="editingClient.customertype !== 'Crédito'">
-                </div>
-                
-                <!-- Credit Limit Days -->
-                <div>
-                  <label for="creditlimitdays" class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Días de Crédito</label>
-                  <input 
-                    type="number" 
-                    id="creditlimitdays" 
-                    name="creditlimitdays"
-                    [(ngModel)]="editingClient.creditlimitdays" 
-                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
-                    [disabled]="editingClient.customertype !== 'Crédito'">
-                </div>
-                
-                <!-- Email -->
-                <div>
-                  <label for="email" class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Email</label>
-                  <input 
-                    type="email" 
-                    id="email" 
-                    name="email"
-                    [(ngModel)]="editingClient.email" 
-                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500">
-                </div>
-                
-                <!-- Address -->
-                <div class="md:col-span-2">
-                  <label for="address" class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Dirección</label>
-                  <textarea 
-                    id="address" 
-                    name="address"
-                    [(ngModel)]="editingClient.address" 
-                    rows="2"
-                    class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"></textarea>
-                </div>
-              </div>
-              
-              <!-- Action Buttons -->
-              <div class="flex justify-end space-x-3 mt-6">
-                <button 
-                  type="button"
-                  (click)="closeEditModal()" 
-                  class="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
-                  Cancelar
-                </button>
-                <button 
-                  type="submit" 
-                  class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
-                  Guardar Cambios
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div *ngIf="showPaymentModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <!-- Background overlay -->
-        <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="closePaymentModal()"></div>
-    
-        <!-- Modal panel -->
-        <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-7xl sm:w-full border border-gray-700 relative z-[9999]">
-          <div class="bg-slate-100 dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
-            <div class="flex justify-between items-center mb-4">
-              <h3 class="text-xl leading-6 font-medium text-sky-600 dark:text-sky-400" id="modal-title">
-                Realizar Pago - {{selectedClient?.customername}}
-              </h3>
-              <button 
-                type="button" 
-                class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
-                (click)="closePaymentModal()">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 dark:text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-    
-            <!-- Payment Form -->
-            <div class="mb-6">
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <!-- Efectivo -->
-                <div>
-                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Monto en Efectivo</label>
-                  <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <span class="text-slate-600 dark:text-gray-400">₡</span>
-                    </div>
-                    <input 
-                      type="number" 
-                      [(ngModel)]="cashPaymentAmount"
-                      (ngModelChange)="updateTotalPayment()"
-                      class="w-full pl-8 p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
-                      min="0">
-                  </div>
-                </div>
-    
-                <!-- Tarjeta/SINPE/Transferencia -->
-                <div>
-                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Tarjeta</label>
-                  <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <span class="text-slate-600 dark:text-gray-400">₡</span>
-                    </div>
-                    <input 
-                      type="number" 
-                      [(ngModel)]="cardPaymentAmount"
-                      (ngModelChange)="updateTotalPayment()"
-                      class="w-full pl-8 p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
-                      min="0">
-                  </div>
-                  
-                  <!-- Select agregado debajo -->
-                  <div class="mt-2">
-                    <select 
-                      [(ngModel)]="referenceTarjeta"
-                      class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500">
-                      <option *ngFor="let bank of bankNameList" [value]="bank.bankname">{{ bank.bankname }}</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">SINPE</label>
-                  <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <span class="text-slate-600 dark:text-gray-400">₡</span>
-                    </div>
-                    <input 
-                      type="number" 
-                      [(ngModel)]="sinpePaymentAmount"
-                      (ngModelChange)="updateTotalPayment()"
-                      class="w-full pl-8 p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
-                      min="0">
-                  </div>
-                </div>
-                <div>
-                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Transferencia</label>
-                  <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <span class="text-slate-600 dark:text-gray-400">₡</span>
-                    </div>
-                    <input 
-                      type="number" 
-                      [(ngModel)]="transferPaymentAmount"
-                      (ngModelChange)="updateTotalPayment()"
-                      class="w-full pl-8 p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500"
-                      min="0">
-                  </div>
-                </div>
-    
-                <!-- Total -->
-                <div>
-                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Total del Pago</label>
-                  <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <span class="text-slate-600 dark:text-gray-400">₡</span>
-                    </div>
-                    <input 
-                      type="number"
-                      [value]="paymentAmount"
-                      readonly
-                      class="w-full pl-8 p-2 bg-gray-700 border border-gray-600 rounded text-white">
-                  </div>
-                </div>
-    
-                <!-- Pendiente de Aplicar -->
-                <div class="md:col-span-3">
-                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Pendiente de Aplicar</label>
-                  <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <span class="text-slate-600 dark:text-gray-400">₡</span>
-                    </div>
-                    <input 
-                      type="number"
-                      [value]="remainingAmount"
-                      readonly
-                      class="w-full pl-8 p-2 bg-gray-700 border border-gray-600 rounded text-white">
-                  </div>
-                </div>
-              </div>
-              
-            </div>
-    
-            <!-- Transactions Table -->
-            <div class="overflow-x-auto">
-              <table class="min-w-full divide-y divide-gray-700">
-                <thead class="bg-slate-100 dark:bg-gray-800">
-                  <tr>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Seleccionar</th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Factura</th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Fecha</th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Vencimiento</th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Estado</th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Monto Original</th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Monto Pendiente</th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Intereses</th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Monto a Pagar</th>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Monto de Intereses</th>
-                  </tr>
-                </thead>
-                <tbody class="bg-slate-50/90 dark:bg-gray-900 divide-y divide-slate-200 dark:divide-gray-700">
-                  <tr *ngFor="let transaction of clientTransactions; let i = index" [ngClass]="{'bg-slate-100 dark:bg-gray-800': transaction.interesesAplicados}">
-                    <td class="px-6 py-4 whitespace-nowrap">
-                      <input 
-                        type="checkbox" 
-                        [(ngModel)]="transaction.selected"
-                        (change)="updatePaymentDistribution()">
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">#{{transaction.invoiceconsecutive}}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{transaction.createddatetime | date:'dd/MM/yyyy'}}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{transaction.duedate | date:'dd/MM/yyyy'}}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm">
-                      <span [ngClass]="{
-                        'bg-green-900 text-green-200': transaction.estado_vencimiento === 'Al día',
-                        'bg-red-900 text-red-200': transaction.estado_vencimiento === 'Vencido',
-                        'bg-yellow-900 text-yellow-200': transaction.estado_vencimiento === 'Próximo a vencer'
-                      }" class="px-2 py-1 rounded-full text-xs">
-                        {{transaction.estado_vencimiento}}
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{transaction.totalamount | number:'1.2-2'}}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{transaction.pendingamount | number:'1.2-2'}}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm">
-                      <div class="flex items-center flex-wrap gap-1">
-                        <span class="text-red-400 mr-2">₡{{transaction.interestamount || 0 | number:'1.2-2'}}</span>
-                        <button 
-                          *ngIf="isInvoiceOverdue(transaction) && !transaction.interesesAplicados"
-                          (click)="aplicarInteresesFactura(i)" 
-                          class="px-2 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition-colors text-xs">
-                          Aplicar
-                        </button>
-                        <span *ngIf="transaction.interesesAplicados" class="text-xs text-green-400 px-2 py-1 bg-green-900 rounded-full">
-                          Aplicado
-                        </span>
-                        <button 
-                          *ngIf="transaction.interestamount > 0"
-                          (click)="anularInteresesFactura(transaction)" 
-                          class="px-2 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors text-xs">
-                          Anular
-                        </button>
-                      </div>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <span class="text-slate-600 dark:text-gray-400">₡</span>
-                        </div>
-                        <input 
-                          type="number" 
-                          [(ngModel)]="transaction.applyAmount"
-                          (ngModelChange)="updateRemainingAmount()"
-                          [max]="transaction.pendingamount + (transaction.interesesAplicados ? transaction.interesCalculado : transaction.interestamount > 0? transaction.interestamount : 0)"
-                          [disabled]="!transaction.selected"
-                          class="w-32 pl-8 p-1 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500">
-                      </div>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                      <div *ngIf="transaction.interesesAplicados || transaction.interestamount" class="text-sm text-slate-700 dark:text-gray-300">
-
-                        <div class="relative mt-1">
-                          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <span class="text-slate-600 dark:text-gray-400">₡</span>
-                          </div>
-                          <input 
-                            type="number" 
-                            [(ngModel)]="transaction.interesAPagar"
-                            (ngModelChange)="updateRemainingAmount()"
-                            [max]="transaction.interesCalculado"
-                            [disabled]="!transaction.selected"
-                            class="w-24 pl-8 p-1 bg-gray-700 border border-red-600 rounded text-red-400 focus:ring-red-500 focus:border-red-500">
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr *ngIf="clientTransactions.length === 0">
-                    <td colspan="10" class="px-6 py-10 text-center text-slate-600 dark:text-gray-400">
-                      No hay facturas pendientes para este cliente.
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-    
-            <!-- Resumen de Totales -->
-            <div class="mt-6 bg-slate-100 dark:bg-gray-800 p-4 rounded-lg">
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div>
-                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Total Pendiente Global</label>
-                  <div class="text-lg font-bold text-sky-600 dark:text-sky-400">
-                    ₡{{getTotalPendingAmount() | number:'1.2-2'}}
-                  </div>
-                </div>
-                <div>
-                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Total Seleccionado</label>
-                  <div class="text-lg font-bold text-green-400">
-                    ₡{{getSelectedAmount() | number:'1.2-2'}}
-                  </div>
-                </div>
-                <div>
-                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Total a Aplicar</label>
-                  <div class="text-lg font-bold text-yellow-400">
-                    ₡{{paymentAmount | number:'1.2-2'}}
-                  </div>
-                </div>
-                <div>
-                  <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Pendiente por Aplicar</label>
-                  <div class="text-lg font-bold" [ngClass]="{'text-red-400': remainingAmount > 0, 'text-green-400': remainingAmount <= 0}">
-                    ₡{{remainingAmount | number:'1.2-2'}}
-                  </div>
-                </div>
-              </div>
-            </div>
-    
-            <!-- Action Buttons -->
-            <div class="flex justify-end space-x-3 mt-6">
-              <button 
-                type="button"
-                (click)="closePaymentModal()" 
-                class="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors">
-                Cancelar
-              </button>
-              <button 
-                (click)="applyPayment()" 
-                [disabled]="processingPayment || paymentAmount <= 0 || remainingAmount > 0"
-                class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center">
-                <svg *ngIf="processingPayment" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                {{ processingPayment ? 'Procesando...' : 'Procesar Pago' }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div *ngIf="showPaymentReportModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true"> 
-      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0"> 
-        <!-- Background overlay --> 
-        <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="closePaymentReportModal()"></div> 
-     
-        <!-- Modal panel --> 
-        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full relative z-[9999]"> 
-          <div class="bg-white px-4 pt-5 pb-4 sm:p-6"> 
-            <div class="flex justify-between items-center mb-4"> 
-              <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title"> 
-                Vista previa de recibo de pago 
-              </h3> 
-              <div class="flex space-x-2"> 
-                <button  
-                  (click)="printPaymentReport()"  
-                  class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"> 
-                  Imprimir 
-                </button> 
-                <button  
-                  type="button"  
-                  class="rounded-full p-1 hover:bg-gray-200 focus:outline-none transition-colors" 
-                  (click)="closePaymentReportModal()"> 
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 hover:text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"> 
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /> 
-                  </svg> 
-                </button> 
-              </div> 
-            </div> 
-       
-            <div id="paymentReportForPrinting" class="border border-gray-300 p-4 bg-white text-black" style="width: 80mm; margin: 0 auto; font-family: 'Courier New', monospace; font-size: 12px; font-weight: 600;">
-              <div class="text-center mb-4">
-                <h2 class="text-lg font-bold" style="font-weight: 700;">RECIBO DE PAGO</h2>
-                <p class="text-sm" style="font-weight: 600;">{{ companyName }}</p>
-                <p class="text-xs" style="font-weight: 600;">Cédula: {{ cedula }}</p>
-                <p class="text-xs" style="font-weight: 600;">Tel: {{ telefono }}</p>
-                <p class="text-sm mt-2" style="font-weight: 600;">{{ currentDate | date:'dd/MM/yyyy HH:mm' }}</p>
-                <p class="text-sm" style="font-weight: 700;"># {{ paymentNumber }}</p>
-              </div>
-              
-              <div class="border-t border-b py-1 my-2">
-                <p style="font-weight: 700;">Cliente: {{ selectedClient?.customername }}</p>
-                <p class="text-sm" style="font-weight: 600;">Cédula: {{ selectedClient?.cedula }}</p>
-              </div>
-              
-              <div class="mb-4">
-                <p style="font-weight: 700; margin-bottom: 4px;">Detalle de Pago:</p>
-                <div *ngFor="let doc of selectedDocuments" class="mb-1">
-                  <div class="flex" style="justify-content: flex-start;">
-                    <span class="truncate" style="width: 50%; font-weight: 600;">{{ doc.documentid }}</span>
-                    <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ doc.amount | number:'1.0-0' }}</span>
-                  </div>
-                  
-                  <div class="text-xs border-t border-dashed mt-1 pt-1">
-                    <div class="flex" style="justify-content: flex-start;">
-                      <span style="width: 50%; font-weight: 600;">Saldo anterior:</span>
-                      <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ doc.pendingamount | number:'1.0-0' }}</span>
-                    </div>
-                    <div class="flex" style="justify-content: flex-start;">
-                      <span style="width: 50%; font-weight: 600;">Pago realizado:</span>
-                      <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ doc.amount | number:'1.0-0' }}</span>
-                    </div>
-                    <div class="flex" style="justify-content: flex-start;">
-                      <span style="width: 50%; font-weight: 700;">Saldo actual:</span>
-                      <span style="width: 50%; text-align: right; font-weight: 700;">₡{{ doc.pendingamount - doc.amount | number:'1.0-0' }}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="border-t pt-1">
-                <div class="flex" style="justify-content: flex-start;">
-                  <span style="width: 50%; font-weight: 700;">TOTAL PAGADO:</span>
-                  <span style="width: 50%; text-align: right; font-weight: 700;">₡{{ paymentAmount | number:'1.0-0' }}</span>
-                </div>
-              </div>
-
-              <div class="border-t pt-1">
-                <div class="flex" style="justify-content: flex-start;">
-                  <span style="width: 50%; font-weight: 700;">SALDO GLOBAL:</span>
-                  <span style="width: 50%; text-align: right; font-weight: 700;">₡{{ getTotalPendingAmount() - paymentAmount | number:'1.0-0' }}</span>
-                </div>
-              </div>
-              
-              <div class="mt-2 border-t pt-2">
-                <div class="flex" style="justify-content: flex-start;">
-                  <span style="width: 50%; font-weight: 600;">Efectivo:</span>
-                  <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ cashPaymentAmount | number:'1.0-0' }}</span>
-                </div>
-                <div *ngIf="cardPaymentAmount > 0" class="flex" style="justify-content: flex-start;">
-                  <span style="width: 50%; font-weight: 600;">Tarjeta:</span>
-                  <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ cardPaymentAmount | number:'1.0-0' }}</span>
-                </div>
-                <div *ngIf="sinpePaymentAmount > 0" class="flex" style="justify-content: flex-start;">
-                  <span style="width: 50%; font-weight: 600;">SINPE:</span>
-                  <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ sinpePaymentAmount | number:'1.0-0' }}</span>
-                </div>
-                <div *ngIf="transferPaymentAmount > 0" class="flex" style="justify-content: flex-start;">
-                  <span style="width: 50%; font-weight: 600;">Transferencia:</span>
-                  <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ transferPaymentAmount | number:'1.0-0' }}</span>
-                </div>
-              </div>
-              
-              <div class="text-center mt-4">
-                <svg id="paymentBarcode"></svg>
-              </div>
-              
-              <div class="text-center mt-2">
-                <p style="font-weight: 700; font-size: 13px;">¡Gracias por su pago!</p>
-              </div>
-            </div>
-          </div> 
-        </div> 
-      </div> 
-    </div>
-      <!-- Modal de Transacciones -->
-  <div *ngIf="showTransactionsModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-      <!-- Background overlay -->
-      <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="closeTransactionsModal()"></div>
-  
-      <!-- Modal panel -->
-      <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-5xl sm:w-full border border-gray-700 relative z-[9999]">
-        <div class="bg-slate-100 dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
-          <div class="flex justify-between items-center mb-4">
-            <h3 class="text-xl leading-6 font-medium text-sky-600 dark:text-sky-400" id="modal-title">
-              Transacciones - {{selectedClient?.customername}}
-            </h3>
-            <button 
-              type="button" 
-              class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
-              (click)="closeTransactionsModal()">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 dark:text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-          
-          <!-- Filtros de transacciones -->
-          <div class="mb-6 bg-slate-50 dark:bg-gray-900 p-4 rounded-lg border border-slate-200 dark:border-gray-700">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div>
-                <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Tipo de Documento</label>
-                <select 
-                  [(ngModel)]="transactionFilterType"
-                  class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500">
-                  <option value="all">Todos</option>
-                  <option value="contado">Factura Contado</option>
-                  <option value="credito">Factura Crédito</option>
-                  <option value="apartado">Apartado</option>
-                  <option value="pago">Recibo</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-slate-600 dark:text-gray-400 mb-1">Documento</label>
-                <input 
-                  type="text"
-                  placeholder="Digite el numero de factura o recibo"
-                  [(ngModel)]="documentNum"
-                  (ngModelChange)="filterTransactions()"
-                  class="w-full p-2 bg-gray-700 border border-gray-600 rounded text-white focus:ring-blue-500 focus:border-blue-500">
-              </div>
-              <div class="flex items-end">
-                <button 
-                  (click)="filterTransactions()"
-                  class="w-full p-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
-                  Filtrar
-                </button>
-              </div>
-            </div>
-          </div>
-          
-          <!-- Tabla de transacciones -->
-          <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-700">
-              <thead class="bg-slate-100 dark:bg-gray-900">
-                <tr>
-                  <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Documento</th>
-                  <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Tipo</th>
-                  <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Fecha Creación</th>
-                  <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Fecha Vencimiento</th>
-                  <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Monto Original</th>
-                  <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Monto Pendiente</th>
-                  <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Acciones</th>
-                </tr>
-              </thead>
-              <tbody class="bg-slate-100 dark:bg-gray-800 divide-y divide-gray-700">
-                <tr *ngFor="let transaction of filteredTransactions">
-                  <td class="px-4 py-3 whitespace-nowrap text-sm text-sky-600 dark:text-sky-400">
-                    <div class="flex items-center space-x-2">
-                      <span>{{ transaction.documentnum }}</span>
-                      <div *ngIf="transaction.annulation" 
-                          class="relative group cursor-help">
-                        <svg xmlns="http://www.w3.org/2000/svg" 
-                            class="h-4 w-4 text-red-500" 
-                            fill="none" 
-                            viewBox="0 0 24 24" 
-                            stroke="currentColor">
-                          <path stroke-linecap="round" 
-                                stroke-linejoin="round" 
-                                stroke-width="2" 
-                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 15.5c-.77.833.192 2.5 1.732 2.5z" />
-                        </svg>
-                        <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-red-600 text-white text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
-                          Anulado: {{ transaction.annulation }}
-                          <div class="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-red-600"></div>
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td class="px-4 py-3 whitespace-nowrap text-sm">
-                    <span [ngClass]="{
-                      'bg-green-900 text-green-200': transaction.doctype === 'Factura Contado',
-                      'bg-yellow-900 text-yellow-200': transaction.doctype === 'Factura Crédito',
-                      'bg-purple-900 text-purple-200': transaction.doctype === 'Apartado',
-                      'bg-gray-700 text-blue-200': transaction.doctype === 'Recibo',
-                      'bg-blue-900 text-blue-700': transaction.doctype === 'NC'
-                    }" class="px-2 py-1 rounded-full text-xs">
-                      {{ getDocumentTypeLabel(transaction.doctype) }}
-                    </span>
-                  </td>
-                  <td class="px-4 py-3 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ transaction.createddatetime | date:'dd/MM/yyyy' }}</td>
-                  <td class="px-4 py-3 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ transaction.duedate | date:'dd/MM/yyyy' }}</td>
-                  <td class="px-4 py-3 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{ transaction.totalamount | number:'1.2-2' }}</td>
-                  <td class="px-4 py-3 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{ transaction.pendingamount | number:'1.2-2' }}</td>
-                  <td class="px-4 py-3 whitespace-nowrap text-sm">
-                    <div class="flex space-x-2">
-                      <button 
-                        *ngIf="canPrintInvoiceCopy(transaction)"
-                        (click)="printInvoiceCopy(transaction)"
-                        class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-xs">
-                        Imprimir Copia
-                      </button>
-                      <button 
-                      *ngIf="hasItemDetails(transaction)"
-                      (click)="viewTransactionDetails(transaction)"
-                      class="px-3 py-1 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors text-xs">
-                      Ver Detalles
-                    </button>
-                    </div>
-                  </td>
-                </tr>
-                
-                <!-- Estado vacío -->
-                <tr *ngIf="filteredTransactions.length === 0">
-                  <td colspan="6" class="px-4 py-10 text-center text-slate-600 dark:text-gray-400">
-                    No se encontraron transacciones para este cliente.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          
-          <!-- Paginación -->
-          <div class="mt-4 flex justify-between items-center">
-            <div class="text-slate-600 dark:text-gray-400 text-sm">
-              Mostrando {{ filteredTransactions.length }} de {{ allTransactions.length }} transacciones
-            </div>
-            <div class="flex space-x-2">
-              <button 
-                [disabled]="currentTransactionPage === 1"
-                (click)="prevTransactionPage()"
-                class="px-3 py-1 app-btn-muted disabled:opacity-50 disabled:cursor-not-allowed">
-                Anterior
-              </button>
-              <button 
-                [disabled]="currentTransactionPage * transactionsPerPage >= filteredTransactions.length"
-                (click)="nextTransactionPage()"
-                class="px-3 py-1 app-btn-muted disabled:opacity-50 disabled:cursor-not-allowed">
-                Siguiente
-              </button>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Botones de acción -->
-        <div class="bg-slate-100 dark:bg-gray-900 px-4 py-3 sm:px-6 flex justify-end border-t border-slate-200 dark:border-gray-800 space-x-2">
-          <button 
-            type="button" 
-            class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors flex items-center space-x-2"
-            (click)="sendWhatsAppNotification()">
-            <!-- Ícono WhatsApp -->
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
-              <path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.564 4.14 1.547 5.874L0 24l6.317-1.525A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.006-1.371l-.36-.214-3.732.901.944-3.635-.235-.374A9.818 9.818 0 1112 21.818z"/>
+  <!-- Modal de vista previa del recibo de pago (plantilla de impresión: no se restiliza el contenido) -->
+  <div *ngIf="showPaymentReportModal" class="scr-modal-overlay" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="scr-modal-panel" style="max-width: 480px; background: #ffffff;">
+      <div class="scr-modal-head" style="border-color: #e5e7eb;">
+        <h3 class="scr-modal-title" style="color: #111827;" id="modal-title">Vista previa de recibo de pago</h3>
+        <div class="flex gap-2">
+          <button (click)="printPaymentReport()" class="scr-btn scr-btn-primary scr-btn-sm">Imprimir</button>
+          <button type="button" class="scr-modal-close" style="color:#6b7280;" (click)="closePaymentReportModal()" aria-label="Cerrar">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
-            <span>Enviar Notificación</span>
-          </button>
-
-          <button 
-            type="button" 
-            class="px-4 py-2 app-btn-muted"
-            (click)="closeTransactionsModal()">
-            Cerrar
           </button>
         </div>
       </div>
-    </div>
-  </div>
-  <div *ngIf="showTransactionDetailsModal" class="fixed inset-0 z-[60] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <!-- Background overlay -->
-        <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="closeTransactionDetailsModal()"></div>
-    
-        <!-- Modal panel -->
-        <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full border border-gray-700 relative z-[9999]">
-          <div class="bg-slate-100 dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
-            <div class="flex justify-between items-center mb-4">
-              <h3 class="text-xl leading-6 font-medium text-sky-600 dark:text-sky-400" id="modal-title">
-                Detalles de Documento #{{selectedTransaction?.documentid}}
-              </h3>
-              <button 
-                type="button" 
-                class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
-                (click)="closeTransactionDetailsModal()">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 dark:text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            
-            <!-- Información del documento -->
-            <div class="bg-slate-50 dark:bg-gray-900 p-4 rounded-lg mb-4 border border-slate-200 dark:border-gray-700">
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
-                <div>
-                  <p class="text-sm text-slate-600 dark:text-gray-400">Tipo de Documento:</p>
-                  <p class="font-medium text-white">{{ getDocumentTypeLabel(selectedTransaction?.doctype) }}</p>
-                </div>
-                <div>
-                  <p class="text-sm text-slate-600 dark:text-gray-400">Fecha:</p>
-                  <p class="font-medium text-white">{{ selectedTransaction?.createddatetime | date:'dd/MM/yyyy HH:mm' }}</p>
-                </div>
-                <div>
-                  <p class="text-sm text-slate-600 dark:text-gray-400">Monto Total:</p>
-                  <p class="font-medium text-white">₡{{ selectedTransaction?.totalamount | number:'1.2-2' }}</p>
-                </div>
-              </div>
-            </div>
-            
-            <!-- Tabla de items -->
-            <div class="overflow-x-auto">
-              <table class="min-w-full divide-y divide-gray-700">
-                <thead class="bg-slate-100 dark:bg-gray-900">
-                  <tr>
-                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Producto</th>
-                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Cantidad</th>
-                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Precio Unitario</th>
-                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Descuento</th>
-                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-gray-400 uppercase tracking-wider">Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody class="bg-slate-100 dark:bg-gray-800 divide-y divide-gray-700">
-                  <tr *ngFor="let item of selectedTransactionItems">
-                    <td class="px-4 py-3 whitespace-nowrap text-sm text-sky-600 dark:text-sky-400">{{ item.itemname }}</td>
-                    <td class="px-4 py-3 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ item.quantity }}</td>
-                    <td class="px-4 py-3 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{ item.salesprice | number:'1.2-2' }}</td>
-                    <td class="px-4 py-3 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">{{ item.discount || 0 }}%</td>
-                    <td class="px-4 py-3 whitespace-nowrap text-sm text-slate-700 dark:text-gray-300">₡{{ item.total | number:'1.2-2' }}</td>
-                  </tr>
-                  
-                  <!-- Estado vacío -->
-                  <tr *ngIf="selectedTransactionItems.length === 0">
-                    <td colspan="5" class="px-4 py-10 text-center text-slate-600 dark:text-gray-400">
-                      No hay detalles disponibles para este documento.
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            
-            <!-- Resumen -->
-            <div class="mt-4 bg-slate-50 dark:bg-gray-900 p-4 rounded-lg border border-slate-200 dark:border-gray-700">
-              <div class="flex justify-end">
-                <div class="w-64">
-                  <div class="flex justify-between py-1">
-                    <span class="text-slate-600 dark:text-gray-400">Subtotal:</span>
-                    <span class="text-white">₡{{ selectedTransaction?.totalamount | number:'1.2-2' }}</span>
-                  </div>
-                  <div class="flex justify-between py-1">
-                    <span class="text-slate-600 dark:text-gray-400">IVA (13%):</span>
-                    <span class="text-white">₡{{ (selectedTransaction?.totalamount * 0.13) | number:'1.2-2' }}</span>
-                  </div>
-                  <div class="flex justify-between py-1 border-t border-gray-700 mt-1 pt-1">
-                    <span class="text-slate-600 dark:text-gray-400 font-medium">Total:</span>
-                    <span class="text-white font-medium">₡{{ selectedTransaction?.totalamount | number:'1.2-2' }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <!-- Botones de acción -->
-          <div class="bg-slate-100 dark:bg-gray-900 px-4 py-3 sm:px-6 flex justify-end border-t border-slate-200 dark:border-gray-800 space-x-2">
-            <button 
-            *ngIf="selectedTransaction?.doctype === 'Apartado' && selectedTransaction?.pendingamount > 0"
-              type="button" 
-              class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors"
-              (click)="showCancellationModal()">
-              Anular Factura
-            </button>
-            <button 
-              type="button" 
-              class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
-              (click)="printTransactionReport()">
-              Reimprimir
-            </button>
-            <button 
-              type="button" 
-              class="px-4 py-2 app-btn-muted"
-              (click)="closeTransactionDetailsModal()">
-              Cerrar
-            </button>
-          </div>
-        </div>
-      </div>
-  </div>
 
-    <!-- Modal de Anulación -->
-    <div *ngIf="showCancellationModalFlag" class="fixed inset-0 z-[70] overflow-y-auto" aria-labelledby="cancellation-modal-title" role="dialog" aria-modal="true">
-      <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <!-- Background overlay -->
-        <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="closeCancellationModal()"></div>
-        
-        <!-- Modal panel -->
-        <div class="inline-block align-bottom bg-slate-100 dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-700 relative z-[9999]">
-          <div class="bg-slate-100 dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6">
-            <div class="flex justify-between items-center mb-4">
-              <h3 class="text-lg leading-6 font-medium text-red-400" id="cancellation-modal-title">
-                Anular Factura
-              </h3>
-              <button 
-                type="button" 
-                class="rounded-full p-1 hover:bg-gray-700 focus:outline-none transition-colors"
-                (click)="closeCancellationModal()">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 dark:text-gray-400 hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            
-            <div class="mb-4">
-              <p class="text-sm text-slate-700 dark:text-gray-300 mb-2">
-                Está a punto de anular la factura #{{selectedTransaction?.documentid}}
-              </p>
-              <p class="text-xs text-slate-600 dark:text-gray-400 mb-4">
-                Esta acción no se puede deshacer. Por favor, proporcione una razón para la anulación.
-              </p>
-              
-              <label for="cancellationReason" class="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">
-                Razón de anulación *
-              </label>
-              <textarea 
-                id="cancellationReason"
-                [(ngModel)]="cancellationReason"
-                class="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-slate-300 dark:border-gray-600 rounded-md text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                rows="3"
-                placeholder="Ingrese la razón de la anulación..."
-                maxlength="255">
-              </textarea>
-              <div class="text-xs text-slate-600 dark:text-gray-400 mt-1">
-                {{cancellationReason.length || 0}}/255 caracteres
+      <div style="padding: 16px;">
+        <div id="paymentReportForPrinting" class="border border-gray-300 p-4 bg-white text-black" style="width: 80mm; margin: 0 auto; font-family: 'Courier New', monospace; font-size: 12px; font-weight: 600;">
+          <div class="text-center mb-4">
+            <h2 class="text-lg font-bold" style="font-weight: 700;">RECIBO DE PAGO</h2>
+            <p class="text-sm" style="font-weight: 600;">{{ companyName }}</p>
+            <p class="text-xs" style="font-weight: 600;">Cédula: {{ cedula }}</p>
+            <p class="text-xs" style="font-weight: 600;">Tel: {{ telefono }}</p>
+            <p class="text-sm mt-2" style="font-weight: 600;">{{ currentDate | date:'dd/MM/yyyy HH:mm' }}</p>
+            <p class="text-sm" style="font-weight: 700;"># {{ paymentNumber }}</p>
+          </div>
+
+          <div class="border-t border-b py-1 my-2">
+            <p style="font-weight: 700;">Cliente: {{ selectedClient?.customername }}</p>
+            <p class="text-sm" style="font-weight: 600;">Cédula: {{ selectedClient?.cedula }}</p>
+          </div>
+
+          <div class="mb-4">
+            <p style="font-weight: 700; margin-bottom: 4px;">Detalle de Pago:</p>
+            <div *ngFor="let doc of selectedDocuments" class="mb-1">
+              <div class="flex" style="justify-content: flex-start;">
+                <span class="truncate" style="width: 50%; font-weight: 600;">{{ doc.documentid }}</span>
+                <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ doc.amount | number:'1.0-0' }}</span>
+              </div>
+
+              <div class="text-xs border-t border-dashed mt-1 pt-1">
+                <div class="flex" style="justify-content: flex-start;">
+                  <span style="width: 50%; font-weight: 600;">Saldo anterior:</span>
+                  <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ doc.pendingamount | number:'1.0-0' }}</span>
+                </div>
+                <div class="flex" style="justify-content: flex-start;">
+                  <span style="width: 50%; font-weight: 600;">Pago realizado:</span>
+                  <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ doc.amount | number:'1.0-0' }}</span>
+                </div>
+                <div class="flex" style="justify-content: flex-start;">
+                  <span style="width: 50%; font-weight: 700;">Saldo actual:</span>
+                  <span style="width: 50%; text-align: right; font-weight: 700;">₡{{ doc.pendingamount - doc.amount | number:'1.0-0' }}</span>
+                </div>
               </div>
             </div>
           </div>
-          
-          <!-- Botones de acción del modal de anulación -->
-          <div class="bg-slate-100 dark:bg-gray-900 px-4 py-3 sm:px-6 flex justify-end border-t border-slate-200 dark:border-gray-800 space-x-2">
-            <button 
-              type="button" 
-              class="px-4 py-2 app-btn-muted"
-              (click)="closeCancellationModal()">
-              Cancelar
-            </button>
-            <button 
-              type="button" 
-              class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors disabled:bg-red-400 disabled:cursor-not-allowed"
-              [disabled]="!cancellationReason || cancellationReason.trim().length === 0"
-              (click)="confirmCancellation()">
-              Confirmar Anulación
-            </button>
+
+          <div class="border-t pt-1">
+            <div class="flex" style="justify-content: flex-start;">
+              <span style="width: 50%; font-weight: 700;">TOTAL PAGADO:</span>
+              <span style="width: 50%; text-align: right; font-weight: 700;">₡{{ paymentAmount | number:'1.0-0' }}</span>
+            </div>
+          </div>
+
+          <div class="border-t pt-1">
+            <div class="flex" style="justify-content: flex-start;">
+              <span style="width: 50%; font-weight: 700;">SALDO GLOBAL:</span>
+              <span style="width: 50%; text-align: right; font-weight: 700;">₡{{ getTotalPendingAmount() - paymentAmount | number:'1.0-0' }}</span>
+            </div>
+          </div>
+
+          <div class="mt-2 border-t pt-2">
+            <div class="flex" style="justify-content: flex-start;">
+              <span style="width: 50%; font-weight: 600;">Efectivo:</span>
+              <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ cashPaymentAmount | number:'1.0-0' }}</span>
+            </div>
+            <div *ngIf="cardPaymentAmount > 0" class="flex" style="justify-content: flex-start;">
+              <span style="width: 50%; font-weight: 600;">Tarjeta:</span>
+              <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ cardPaymentAmount | number:'1.0-0' }}</span>
+            </div>
+            <div *ngIf="sinpePaymentAmount > 0" class="flex" style="justify-content: flex-start;">
+              <span style="width: 50%; font-weight: 600;">SINPE:</span>
+              <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ sinpePaymentAmount | number:'1.0-0' }}</span>
+            </div>
+            <div *ngIf="transferPaymentAmount > 0" class="flex" style="justify-content: flex-start;">
+              <span style="width: 50%; font-weight: 600;">Transferencia:</span>
+              <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ transferPaymentAmount | number:'1.0-0' }}</span>
+            </div>
+          </div>
+
+          <div class="text-center mt-4">
+            <svg id="paymentBarcode"></svg>
+          </div>
+
+          <div class="text-center mt-2">
+            <p style="font-weight: 700; font-size: 13px;">¡Gracias por su pago!</p>
           </div>
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- Modal de Vista Previa de Impresión de Transacción -->
-    <div *ngIf="showTransactionReportModal" class="fixed inset-0 z-[70] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <!-- Background overlay -->
-        <div class="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] transition-opacity" aria-hidden="true" (click)="closeTransactionReportModal()"></div>
+  <!-- Modal de Transacciones -->
+  <div *ngIf="showTransactionsModal" class="scr-modal-overlay" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="scr-modal-panel" style="max-width: 1080px;">
+      <div class="scr-modal-head">
+        <h3 class="scr-modal-title" id="modal-title">Transacciones — {{ selectedClient?.customername }}</h3>
+        <button type="button" class="scr-modal-close" (click)="closeTransactionsModal()" aria-label="Cerrar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
 
-        <!-- Modal panel -->
-        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full relative z-[99999]">
-          <div class="bg-white px-4 pt-5 pb-4 sm:p-6">
-            <div class="flex justify-between items-center mb-4">
-              <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
-                Vista previa de documento
-              </h3>
-              <div class="flex space-x-2">
-                <button 
-                  (click)="printTransactionReportContent()" 
-                  class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
-                  Imprimir
-                </button>
-                <button 
-                  type="button" 
-                  class="rounded-full p-1 hover:bg-gray-200 focus:outline-none transition-colors"
-                  (click)="closeTransactionReportModal()">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 hover:text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
+      <div class="scr-modal-body">
+        <!-- Filtros de transacciones -->
+        <div class="scr-summary-box">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="scr-field">
+              <label class="scr-label">Tipo de documento</label>
+              <select [(ngModel)]="transactionFilterType" class="scr-select">
+                <option value="all">Todos</option>
+                <option value="contado">Factura Contado</option>
+                <option value="credito">Factura Crédito</option>
+                <option value="apartado">Apartado</option>
+                <option value="pago">Recibo</option>
+              </select>
+            </div>
+            <div class="scr-field">
+              <label class="scr-label">Documento</label>
+              <input
+                type="text"
+                placeholder="Digite el número de factura o recibo"
+                [(ngModel)]="documentNum"
+                (ngModelChange)="filterTransactions()"
+                class="scr-input">
+            </div>
+            <div class="scr-field" style="justify-content: flex-end;">
+              <button (click)="filterTransactions()" class="scr-btn scr-btn-primary">Filtrar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de transacciones -->
+        <div style="overflow-x:auto;">
+          <table class="scr-table">
+            <thead>
+              <tr>
+                <th>Documento</th>
+                <th>Tipo</th>
+                <th>Fecha creación</th>
+                <th>Fecha vencimiento</th>
+                <th class="num">Monto original</th>
+                <th class="num">Monto pendiente</th>
+                <th class="actions-col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let transaction of filteredTransactions">
+                <td class="muted">
+                  <div class="flex items-center space-x-2">
+                    <span>{{ transaction.documentnum }}</span>
+                    <div *ngIf="transaction.annulation" class="relative group cursor-help">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" style="color: var(--negative);" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 15.5c-.77.833.192 2.5 1.732 2.5z" />
+                      </svg>
+                      <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 text-white text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50" style="background: var(--negative);">
+                        Anulado: {{ transaction.annulation }}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="scr-pill"
+                    [class.scr-pill-positive]="transaction.doctype === 'Factura Contado'"
+                    [class.scr-pill-warning]="transaction.doctype === 'Factura Crédito'"
+                    [class.scr-pill-neutral]="transaction.doctype !== 'Factura Contado' && transaction.doctype !== 'Factura Crédito'">
+                    {{ getDocumentTypeLabel(transaction.doctype) }}
+                  </span>
+                </td>
+                <td class="muted">{{ transaction.createddatetime | date:'dd/MM/yyyy' }}</td>
+                <td class="muted">{{ transaction.duedate | date:'dd/MM/yyyy' }}</td>
+                <td class="num">₡{{ transaction.totalamount | number:'1.2-2' }}</td>
+                <td class="num">₡{{ transaction.pendingamount | number:'1.2-2' }}</td>
+                <td class="actions-col">
+                  <div class="flex gap-2">
+                    <button *ngIf="canPrintInvoiceCopy(transaction)" (click)="printInvoiceCopy(transaction)" class="scr-btn scr-btn-secondary scr-btn-sm">Imprimir copia</button>
+                    <button *ngIf="hasItemDetails(transaction)" (click)="viewTransactionDetails(transaction)" class="scr-btn scr-btn-secondary scr-btn-sm">Ver detalles</button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr *ngIf="filteredTransactions.length === 0" class="scr-empty-row">
+                <td colspan="7">No se encontraron transacciones para este cliente.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Paginación -->
+        <div class="flex justify-between items-center">
+          <div class="scr-tile-desc">
+            Mostrando {{ filteredTransactions.length }} de {{ allTransactions.length }} transacciones
+          </div>
+          <div class="flex gap-2">
+            <button [disabled]="currentTransactionPage === 1" (click)="prevTransactionPage()" class="scr-btn scr-btn-secondary scr-btn-sm">Anterior</button>
+            <button [disabled]="currentTransactionPage * transactionsPerPage >= filteredTransactions.length" (click)="nextTransactionPage()" class="scr-btn scr-btn-secondary scr-btn-sm">Siguiente</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="scr-modal-foot">
+        <button type="button" class="scr-btn scr-btn-primary" (click)="sendWhatsAppNotification()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+            <path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.564 4.14 1.547 5.874L0 24l6.317-1.525A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.006-1.371l-.36-.214-3.732.901.944-3.635-.235-.374A9.818 9.818 0 1112 21.818z"/>
+          </svg>
+          Enviar notificación
+        </button>
+        <button type="button" class="scr-btn scr-btn-secondary" (click)="closeTransactionsModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de detalles de transacción -->
+  <div *ngIf="showTransactionDetailsModal" class="scr-modal-overlay" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="z-index: 9960;">
+    <div class="scr-modal-panel" style="max-width: 820px;">
+      <div class="scr-modal-head">
+        <h3 class="scr-modal-title" id="modal-title">Detalles de documento #{{ selectedTransaction?.documentid }}</h3>
+        <button type="button" class="scr-modal-close" (click)="closeTransactionDetailsModal()" aria-label="Cerrar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="scr-modal-body">
+        <div class="scr-summary-box">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <p class="scr-tile-desc">Tipo de documento:</p>
+              <p style="color: var(--text); font-weight: 600;">{{ getDocumentTypeLabel(selectedTransaction?.doctype) }}</p>
+            </div>
+            <div>
+              <p class="scr-tile-desc">Fecha:</p>
+              <p style="color: var(--text); font-weight: 600;">{{ selectedTransaction?.createddatetime | date:'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+            <div>
+              <p class="scr-tile-desc">Monto total:</p>
+              <p style="color: var(--text); font-weight: 600;">₡{{ selectedTransaction?.totalamount | number:'1.2-2' }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="scr-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th class="num">Precio unitario</th>
+                <th class="num">Descuento</th>
+                <th class="num">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of selectedTransactionItems">
+                <td>{{ item.itemname }}</td>
+                <td class="muted">{{ item.quantity }}</td>
+                <td class="num">₡{{ item.salesprice | number:'1.2-2' }}</td>
+                <td class="num">{{ item.discount || 0 }}%</td>
+                <td class="num">₡{{ item.total | number:'1.2-2' }}</td>
+              </tr>
+
+              <tr *ngIf="selectedTransactionItems.length === 0" class="scr-empty-row">
+                <td colspan="5">No hay detalles disponibles para este documento.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex justify-end">
+          <div class="scr-summary-box" style="width: 260px;">
+            <div class="flex justify-between py-1">
+              <span class="scr-tile-desc">Subtotal:</span>
+              <span style="color: var(--text);">₡{{ selectedTransaction?.totalamount | number:'1.2-2' }}</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="scr-tile-desc">IVA (13%):</span>
+              <span style="color: var(--text);">₡{{ (selectedTransaction?.totalamount * 0.13) | number:'1.2-2' }}</span>
+            </div>
+            <div class="flex justify-between py-1" style="border-top: 1px solid var(--border); margin-top: 4px; padding-top: 8px;">
+              <span style="color: var(--text); font-weight: 600;">Total:</span>
+              <span style="color: var(--text); font-weight: 600;">₡{{ selectedTransaction?.totalamount | number:'1.2-2' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scr-modal-foot">
+        <button
+          *ngIf="selectedTransaction?.doctype === 'Apartado' && selectedTransaction?.pendingamount > 0"
+          type="button"
+          class="scr-btn scr-btn-ghost-negative"
+          (click)="showCancellationModal()">
+          Anular factura
+        </button>
+        <button type="button" class="scr-btn scr-btn-secondary" (click)="printTransactionReport()">Reimprimir</button>
+        <button type="button" class="scr-btn scr-btn-secondary" (click)="closeTransactionDetailsModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Anulación -->
+  <div *ngIf="showCancellationModalFlag" class="scr-modal-overlay" aria-labelledby="cancellation-modal-title" role="dialog" aria-modal="true" style="z-index: 9970;">
+    <div class="scr-modal-panel">
+      <div class="scr-modal-head">
+        <h3 class="scr-modal-title" style="color: var(--negative);" id="cancellation-modal-title">Anular factura</h3>
+        <button type="button" class="scr-modal-close" (click)="closeCancellationModal()" aria-label="Cerrar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="scr-modal-body">
+        <p class="scr-tile-desc">Está a punto de anular la factura #{{ selectedTransaction?.documentid }}</p>
+        <p class="scr-tile-desc">Esta acción no se puede deshacer. Por favor, proporcione una razón para la anulación.</p>
+
+        <div class="scr-field">
+          <label class="scr-label" for="cancellationReason">Razón de anulación *</label>
+          <textarea
+            id="cancellationReason"
+            [(ngModel)]="cancellationReason"
+            class="scr-textarea"
+            rows="3"
+            placeholder="Ingrese la razón de la anulación…"
+            maxlength="255"></textarea>
+          <div class="scr-tile-desc">{{ cancellationReason.length || 0 }}/255 caracteres</div>
+        </div>
+      </div>
+
+      <div class="scr-modal-foot">
+        <button type="button" class="scr-btn scr-btn-secondary" (click)="closeCancellationModal()">Cancelar</button>
+        <button
+          type="button"
+          class="scr-btn scr-btn-ghost-negative"
+          [disabled]="!cancellationReason || cancellationReason.trim().length === 0"
+          (click)="confirmCancellation()">
+          Confirmar anulación
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Vista Previa de Impresión de Transacción (plantilla de impresión: no se restiliza el contenido) -->
+  <div *ngIf="showTransactionReportModal" class="scr-modal-overlay" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="z-index: 9970;">
+    <div class="scr-modal-panel" style="max-width: 480px; background: #ffffff;">
+      <div class="scr-modal-head" style="border-color: #e5e7eb;">
+        <h3 class="scr-modal-title" style="color: #111827;" id="modal-title">Vista previa de documento</h3>
+        <div class="flex gap-2">
+          <button (click)="printTransactionReportContent()" class="scr-btn scr-btn-primary scr-btn-sm">Imprimir</button>
+          <button type="button" class="scr-modal-close" style="color:#6b7280;" (click)="closeTransactionReportModal()" aria-label="Cerrar">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div style="padding: 16px;">
+        <div id="transactionReportForPrinting">
+          <div style="width: 70mm; padding-left: 3mm; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.2; font-weight: 600;">
+            <div style="text-align: center; margin-bottom: 10px;">
+              <div style="font-size: 14px; font-weight: bold;">{{ companyName }}</div>
+              <div>Cédula: {{ cedula }}</div>
+              <div>Tel: {{ telefono }}</div>
+              <div *ngIf="nombreFactura !== ''">{{ nombreFactura }}</div>
+              <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
+            </div>
+
+            <div style="margin-bottom: 10px;">
+              <div>DOCUMENTO #: {{ selectedTransaction?.documentnum }}</div>
+              <div>TIPO: {{ getDocumentTypeLabel(selectedTransaction?.doctype) }}</div>
+              <div>FECHA: {{ selectedTransaction?.createddatetime | date:'dd/MM/yyyy HH:mm' }}</div>
+              <div>CLIENTE: {{ selectedClient?.customername }}</div>
+              <div>CÉDULA: {{ selectedClient?.cedula }}</div>
+              <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
+            </div>
+
+            <div class="flex justify-center my-2">
+              <svg id="transactionBarcode"></svg>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 32mm 10mm 13mm 15mm; margin-bottom: 5px; font-weight: bold;">
+              <div>DESCRIPCIÓN</div>
+              <div style="text-align: center;">CANT</div>
+              <div style="text-align: right;">PRECIO</div>
+              <div style="text-align: right;">TOTAL</div>
+            </div>
+
+            <div style="border-bottom: 1px dashed #000; margin-bottom: 10px;">
+              <div *ngFor="let item of selectedTransactionItems" style="display: grid; grid-template-columns: 32mm 10mm 13mm 15mm; margin-bottom: 5px;">
+                <div style="white-space: normal; word-wrap: break-word;">{{ item.itemname }}</div>
+                <div style="text-align: center;">{{ item.quantity }}</div>
+                <div style="text-align: right; padding-right: 2mm;">₡{{ item.salesprice | number:'1.0-0' }}</div>
+                <div style="text-align: right;">₡{{ item.total | number:'1.0-0' }}</div>
               </div>
             </div>
-      
-            <div id="transactionReportForPrinting">
-              <div style="width: 70mm; padding-left: 3mm; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.2; font-weight: 600;">
-                <!-- Encabezado -->
-                <div style="text-align: center; margin-bottom: 10px;">
-                  <div style="font-size: 14px; font-weight: bold;">{{companyName}}</div>
-                  <div>Cédula: {{cedula}}</div>
-                  <div>Tel: {{telefono}}</div>
-                  <div *ngIf="nombreFactura !== ''">{{nombreFactura}}</div>
-                  <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
-                </div>
-            
-                <!-- Información del documento -->
-                <div style="margin-bottom: 10px;">
-                  <div>DOCUMENTO #: {{selectedTransaction?.documentnum}}</div>
-                  <div>TIPO: {{getDocumentTypeLabel(selectedTransaction?.doctype)}}</div>
-                  <div>FECHA: {{selectedTransaction?.createddatetime | date:'dd/MM/yyyy HH:mm'}}</div>
-                  <div>CLIENTE: {{selectedClient?.customername}}</div>
-                  <div>CÉDULA: {{selectedClient?.cedula}}</div>
-                  <div style="border-bottom: 1px dashed #000; margin: 10px 0;"></div>
-                </div>
 
-                <div class="flex justify-center my-2">
-                  <svg id="transactionBarcode"></svg>
-                </div>
-            
-                <!-- Encabezado de detalles -->
-                <div style="display: grid; grid-template-columns: 32mm 10mm 13mm 15mm; margin-bottom: 5px; font-weight: bold;">
-                  <div>DESCRIPCIÓN</div>
-                  <div style="text-align: center;">CANT</div>
-                  <div style="text-align: right;">PRECIO</div>
-                  <div style="text-align: right;">TOTAL</div>
-                </div>
-            
-                <!-- Detalles de productos -->
-                <div style="border-bottom: 1px dashed #000; margin-bottom: 10px;">
-                  <div *ngFor="let item of selectedTransactionItems" style="display: grid; grid-template-columns: 32mm 10mm 13mm 15mm; margin-bottom: 5px;">
-                    <div style="white-space: normal; word-wrap: break-word;">{{item.itemname}}</div>
-                    <div style="text-align: center;">{{item.quantity}}</div>
-                    <div style="text-align: right; padding-right: 2mm;">₡{{item.salesprice | number:'1.0-0'}}</div>
-                    <div style="text-align: right;">₡{{item.total | number:'1.0-0'}}</div>
-                  </div>
-                </div>
-            
-                <!-- Totales -->
-                <div style="width: 100%; margin-top: 10px;">
-                  <div style="display: flex; justify-content: flex-start; font-weight: bold; margin-top: 5px; border-top: 1px dashed #000; padding-top: 5px;">
-                    <span style="width: 25mm;">TOTAL:</span>
-                    <span style="width: 25mm; text-align: right;">₡{{selectedTransaction?.totalamount | number:'1.0-0'}}</span>
-                  </div>
-                </div>
-            
-                <!-- Pie de página -->
-                <div style="text-align: center; font-size: 11px; margin-top: 10px;">
-                  <div>¡GRACIAS POR SU COMPRA!</div>
-                  <div>Cliente: {{selectedClient?.customername}}</div>
-                  <div>Tel: {{selectedClient?.phone}}</div>
-                  <div>Para consultas o reclamos, favor presentar este documento.</div>
-                  <div>DOCUMENTO DE REIMPRESIÓN</div>
-                </div>
-            
-                <!-- Código de barras -->
-                <div style="text-align: center; margin-top: 10px;">
-                  <svg id="transactionBarcode"></svg>
-                </div>
+            <div style="width: 100%; margin-top: 10px;">
+              <div style="display: flex; justify-content: flex-start; font-weight: bold; margin-top: 5px; border-top: 1px dashed #000; padding-top: 5px;">
+                <span style="width: 25mm;">TOTAL:</span>
+                <span style="width: 25mm; text-align: right;">₡{{ selectedTransaction?.totalamount | number:'1.0-0' }}</span>
               </div>
+            </div>
+
+            <div style="text-align: center; font-size: 11px; margin-top: 10px;">
+              <div>¡GRACIAS POR SU COMPRA!</div>
+              <div>Cliente: {{ selectedClient?.customername }}</div>
+              <div>Tel: {{ selectedClient?.phone }}</div>
+              <div>Para consultas o reclamos, favor presentar este documento.</div>
+              <div>DOCUMENTO DE REIMPRESIÓN</div>
+            </div>
+
+            <div style="text-align: center; margin-top: 10px;">
+              <svg id="transactionBarcode"></svg>
             </div>
           </div>
         </div>
       </div>
     </div>
-
-    <!-- Hidden iframe for printing -->
-    <iframe #printFrame style="display: none;"></iframe>
   </div>
+
+  <!-- Hidden iframe for printing -->
+  <iframe #printFrame style="display: none;"></iframe>
+</div>

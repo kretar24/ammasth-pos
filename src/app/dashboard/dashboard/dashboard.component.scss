@@ -1,0 +1,271 @@
+:host {
+  display: block;
+
+  /* Dirección "achromatic-ledger": sin color de marca en el chrome;
+     tinta para texto y superficies, un solo matiz reservado para la
+     identidad y la acción más usada. */
+  --ground: #f2f4f7;
+  --surface: #ffffff;
+  --raised: #eef1f5;
+  --border: #e2e6eb;
+  --border-hover: #cdd4dc;
+  --text: #0b0c0e;
+  --muted: #68707a;
+  --accent: #141414;
+  --accent-ink: #ffffff;
+  --data-hue: #1d5fbf;
+  --data-hue-soft: #e8f0fc;
+}
+
+:host-context(.dark) {
+  --ground: #0b0c0e;
+  --surface: #15171a;
+  --raised: #1d2025;
+  --border: #262a30;
+  --border-hover: #3a4049;
+  --text: #f3f4f6;
+  --muted: #9aa1ab;
+  --accent: #f4f5f7;
+  --accent-ink: #0b0c0e;
+  --data-hue: #5b9bf2;
+  --data-hue-soft: #182433;
+}
+
+.dash {
+  min-height: 100vh;
+  background: var(--ground);
+}
+
+.dash-inner {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 32px 24px 56px;
+}
+
+.dash-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* Identidad */
+
+.dash-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.dash-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dash-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--data-hue);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 15px;
+  flex: none;
+}
+
+.dash-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.dash-brand-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.dash-brand-scope {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dash-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.dash-logout:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+  background: var(--raised);
+}
+
+.dash-logout:focus-visible {
+  outline: 2px solid var(--data-hue);
+  outline-offset: 2px;
+}
+
+/* Título */
+
+.dash-title-row {
+  margin-bottom: 24px;
+}
+
+.dash-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.dash-subtitle {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Tarjeta destacada: la tarea más frecuente, a un clic */
+
+.dash-featured {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  margin-bottom: 32px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.dash-featured:hover {
+  opacity: 0.92;
+}
+
+.dash-featured:focus-visible {
+  outline: 2px solid var(--data-hue);
+  outline-offset: 3px;
+}
+
+.dash-featured-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  flex: none;
+}
+
+.dash-featured-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.dash-featured-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  line-height: 1.3;
+}
+
+.dash-featured-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.dash-featured-desc {
+  font-size: 13px;
+  opacity: 0.72;
+}
+
+.dash-featured-arrow {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  opacity: 0.6;
+}
+
+/* Grupos y mosaico de módulos */
+
+.dash-group {
+  margin-bottom: 32px;
+}
+
+.dash-group-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: none;
+  margin-bottom: 12px;
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .dash-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.dash-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dash-tile:hover {
+  border-color: var(--border-hover);
+  background: var(--raised);
+}
+
+.dash-tile:focus-visible {
+  outline: 2px solid var(--data-hue);
+  outline-offset: 2px;
+}
+
+.dash-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.dash-tile-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.dash-tile-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+}

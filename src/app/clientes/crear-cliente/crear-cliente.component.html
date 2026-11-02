@@ -1,110 +1,64 @@
-<div class="app-shell p-6">
-    <div class="max-w-4xl mx-auto">
-      <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400 mb-8 text-center">Crear Nuevo Cliente</h1>
-      
-      <div class="app-card p-6">
-        <form (ngSubmit)="onSubmit()" [formGroup]="clientesForm">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Código -->
-            <div class="space-y-2">
-              <label for="cedula" class="block text-sm font-medium text-slate-600 dark:text-gray-400">Cedula</label>
-              <input 
-                type="text" 
-                id="cedula" 
-                name="cedula" 
-                formControlName="cedula"
-                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500"
-                required>
-            </div>
-            
-            <!-- Nombre -->
-            <div class="space-y-2">
-              <label for="nombre" class="block text-sm font-medium text-slate-600 dark:text-gray-400">Nombre</label>
-              <input 
-                type="text" 
-                id="nombre" 
-                name="nombre" 
-                formControlName="nombre"
-                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500"
-                required>
-            </div>
-            
-            <!-- Dirección -->
-            <div class="space-y-2 md:col-span-2">
-              <label for="direccion" class="block text-sm font-medium text-slate-600 dark:text-gray-400">Dirección</label>
-              <textarea 
-                id="direccion" 
-                name="direccion" 
-                formControlName="direccion"
-                rows="3" 
-                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
-              </textarea>
-            </div>
-            
-            <!-- Teléfono -->
-            <div class="space-y-2">
-              <label for="telefono" class="block text-sm font-medium text-slate-600 dark:text-gray-400">Teléfono</label>
-              <input 
-                type="tel" 
-                id="telefono" 
-                name="telefono" 
-                formControlName="telefono"
-                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
-            </div>
+<div class="scr-page">
+  <div class="scr-inner narrow">
 
-            
-            <!-- Tipo de Cliente -->
-            <div class="space-y-2">
-              <label for="tipoCliente" class="block text-sm font-medium text-slate-600 dark:text-gray-400">Tipo de Cliente</label>
-              <select 
-                id="tipoCliente" 
-                name="tipoCliente" 
-                formControlName="tipoCliente"
-                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
-                <option value="" disabled selected>Selecciona un tipo de Cliente</option>
-                <option *ngFor="let tipoCliente of tiposClientes" [value]="tipoCliente.custtypeid">{{ tipoCliente.custtypename }}</option>
-              </select>
-            </div>
-            
-            <!-- Límite de Crédito -->
-            <div class="space-y-2">
-              <label for="limiteCredito" class="block text-sm font-medium text-slate-600 dark:text-gray-400">Límite de Crédito (₡)</label>
-              <input 
-                type="number" 
-                id="limiteCredito" 
-                name="limiteCredito" 
-                formControlName="limiteCredito"
-                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
-            </div>
-            
-            <!-- Días de Crédito -->
-            <div class="space-y-2">
-              <label for="limiteCreditoDias" class="block text-sm font-medium text-slate-600 dark:text-gray-400">Días de Crédito</label>
-              <input 
-                type="number" 
-                id="limiteCreditoDias" 
-                name="limiteCreditoDias" 
-                formControlName="limiteCreditoDias"
-                class="w-full p-2 bg-slate-100 dark:bg-gray-800 border border-gray-700 rounded text-sky-600 dark:text-sky-400 focus:ring-blue-500 focus:border-blue-500">
-            </div>
+    <a [routerLink]="['/clientes-opciones']" class="scr-back">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 19l-7-7 7-7" />
+      </svg>
+      Gestión de clientes
+    </a>
+
+    <h1 class="scr-title">Crear nuevo cliente</h1>
+
+    <div class="scr-card" style="padding: 24px;">
+      <form (ngSubmit)="onSubmit()" [formGroup]="clientesForm">
+        <div class="scr-grid cols-2">
+
+          <div class="scr-field">
+            <label class="scr-label" for="cedula">Cédula</label>
+            <input type="text" id="cedula" name="cedula" formControlName="cedula" class="scr-input" required>
           </div>
-          
-          <!-- Action Buttons -->
-          <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-end">
-            <button 
-              type="button" 
-              [routerLink]="['/clientes-opciones']" 
-              class="px-6 py-2 app-btn-muted">
-              Cancelar
-            </button>
-            <button 
-              type="submit" 
-              [disabled]="clientesForm.invalid"
-              class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-              Guardar Cliente
-            </button>
+
+          <div class="scr-field">
+            <label class="scr-label" for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre" formControlName="nombre" class="scr-input" required>
           </div>
-        </form>
-      </div>
+
+          <div class="scr-field" style="grid-column: 1 / -1;">
+            <label class="scr-label" for="direccion">Dirección</label>
+            <textarea id="direccion" name="direccion" formControlName="direccion" rows="3" class="scr-textarea"></textarea>
+          </div>
+
+          <div class="scr-field">
+            <label class="scr-label" for="telefono">Teléfono</label>
+            <input type="tel" id="telefono" name="telefono" formControlName="telefono" class="scr-input">
+          </div>
+
+          <div class="scr-field">
+            <label class="scr-label" for="tipoCliente">Tipo de cliente</label>
+            <select id="tipoCliente" name="tipoCliente" formControlName="tipoCliente" class="scr-select">
+              <option value="" disabled selected>Selecciona un tipo de cliente</option>
+              <option *ngFor="let tipoCliente of tiposClientes" [value]="tipoCliente.custtypeid">{{ tipoCliente.custtypename }}</option>
+            </select>
+          </div>
+
+          <div class="scr-field">
+            <label class="scr-label" for="limiteCredito">Límite de crédito (₡)</label>
+            <input type="number" id="limiteCredito" name="limiteCredito" formControlName="limiteCredito" class="scr-input">
+          </div>
+
+          <div class="scr-field">
+            <label class="scr-label" for="limiteCreditoDias">Días de crédito</label>
+            <input type="number" id="limiteCreditoDias" name="limiteCreditoDias" formControlName="limiteCreditoDias" class="scr-input">
+          </div>
+
+        </div>
+
+        <div style="margin-top: 28px; display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" [routerLink]="['/clientes-opciones']" class="scr-btn scr-btn-secondary">Cancelar</button>
+          <button type="submit" [disabled]="clientesForm.invalid" class="scr-btn scr-btn-primary">Guardar cliente</button>
+        </div>
+      </form>
     </div>
   </div>
+</div>

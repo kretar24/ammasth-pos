@@ -4,8 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { SupabaseService } from '../../supabase.service';
 import { StorageService } from '../../storage.service';
 import { Routes } from '@angular/router';
-import { Chart, registerables } from 'chart.js';
-import ChartDataLabels from 'chartjs-plugin-datalabels';
 
 @Component({
   selector: 'app-reporte-general',
@@ -42,6 +40,12 @@ export class ReporteGeneralComponent implements OnInit {
   ventasPorCategoria: any[] = [];
 
   inventWithPriceAndCategory: any[] = [];
+  articulosFiltrados: any[] = [];
+  categoriasArticuloFiltro: string[] = [];
+  filtroArticuloCategoria: string = 'all';
+  filtroArticuloNombre: string = '';
+  ordenArticulosCampo: 'cantidad' | 'precio' | null = null;
+  ordenArticulosDir: 'asc' | 'desc' = 'desc';
   vistaAgrupada: boolean = false;
   categoriasPrecio: any[] = [];
 
@@ -61,11 +65,9 @@ export class ReporteGeneralComponent implements OnInit {
   montoTotalGastos: any[] = [];
   montoGastos: number = 0;
 
-  private chart: any;
-  
-  constructor(private supabase: SupabaseService, private storage: StorageService) {
-    Chart.register(...registerables, ChartDataLabels);
-  }
+  ventasPorCategoriaOrdenadas: { itemcategory: string; amount: number; percentage: number }[] = [];
+
+  constructor(private supabase: SupabaseService, private storage: StorageService) {}
 
   async ngOnInit() {
     const options = { timeZone: 'America/Managua' }; // Managua usa GMT-6 todo el año
@@ -149,7 +151,7 @@ export class ReporteGeneralComponent implements OnInit {
       }
 
       this.ventasPorCategoria = await this.supabase.getTotalSalesByCategoryByCompany(this.customerId, fechaInicialTZ, fechaFinalTZ, this.companyId, this.opcionFecha);
-      this.crearGraficoVentasPorCategoria();
+      this.prepararVentasPorCategoria();
     }	
     catch (error)
     {
@@ -169,85 +171,60 @@ export class ReporteGeneralComponent implements OnInit {
     }, 0);
 
     this.inventWithPriceAndCategory = await this.supabase.getTotalByPriceByCompany(this.companyId);
-      
+
+    this.categoriasArticuloFiltro = Array.from(
+      new Set(this.inventWithPriceAndCategory.map(item => item.category).filter((c: string) => !!c))
+    ).sort((a, b) => a.localeCompare(b));
+    this.filtroArticuloCategoria = 'all';
+    this.filtroArticuloNombre = '';
+    this.ordenArticulosCampo = null;
+    this.aplicarFiltrosArticulos();
+
     // Calcular datos agrupados por categoría
     this.calcularCategoriasPrecio();
   }
 
-  crearGraficoVentasPorCategoria() {
-    const ctx = document.getElementById('ventasPorCategoriaChart') as HTMLCanvasElement;
-    
-    if (this.chart) {
-      this.chart.destroy();
+  aplicarFiltrosArticulos() {
+    const nombreBuscado = this.filtroArticuloNombre.trim().toLowerCase();
+
+    let resultado = this.inventWithPriceAndCategory.filter(item => {
+      const coincideCategoria = this.filtroArticuloCategoria === 'all' || item.category === this.filtroArticuloCategoria;
+      const coincideNombre = !nombreBuscado || (item.itemname || '').toLowerCase().includes(nombreBuscado);
+      return coincideCategoria && coincideNombre;
+    });
+
+    if (this.ordenArticulosCampo) {
+      const dir = this.ordenArticulosDir === 'desc' ? -1 : 1;
+      resultado = [...resultado].sort((a, b) => {
+        const valorA = this.ordenArticulosCampo === 'cantidad' ? (a.invent || 0) : (a.total || 0) * (a.invent || 0);
+        const valorB = this.ordenArticulosCampo === 'cantidad' ? (b.invent || 0) : (b.total || 0) * (b.invent || 0);
+        return (valorA - valorB) * dir;
+      });
     }
 
-    this.chart = new Chart(ctx, {
-      type: 'pie',
-      data: {
-        // Modificar las etiquetas para incluir el monto
-        labels: this.ventasPorCategoria.map(item => `${item.itemcategory}\n₡${item.amount.toLocaleString()}`),
-        datasets: [{
-          data: this.ventasPorCategoria.map(item => item.amount),
-          backgroundColor: [
-            'rgba(255, 99, 132, 0.8)',
-            'rgba(54, 162, 235, 0.8)',
-            'rgba(255, 206, 86, 0.8)',
-            'rgba(75, 192, 192, 0.8)',
-            'rgba(153, 102, 255, 0.8)',
-            'rgba(255, 159, 64, 0.8)'
-          ],
-          borderColor: [
-            'rgba(255, 99, 132, 1)',
-            'rgba(54, 162, 235, 1)',
-            'rgba(255, 206, 86, 1)',
-            'rgba(75, 192, 192, 1)',
-            'rgba(153, 102, 255, 1)',
-            'rgba(255, 159, 64, 1)'
-          ],
-          borderWidth: 1
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            position: 'right',
-            labels: {
-              color: '#9CA3AF', // text-gray-400
-              // Ajustar el padding para mejor legibilidad
-              padding: 10,
-              font: {
-                size: 12
-              }
-            }
-          },
-          tooltip: {
-            callbacks: {
-              label: function(tooltipItem: any) {
-                const category = tooltipItem.label.split('\n')[0];
-                const value = tooltipItem.parsed;
-                const percentage = ((value / tooltipItem.dataset.data.reduce((a: number, b: number) => a + b, 0)) * 100).toFixed(1);
-                return `${category}: ₡${value.toLocaleString()} (${percentage}%)`;
-              }
-            }
-          },
-          // Agregar etiquetas dentro del gráfico
-          datalabels: {
-            color: '#FFFFFF',
-            font: {
-              weight: 'bold',
-              size: 12
-            },
-            formatter: (value: number, ctx: any) => {
-              const percentage = ((value / ctx.dataset.data.reduce((a: number, b: number) => a + b, 0)) * 100).toFixed(1);
-              return `₡${value.toLocaleString()}\n${percentage}%`;
-            }
-          }
-        }
-      }
-    });
-}
+    this.articulosFiltrados = resultado;
+  }
+
+  ordenarArticulosPor(campo: 'cantidad' | 'precio') {
+    if (this.ordenArticulosCampo === campo) {
+      this.ordenArticulosDir = this.ordenArticulosDir === 'desc' ? 'asc' : 'desc';
+    } else {
+      this.ordenArticulosCampo = campo;
+      this.ordenArticulosDir = 'desc';
+    }
+    this.aplicarFiltrosArticulos();
+  }
+
+  prepararVentasPorCategoria() {
+    const total = this.ventasPorCategoria.reduce((sum, item) => sum + (item.amount || 0), 0);
+    this.ventasPorCategoriaOrdenadas = [...this.ventasPorCategoria]
+      .sort((a, b) => b.amount - a.amount)
+      .map(item => ({
+        itemcategory: item.itemcategory,
+        amount: item.amount,
+        percentage: total > 0 ? (item.amount / total) * 100 : 0
+      }));
+  }
 
   toggleVistaAgrupada() {
     this.vistaAgrupada = !this.vistaAgrupada;
@@ -288,7 +265,7 @@ export class ReporteGeneralComponent implements OnInit {
   }
 
   calcularTotalArticulos() {
-    return this.inventWithPriceAndCategory.reduce((total, articulo) => total + (articulo.total * articulo.invent), 0).toFixed(2);
+    return this.articulosFiltrados.reduce((total, articulo) => total + (articulo.total * articulo.invent), 0).toFixed(2);
   }
   
   // Función para calcular el total por categorías

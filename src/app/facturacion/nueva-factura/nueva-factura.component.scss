@@ -1,3 +1,5 @@
+@import '../../shared/styles/screen-kit';
+
 @media print {
     #invoiceReceiptForPrinting {
       width: 80mm !important;

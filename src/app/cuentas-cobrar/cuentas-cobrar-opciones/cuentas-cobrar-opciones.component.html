@@ -1,43 +1,37 @@
-<div class="app-shell p-6">
-    <div class="max-w-7xl mx-auto">
-      <h1 class="text-3xl font-bold text-sky-600 dark:text-sky-400 mb-8 text-center">Cuentas por Cobrar</h1>
-      
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Apartados Pendientes -->
-        <div [routerLink]="['/cuentas-cobrar-opciones/apartados-pendientes']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Apartados Pendientes</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm mb-4">Gestiona los apartados de productos pendientes de pago</p>
-        </div>
-  
-        <!-- Créditos Pendientes -->
-        <div [routerLink]="['/cuentas-cobrar-opciones/creditos-pendientes']" class="app-tile">
-          <div class="flex items-center justify-between mb-4">
-            <div class="app-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-xl font-semibold text-sky-600 dark:text-sky-400 mb-2">Créditos Pendientes</h2>
-          <p class="text-slate-600 dark:text-gray-400 text-sm mb-4">Consulta y gestiona los créditos pendientes de cobro</p>
-        </div>
-      </div>
-  
-      <!-- Back Button -->
-      <div class="mt-8 flex justify-start">
-        <button [routerLink]="['/dashboard']" class="app-nav-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+<div class="scr-page">
+  <div class="scr-inner narrow">
+
+    <a [routerLink]="['/dashboard']" class="scr-back">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 19l-7-7 7-7" />
+      </svg>
+      Panel de control
+    </a>
+
+    <h1 class="scr-title">Cuentas por cobrar</h1>
+
+    <div class="scr-grid cols-2">
+
+      <a [routerLink]="['/cuentas-cobrar-opciones/apartados-pendientes']" class="scr-tile">
+        <span class="scr-tile-head">
+          <svg class="scr-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          Volver al Dashboard
-        </button>
-      </div>
+          <span class="scr-tile-title">Apartados pendientes</span>
+        </span>
+        <span class="scr-tile-desc">Gestiona los apartados de productos pendientes de pago</span>
+      </a>
+
+      <a [routerLink]="['/cuentas-cobrar-opciones/creditos-pendientes']" class="scr-tile">
+        <span class="scr-tile-head">
+          <svg class="scr-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span class="scr-tile-title">Créditos pendientes</span>
+        </span>
+        <span class="scr-tile-desc">Consulta y gestiona los créditos pendientes de cobro</span>
+      </a>
+
     </div>
   </div>
+</div>
