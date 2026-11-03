@@ -28,6 +28,10 @@
         <button type="button" (click)="generarInformeFormal()" [disabled]="isGeneratingReport" class="scr-btn scr-btn-primary" style="white-space:nowrap;">
           {{ isGeneratingReport ? 'Generando…' : 'Generar informe formal' }}
         </button>
+
+        <button type="button" (click)="generarInformeFormalTicket()" [disabled]="isGeneratingTicketReport" class="scr-btn scr-btn-primary" style="white-space:nowrap;">
+          {{ isGeneratingTicketReport ? 'Generando…' : 'Generar resumen de totales' }}
+        </button>
       </div>
     </div>
 
