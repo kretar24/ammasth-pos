@@ -5,7 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { SupabaseService } from '../../supabase.service';
 import { StorageService } from '../../storage.service';
 import { environment } from '../../../environments/environment';
-import { construirHtmlTicketTomaFisica, imprimirTicketTomaFisica } from './stock-count-ticket.util';
+import { construirHtmlTicketTomaFisica, abrirVentanaTicket, escribirTicketTomaFisica } from './stock-count-ticket.util';
 
 @Component({
   selector: 'app-toma-fisica',
@@ -70,6 +70,11 @@ export class TomaFisicaComponent implements OnInit {
 
   async iniciarTomaFisica() {
     if (!this.selectedCategoryId || this.requestedQuantity < 1 || this.openStockCount) { return; }
+
+    const ventana = abrirVentanaTicket();
+    if (!ventana) { return; }
+    let ticketWritten = false;
+
     this.isCreating = true;
     try {
       const candidatos = await this.supabase.getItemsForStockCountBatch(
@@ -98,13 +103,18 @@ export class TomaFisicaComponent implements OnInit {
       await this.supabase.createStockCountBatch(stockCountId, this.requestedQuantity, this.userEmail, itemIds, systemQuantities);
 
       const categoryName = this.categories.find((c: any) => c.itemcategoryid === this.selectedCategoryId)?.itemcategoryname ?? '';
-      imprimirTicketTomaFisica(construirHtmlTicketTomaFisica(categoryName, 1, candidatos));
+      const html = construirHtmlTicketTomaFisica(categoryName, 1, candidatos);
+      escribirTicketTomaFisica(ventana, html);
+      ticketWritten = true;
 
       this.router.navigate(['/inventario-opciones/toma-fisica', stockCountId]);
     } catch (error) {
       console.error('Error al iniciar la toma física:', error);
       alert('Ocurrió un error al iniciar la toma física. Intenta de nuevo.');
     } finally {
+      if (!ticketWritten) {
+        try { ventana.close(); } catch { /* ignore */ }
+      }
       this.isCreating = false;
     }
   }

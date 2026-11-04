@@ -120,7 +120,7 @@
               <tr>
                 <th>Lote</th>
                 <th class="num">Cantidad pedida</th>
-                <th>Guardado por / fecha</th>
+                <th>Creado por / fecha</th>
                 <th class="actions-col">Acciones</th>
               </tr>
             </thead>
@@ -176,7 +176,7 @@
               <h3 style="color: var(--text); font-weight: 600; font-size: 14px;">Lote #{{ batch.batchnumber }}</h3>
             </div>
             <p class="scr-tile-desc">Cantidad pedida: {{ batch.requestedquantity }}</p>
-            <p class="scr-tile-desc">Guardado por {{ batch.createdbyemail }} el {{ batch.savedat | date:'short' }}</p>
+            <p class="scr-tile-desc">Creado por {{ batch.createdbyemail }} el {{ batch.savedat | date:'short' }}</p>
 
             <button type="button" class="scr-btn scr-btn-secondary scr-btn-sm" style="margin-top: 8px;" (click)="verDetalleLote(batch.stockcountbatchid)">
               Ver detalle

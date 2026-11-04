@@ -49,12 +49,16 @@ export function construirHtmlTicketTomaFisica(categoryName: string, batchNumber:
   </html>`;
 }
 
-export function imprimirTicketTomaFisica(html: string): void {
+export function abrirVentanaTicket(): Window | null {
   const ventana = window.open('', '_blank', 'width=400,height=600');
   if (!ventana) {
     alert('Por favor, permite las ventanas emergentes para imprimir el tiquete de la toma física.');
-    return;
+    return null;
   }
+  return ventana;
+}
+
+export function escribirTicketTomaFisica(ventana: Window, html: string): void {
   ventana.document.write(html);
   ventana.document.close();
 }

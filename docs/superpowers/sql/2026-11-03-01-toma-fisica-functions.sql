@@ -176,7 +176,9 @@ $function$;
 -- ---------------------------------------------------------------------------
 -- 5) Crear el lote con la foto de "cantidad en sistema" de cada artículo
 --    (devuelta por la función anterior), para poder imprimir el tiquete y
---    mostrar la pantalla de conteo.
+--    mostrar la pantalla de conteo. Bloquea la fila de "StockCount" (FOR UPDATE),
+--    valida que esté 'Abierta' y rechaza la creación si ya hay un lote sin
+--    guardar, cerrando así la ventana de carrera entre dos solicitudes concurrentes.
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.create_stock_count_batch(
   stockcountid bigint, requestedquantity integer, createdbyemail text,
@@ -191,13 +193,26 @@ DECLARE
   newbatchid bigint;
   nextbatchnumber integer;
   v_companyid bigint;
+  v_status text;
+  v_unsaved_count integer;
   i integer;
 BEGIN
-  SELECT "CompanyId_FK" INTO v_companyid
-  FROM public."StockCount" WHERE "StockCountId" = stockcountid;
+  SELECT "CompanyId_FK", "Status" INTO v_companyid, v_status
+  FROM public."StockCount" WHERE "StockCountId" = stockcountid FOR UPDATE;
 
   IF v_companyid IS NULL THEN
     RAISE EXCEPTION 'La toma física % no existe', stockcountid;
+  END IF;
+
+  IF v_status <> 'Abierta' THEN
+    RAISE EXCEPTION 'La toma física % no está abierta', stockcountid;
+  END IF;
+
+  SELECT COUNT(*) INTO v_unsaved_count
+  FROM public."StockCountBatch" WHERE "StockCountId_FK" = stockcountid AND "SavedAt" IS NULL;
+
+  IF v_unsaved_count > 0 THEN
+    RAISE EXCEPTION 'Ya hay un lote sin guardar para esta toma física';
   END IF;
 
   SELECT COALESCE(MAX("BatchNumber"), 0) + 1 INTO nextbatchnumber
@@ -215,6 +230,11 @@ BEGIN
   RETURN newbatchid;
 END
 $function$;
+
+-- Red de seguridad adicional: evita BatchNumber duplicados por toma física
+-- incluso si la validación anterior fallara por algún motivo inesperado.
+CREATE UNIQUE INDEX IF NOT EXISTS "StockCountBatch_number_unique"
+  ON public."StockCountBatch" ("StockCountId_FK", "BatchNumber");
 
 -- ---------------------------------------------------------------------------
 -- 6) Lotes de una toma física (para la pantalla de detalle/historial).

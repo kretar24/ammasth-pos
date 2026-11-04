@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { SupabaseService } from '../../../supabase.service';
 import { StorageService } from '../../../storage.service';
 import { environment } from '../../../../environments/environment';
-import { construirHtmlTicketTomaFisica, imprimirTicketTomaFisica } from '../stock-count-ticket.util';
+import { construirHtmlTicketTomaFisica, abrirVentanaTicket, escribirTicketTomaFisica } from '../stock-count-ticket.util';
 
 @Component({
   selector: 'app-toma-fisica-detalle',
@@ -85,6 +85,11 @@ export class TomaFisicaDetalleComponent implements OnInit {
 
   async solicitarNuevoLote() {
     if (this.requestedQuantity < 1 || this.pendingBatch) { return; }
+
+    const ventana = abrirVentanaTicket();
+    if (!ventana) { return; }
+    let ticketWritten = false;
+
     this.isRequestingBatch = true;
     try {
       const candidatos = await this.supabase.getItemsForStockCountBatch(
@@ -101,13 +106,21 @@ export class TomaFisicaDetalleComponent implements OnInit {
       await this.supabase.createStockCountBatch(this.stockCountId, this.requestedQuantity, this.userEmail, itemIds, systemQuantities);
 
       const siguienteNumero = (this.batches.at(-1)?.batchnumber ?? 0) + 1;
-      imprimirTicketTomaFisica(construirHtmlTicketTomaFisica(this.stockCountHeader.itemcategoryname, siguienteNumero, candidatos));
+      const html = construirHtmlTicketTomaFisica(this.stockCountHeader.itemcategoryname, siguienteNumero, candidatos);
+      escribirTicketTomaFisica(ventana, html);
+      ticketWritten = true;
 
       await this.cargarEstado();
     } catch (error) {
       console.error('Error al pedir el nuevo lote:', error);
       alert('Ocurrió un error al pedir el nuevo lote. Intenta de nuevo.');
+      try {
+        await this.cargarEstado();
+      } catch { /* ignore */ }
     } finally {
+      if (!ticketWritten) {
+        try { ventana.close(); } catch { /* ignore */ }
+      }
       this.isRequestingBatch = false;
     }
   }
