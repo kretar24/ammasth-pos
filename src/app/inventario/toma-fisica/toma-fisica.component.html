@@ -1,0 +1,167 @@
+<div class="scr-page">
+  <div class="scr-inner narrow">
+
+    <a [routerLink]="['/inventario-opciones']" class="scr-back">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 19l-7-7 7-7" />
+      </svg>
+      Gestión de inventario
+    </a>
+
+    <h1 class="scr-title">Toma física</h1>
+
+    <!-- Selección de categoría e inicio -->
+    <div class="scr-card" style="padding: 20px; margin-bottom: 20px;">
+      <div class="scr-field">
+        <label class="scr-label" for="categoria">Categoría</label>
+        <select
+          id="categoria"
+          [(ngModel)]="selectedCategoryId"
+          (ngModelChange)="onCategoryChange()"
+          class="scr-select">
+          <option [ngValue]="null">Seleccione una categoría</option>
+          <option *ngFor="let category of categories" [ngValue]="category.itemcategoryid">
+            {{ category.itemcategoryname }}
+          </option>
+        </select>
+      </div>
+
+      <div *ngIf="isChecking" class="scr-tile-desc" style="margin-top: 12px;">
+        Verificando si hay una toma física abierta…
+      </div>
+
+      <ng-container *ngIf="!isChecking && selectedCategoryId !== null">
+
+        <!-- Hay una toma física abierta para esta categoría -->
+        <div *ngIf="openStockCount" class="scr-summary-box" style="margin-top: 16px;">
+          <p style="color: var(--text); font-weight: 600; margin-bottom: 4px;">
+            Ya existe una toma física abierta para esta categoría
+          </p>
+          <p class="scr-tile-desc" style="margin-bottom: 12px;">
+            Iniciada por {{ openStockCount.openedbyemail }} el {{ openStockCount.openedat | date:'short' }}
+          </p>
+          <button type="button" class="scr-btn scr-btn-primary" (click)="continuarTomaAbierta()">
+            Continuar
+          </button>
+        </div>
+
+        <!-- No hay toma física abierta: permitir iniciar una nueva -->
+        <div *ngIf="!openStockCount" style="margin-top: 16px;">
+          <div class="scr-field">
+            <label class="scr-label" for="cantidad">¿Cuántos artículos quiere contar?</label>
+            <input
+              type="number"
+              id="cantidad"
+              [(ngModel)]="requestedQuantity"
+              min="1"
+              step="1"
+              class="scr-input"
+              style="max-width: 160px;">
+          </div>
+
+          <button
+            type="button"
+            class="scr-btn scr-btn-primary"
+            [disabled]="isCreating"
+            (click)="iniciarTomaFisica()">
+            <svg *ngIf="isCreating" class="animate-spin" style="width:14px;height:14px;margin-right:6px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            {{ isCreating ? 'Iniciando…' : 'Iniciar toma física' }}
+          </button>
+        </div>
+
+      </ng-container>
+    </div>
+
+    <!-- Historial de tomas físicas -->
+    <div class="scr-card">
+      <div class="scr-head-row" style="padding: 16px 20px 0;">
+        <h2 style="color: var(--text); font-weight: 600; font-size: 16px;">Historial</h2>
+      </div>
+
+      <div class="flex flex-col md:flex-row gap-3" style="padding: 12px 20px;">
+        <select [(ngModel)]="historyCategoryFilter" class="scr-select" style="max-width: 220px;">
+          <option [ngValue]="'all'">Todas las categorías</option>
+          <option *ngFor="let category of categories" [ngValue]="category.itemcategoryid">
+            {{ category.itemcategoryname }}
+          </option>
+        </select>
+        <select [(ngModel)]="historyStatusFilter" class="scr-select" style="max-width: 180px;">
+          <option value="all">Todos los estados</option>
+          <option value="Abierta">Abierta</option>
+          <option value="Cerrada">Cerrada</option>
+        </select>
+      </div>
+
+      <div class="hidden md:block" style="overflow-x:auto;">
+        <table class="scr-table">
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th>Estado</th>
+              <th>Abierta por / fecha</th>
+              <th>Cerrada por / fecha</th>
+              <th class="num">Lotes</th>
+              <th class="actions-col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of historyFiltered">
+              <td>{{ row.itemcategoryname }}</td>
+              <td>
+                <span class="scr-pill"
+                  [class.scr-pill-warning]="row.status === 'Abierta'"
+                  [class.scr-pill-positive]="row.status === 'Cerrada'">
+                  {{ row.status }}
+                </span>
+              </td>
+              <td class="muted">{{ row.openedbyemail }} · {{ row.openedat | date:'short' }}</td>
+              <td class="muted">
+                <ng-container *ngIf="row.closedat">{{ row.closedbyemail }} · {{ row.closedat | date:'short' }}</ng-container>
+                <ng-container *ngIf="!row.closedat">-</ng-container>
+              </td>
+              <td class="num">{{ row.totalbatches }}</td>
+              <td class="actions-col">
+                <a [routerLink]="['/inventario-opciones/toma-fisica', row.stockcountid]" class="scr-btn scr-btn-secondary scr-btn-sm">
+                  Ver detalle
+                </a>
+              </td>
+            </tr>
+
+            <tr *ngIf="historyFiltered.length === 0" class="scr-empty-row">
+              <td colspan="6">No hay tomas físicas registradas con los criterios seleccionados.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Vista móvil -->
+      <div class="md:hidden">
+        <div *ngFor="let row of historyFiltered" style="border-bottom: 1px solid var(--border); padding: 16px;">
+          <div class="flex justify-between items-start" style="margin-bottom: 8px;">
+            <h3 style="color: var(--text); font-weight: 600; font-size: 14px;">{{ row.itemcategoryname }}</h3>
+            <span class="scr-pill"
+              [class.scr-pill-warning]="row.status === 'Abierta'"
+              [class.scr-pill-positive]="row.status === 'Cerrada'">
+              {{ row.status }}
+            </span>
+          </div>
+
+          <p class="scr-tile-desc">Abierta por {{ row.openedbyemail }} el {{ row.openedat | date:'short' }}</p>
+          <p *ngIf="row.closedat" class="scr-tile-desc">Cerrada por {{ row.closedbyemail }} el {{ row.closedat | date:'short' }}</p>
+          <p class="scr-tile-desc">Lotes: {{ row.totalbatches }}</p>
+
+          <a [routerLink]="['/inventario-opciones/toma-fisica', row.stockcountid]" class="scr-btn scr-btn-secondary scr-btn-sm" style="margin-top: 8px; display:inline-block;">
+            Ver detalle
+          </a>
+        </div>
+
+        <div *ngIf="historyFiltered.length === 0" class="scr-tile-desc" style="padding: 32px; text-align:center;">
+          No hay tomas físicas registradas con los criterios seleccionados.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
