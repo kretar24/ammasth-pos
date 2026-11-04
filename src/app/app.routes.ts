@@ -14,6 +14,7 @@ import { CreacionArticuloComponent } from './inventario/creacion-articulo/creaci
 import { InventarioDisponibleComponent } from './inventario/inventario-disponible/inventario-disponible.component';
 import { ListaArticulosComponent } from './inventario/lista-articulos/lista-articulos.component';
 import { TomaFisicaComponent } from './inventario/toma-fisica/toma-fisica.component';
+import { TomaFisicaDetalleComponent } from './inventario/toma-fisica/toma-fisica-detalle/toma-fisica-detalle.component';
 import { CuentasCobrarOpcionesComponent } from './cuentas-cobrar/cuentas-cobrar-opciones/cuentas-cobrar-opciones.component';
 import { ApartadosPendientesComponent } from './cuentas-cobrar/apartados-pendientes/apartados-pendientes.component';
 import { CreditosPendientesComponent } from './cuentas-cobrar/creditos-pendientes/creditos-pendientes.component';
@@ -84,6 +85,11 @@ export const routes: Routes = [
     {
       path: 'inventario-opciones/toma-fisica',
       component: TomaFisicaComponent,
+      canActivate: [AuthGuard]
+    },
+    {
+      path: 'inventario-opciones/toma-fisica/:stockCountId',
+      component: TomaFisicaDetalleComponent,
       canActivate: [AuthGuard]
     },
     {

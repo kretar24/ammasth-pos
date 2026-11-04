@@ -1,0 +1,200 @@
+<div class="scr-page">
+  <div class="scr-inner narrow">
+
+    <a [routerLink]="['/inventario-opciones/toma-fisica']" class="scr-back">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 19l-7-7 7-7" />
+      </svg>
+      Historial de tomas físicas
+    </a>
+
+    <h1 class="scr-title">Toma física</h1>
+
+    <ng-container *ngIf="stockCountHeader">
+      <!-- Encabezado -->
+      <div class="scr-card" style="padding: 20px; margin-bottom: 20px;">
+        <div class="scr-head-row">
+          <h2 style="color: var(--text); font-weight: 600; font-size: 16px;">
+            {{ stockCountHeader.itemcategoryname }}
+          </h2>
+          <span class="scr-pill"
+            [class.scr-pill-warning]="stockCountHeader.status === 'Abierta'"
+            [class.scr-pill-positive]="stockCountHeader.status === 'Cerrada'">
+            {{ stockCountHeader.status }}
+          </span>
+        </div>
+        <p class="scr-tile-desc" style="margin-top: 8px;">
+          Abierta por {{ stockCountHeader.openedbyemail }} el {{ stockCountHeader.openedat | date:'short' }}
+        </p>
+        <p *ngIf="stockCountHeader.closedat" class="scr-tile-desc">
+          Cerrada por {{ stockCountHeader.closedbyemail }} el {{ stockCountHeader.closedat | date:'short' }}
+        </p>
+      </div>
+
+      <!-- Conteo activo (solo si la toma física está abierta) -->
+      <div *ngIf="stockCountHeader.status === 'Abierta'" class="scr-card" style="padding: 20px; margin-bottom: 20px;">
+
+        <ng-container *ngIf="pendingBatch">
+          <h2 style="color: var(--text); font-weight: 600; font-size: 16px; margin-bottom: 12px;">
+            Lote en progreso
+          </h2>
+
+          <div class="hidden md:block" style="overflow-x:auto;">
+            <table class="scr-table">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Nombre</th>
+                  <th class="num">Sistema</th>
+                  <th class="num">Contado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of pendingBatch.items">
+                  <td>{{ item.itemid }}</td>
+                  <td>{{ item.itemname }}</td>
+                  <td class="num">{{ item.systemquantity }}</td>
+                  <td class="num">
+                    <input type="number" [(ngModel)]="item.countedquantity" min="0" step="1" class="scr-input" style="max-width: 120px;">
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="md:hidden">
+            <div *ngFor="let item of pendingBatch.items" style="border-bottom: 1px solid var(--border); padding: 12px 0;">
+              <p style="color: var(--text); font-weight: 600;">{{ item.itemid }} - {{ item.itemname }}</p>
+              <p class="scr-tile-desc">Sistema: {{ item.systemquantity }}</p>
+              <div class="scr-field" style="margin-top: 6px;">
+                <label class="scr-label">Contado</label>
+                <input type="number" [(ngModel)]="item.countedquantity" min="0" step="1" class="scr-input" style="max-width: 160px;">
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="scr-btn scr-btn-primary" style="margin-top: 16px;" [disabled]="isSaving" (click)="guardarConteo()">
+            {{ isSaving ? 'Guardando…' : 'Guardar conteo' }}
+          </button>
+        </ng-container>
+
+        <ng-container *ngIf="!pendingBatch">
+          <h2 style="color: var(--text); font-weight: 600; font-size: 16px; margin-bottom: 12px;">
+            Nuevo conteo
+          </h2>
+          <div class="scr-field">
+            <label class="scr-label" for="cantidad">¿Cuántos artículos quiere contar?</label>
+            <input
+              type="number"
+              id="cantidad"
+              [(ngModel)]="requestedQuantity"
+              min="1"
+              step="1"
+              class="scr-input"
+              style="max-width: 160px;">
+          </div>
+          <button type="button" class="scr-btn scr-btn-primary" [disabled]="isRequestingBatch" (click)="solicitarNuevoLote()">
+            {{ isRequestingBatch ? 'Solicitando…' : 'Nuevo conteo' }}
+          </button>
+        </ng-container>
+
+        <div style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
+          <p *ngIf="pendingBatch" class="scr-tile-desc" style="margin-bottom: 8px;">
+            Guarde el conteo del lote actual antes de cerrar
+          </p>
+          <button type="button" class="scr-btn scr-btn-secondary" [disabled]="!puedeCerrar || isClosing" (click)="cerrarTomaFisica()">
+            {{ isClosing ? 'Cerrando…' : 'Cerrar toma física' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Lotes anteriores -->
+      <div class="scr-card">
+        <div class="scr-head-row" style="padding: 16px 20px 0;">
+          <h2 style="color: var(--text); font-weight: 600; font-size: 16px;">Lotes anteriores</h2>
+        </div>
+
+        <div class="hidden md:block" style="overflow-x:auto;">
+          <table class="scr-table">
+            <thead>
+              <tr>
+                <th>Lote</th>
+                <th class="num">Cantidad pedida</th>
+                <th>Guardado por / fecha</th>
+                <th class="actions-col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngFor="let batch of lotesGuardados">
+                <tr>
+                  <td>#{{ batch.batchnumber }}</td>
+                  <td class="num">{{ batch.requestedquantity }}</td>
+                  <td class="muted">{{ batch.createdbyemail }} · {{ batch.savedat | date:'short' }}</td>
+                  <td class="actions-col">
+                    <button type="button" class="scr-btn scr-btn-secondary scr-btn-sm" (click)="verDetalleLote(batch.stockcountbatchid)">
+                      Ver detalle
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="batchDetails[batch.stockcountbatchid]">
+                  <td colspan="4" style="padding: 0 0 12px 0;">
+                    <table class="scr-table">
+                      <thead>
+                        <tr>
+                          <th>Código</th>
+                          <th>Nombre</th>
+                          <th class="num">Sistema</th>
+                          <th class="num">Contado</th>
+                          <th>Ajustado</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let item of batchDetails[batch.stockcountbatchid]">
+                          <td>{{ item.itemid }}</td>
+                          <td>{{ item.itemname }}</td>
+                          <td class="num">{{ item.systemquantity }}</td>
+                          <td class="num">{{ item.countedquantity }}</td>
+                          <td>{{ item.adjustmentapplied ? 'Sí' : 'No' }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </td>
+                </tr>
+              </ng-container>
+
+              <tr *ngIf="lotesGuardados.length === 0" class="scr-empty-row">
+                <td colspan="4">Aún no hay lotes guardados para esta toma física.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Vista móvil -->
+        <div class="md:hidden">
+          <div *ngFor="let batch of lotesGuardados" style="border-bottom: 1px solid var(--border); padding: 16px;">
+            <div class="flex justify-between items-start" style="margin-bottom: 8px;">
+              <h3 style="color: var(--text); font-weight: 600; font-size: 14px;">Lote #{{ batch.batchnumber }}</h3>
+            </div>
+            <p class="scr-tile-desc">Cantidad pedida: {{ batch.requestedquantity }}</p>
+            <p class="scr-tile-desc">Guardado por {{ batch.createdbyemail }} el {{ batch.savedat | date:'short' }}</p>
+
+            <button type="button" class="scr-btn scr-btn-secondary scr-btn-sm" style="margin-top: 8px;" (click)="verDetalleLote(batch.stockcountbatchid)">
+              Ver detalle
+            </button>
+
+            <div *ngIf="batchDetails[batch.stockcountbatchid]" style="margin-top: 12px;">
+              <div *ngFor="let item of batchDetails[batch.stockcountbatchid]" style="border-top: 1px solid var(--border); padding: 8px 0;">
+                <p style="color: var(--text); font-weight: 600;">{{ item.itemid }} - {{ item.itemname }}</p>
+                <p class="scr-tile-desc">Sistema: {{ item.systemquantity }} · Contado: {{ item.countedquantity }} · Ajustado: {{ item.adjustmentapplied ? 'Sí' : 'No' }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="lotesGuardados.length === 0" class="scr-tile-desc" style="padding: 32px; text-align:center;">
+            Aún no hay lotes guardados para esta toma física.
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
