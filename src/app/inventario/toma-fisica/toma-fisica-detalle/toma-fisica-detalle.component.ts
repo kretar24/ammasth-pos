@@ -70,7 +70,12 @@ export class TomaFisicaDetalleComponent implements OnInit {
 
   async verDetalleLote(batchId: number) {
     if (!this.batchDetails[batchId]) {
-      this.batchDetails[batchId] = await this.supabase.getStockCountBatchDetail(batchId);
+      try {
+        this.batchDetails[batchId] = await this.supabase.getStockCountBatchDetail(batchId);
+      } catch (error) {
+        console.error('Error al cargar el detalle del lote:', error);
+        alert('Ocurrió un error al cargar el detalle del lote. Intenta de nuevo.');
+      }
     }
   }
 
