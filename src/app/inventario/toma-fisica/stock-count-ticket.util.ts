@@ -30,6 +30,7 @@ export function construirHtmlTicketTomaFisica(categoryName: string, batchNumber:
       th, td { padding: 2px 0; }
       .center { text-align: center; }
       .dashed { border-top: 1px dashed #000; margin: 4px 0; }
+      @media print { .no-print { display: none; } }
     </style>
   </head>
   <body>
@@ -44,7 +45,7 @@ export function construirHtmlTicketTomaFisica(categoryName: string, batchNumber:
       <thead><tr><th style="text-align:left;">Código</th><th style="text-align:left;">Nombre</th><th>Sist.</th><th>Cont.</th></tr></thead>
       <tbody>${filas}</tbody>
     </table>
-    <script>window.onload = function () { window.print(); };</script>
+    <button onclick="window.print()" class="no-print" style="margin-top:8px;width:100%;padding:6px;font-family:inherit;font-size:12px;">Imprimir</button>
   </body>
   </html>`;
 }
