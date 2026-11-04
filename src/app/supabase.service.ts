@@ -357,6 +357,102 @@ export class SupabaseService {
     return data;
   }
 
+  async getOpenStockCountByCategory(companyId: number, itemCategoryId: number) {
+    const { data, error } = await this.supabase.rpc('get_open_stock_count_by_category',
+      { companyid: companyId, itemcategoryid: itemCategoryId });
+    if (error) {
+      console.error('Error al consultar la toma física abierta:', error.message);
+      throw error;
+    }
+    return data || [];
+  }
+
+  async createStockCount(companyId: number, itemCategoryId: number, openedByEmail: string) {
+    const { data, error } = await this.supabase.rpc('create_stock_count',
+      { companyid: companyId, itemcategoryid: itemCategoryId, openedbyemail: openedByEmail });
+    if (error) {
+      console.error('Error al crear la toma física:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getStockCountsByCompany(companyId: number) {
+    const { data, error } = await this.supabase.rpc('get_stock_counts_by_company', { companyid: companyId });
+    if (error) {
+      console.error('Error al obtener el historial de tomas físicas:', error.message);
+      throw error;
+    }
+    return data || [];
+  }
+
+  async getItemsForStockCountBatch(companyId: number, itemCategoryId: number, stockCountId: number,
+    warehouseName: string, locationName: string, shelfName: string, maxItems: number) {
+    const { data, error } = await this.supabase.rpc('get_items_for_stock_count_batch',
+      {
+        companyid: companyId, itemcategoryid: itemCategoryId, stockcountid: stockCountId,
+        warehousename: warehouseName, locationname: locationName, shelfname: shelfName, maxitems: maxItems
+      });
+    if (error) {
+      console.error('Error al obtener los artículos para el lote:', error.message);
+      throw error;
+    }
+    return data || [];
+  }
+
+  async createStockCountBatch(stockCountId: number, requestedQuantity: number, createdByEmail: string,
+    itemIds: string[], systemQuantities: number[]) {
+    const { data, error } = await this.supabase.rpc('create_stock_count_batch',
+      {
+        stockcountid: stockCountId, requestedquantity: requestedQuantity, createdbyemail: createdByEmail,
+        itemids: itemIds, systemquantities: systemQuantities
+      });
+    if (error) {
+      console.error('Error al crear el lote de conteo:', error.message);
+      throw error;
+    }
+    return data;
+  }
+
+  async getStockCountBatches(stockCountId: number) {
+    const { data, error } = await this.supabase.rpc('get_stock_count_batches', { stockcountid: stockCountId });
+    if (error) {
+      console.error('Error al obtener los lotes de la toma física:', error.message);
+      throw error;
+    }
+    return data || [];
+  }
+
+  async saveStockCountBatch(stockCountBatchId: number, warehouseName: string, locationName: string, shelfName: string,
+    itemIds: string[], countedQuantities: number[]) {
+    const { error } = await this.supabase.rpc('save_stock_count_batch',
+      {
+        stockcountbatchid: stockCountBatchId, warehousename: warehouseName, locationname: locationName, shelfname: shelfName,
+        itemids: itemIds, countedquantities: countedQuantities
+      });
+    if (error) {
+      console.error('Error al guardar el conteo del lote:', error.message);
+      throw error;
+    }
+  }
+
+  async getStockCountBatchDetail(stockCountBatchId: number) {
+    const { data, error } = await this.supabase.rpc('get_stock_count_batch_detail', { stockcountbatchid: stockCountBatchId });
+    if (error) {
+      console.error('Error al obtener el detalle del lote:', error.message);
+      throw error;
+    }
+    return data || [];
+  }
+
+  async closeStockCount(stockCountId: number, closedByEmail: string) {
+    const { error } = await this.supabase.rpc('close_stock_count', { stockcountid: stockCountId, closedbyemail: closedByEmail });
+    if (error) {
+      console.error('Error al cerrar la toma física:', error.message);
+      throw error;
+    }
+  }
+
   async createItemMovement (itemId: string, warehousename: string, locationname: string, shelfname: string, quantity: number, companyId: number, notes: string = '') {
     const { data, error } = await this.supabase.rpc('move_item_without_origin', {
                                                         itemid: itemId,
