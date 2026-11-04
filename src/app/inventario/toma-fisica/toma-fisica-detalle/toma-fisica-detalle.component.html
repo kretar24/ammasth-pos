@@ -55,7 +55,10 @@
                   <td>{{ item.itemname }}</td>
                   <td class="num">{{ item.systemquantity }}</td>
                   <td class="num">
-                    <input type="number" [(ngModel)]="item.countedquantity" min="0" step="1" class="scr-input" style="max-width: 120px;">
+                    <div style="display:flex; gap:6px; align-items:center; justify-content:flex-end;">
+                      <input type="number" [(ngModel)]="item.countedquantity" min="0" step="1" class="scr-input" style="max-width: 120px;">
+                      <button type="button" class="scr-btn scr-btn-secondary scr-btn-sm" (click)="marcarSinCambio(item)">Sin cambio</button>
+                    </div>
                   </td>
                 </tr>
               </tbody>
@@ -68,7 +71,10 @@
               <p class="scr-tile-desc">Sistema: {{ item.systemquantity }}</p>
               <div class="scr-field" style="margin-top: 6px;">
                 <label class="scr-label">Contado</label>
-                <input type="number" [(ngModel)]="item.countedquantity" min="0" step="1" class="scr-input" style="max-width: 160px;">
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <input type="number" [(ngModel)]="item.countedquantity" min="0" step="1" class="scr-input" style="max-width: 160px;">
+                  <button type="button" class="scr-btn scr-btn-secondary scr-btn-sm" (click)="marcarSinCambio(item)">Sin cambio</button>
+                </div>
               </div>
             </div>
           </div>

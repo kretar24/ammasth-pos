@@ -68,6 +68,10 @@ export class TomaFisicaDetalleComponent implements OnInit {
     return this.batches.filter((batch: any) => batch.savedat != null);
   }
 
+  marcarSinCambio(item: { systemquantity: number, countedquantity: number | null }) {
+    item.countedquantity = item.systemquantity;
+  }
+
   async verDetalleLote(batchId: number) {
     if (!this.batchDetails[batchId]) {
       try {
