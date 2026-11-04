@@ -111,7 +111,7 @@ Filtra `Item."Active" = true`. Si hay menos artículos pendientes que `maxitems`
 ```sql
 create_stock_count_batch(
   stockcountid bigint, requestedquantity integer, createdbyemail text,
-  itemids text[], itemnames text[], systemquantities double precision[]
+  itemids text[], systemquantities double precision[]
 )
 RETURNS bigint -- nuevo StockCountBatchId
 ```
