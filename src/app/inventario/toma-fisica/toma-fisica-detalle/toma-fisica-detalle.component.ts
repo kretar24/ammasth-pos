@@ -72,6 +72,17 @@ export class TomaFisicaDetalleComponent implements OnInit {
     item.countedquantity = item.systemquantity;
   }
 
+  reimprimirTicket() {
+    if (!this.pendingBatch || !this.stockCountHeader) { return; }
+
+    const ventana = abrirVentanaTicket();
+    if (!ventana) { return; }
+
+    const batchNumber = this.batches.find(b => b.stockcountbatchid === this.pendingBatch!.stockcountbatchid)?.batchnumber ?? 0;
+    const html = construirHtmlTicketTomaFisica(this.stockCountHeader.itemcategoryname, batchNumber, this.pendingBatch.items);
+    escribirTicketTomaFisica(ventana, html);
+  }
+
   async verDetalleLote(batchId: number) {
     if (!this.batchDetails[batchId]) {
       try {

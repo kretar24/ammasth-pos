@@ -25,7 +25,7 @@ export function construirHtmlTicketTomaFisica(categoryName: string, batchNumber:
     <meta charset="utf-8">
     <style>
       @page { size: 80mm auto; margin: 0mm; }
-      body { font-family: 'Courier New', monospace; width: 74mm; font-size: 11px; margin: 0; padding: 4px; }
+      body { font-family: 'Courier New', monospace; width: 74mm; font-size: 12.5px; font-weight: bold; margin: 0; padding: 4px; }
       table { width: 100%; border-collapse: collapse; }
       th, td { padding: 2px 0; }
       .center { text-align: center; }

@@ -35,9 +35,14 @@
       <div *ngIf="stockCountHeader.status === 'Abierta'" class="scr-card" style="padding: 20px; margin-bottom: 20px;">
 
         <ng-container *ngIf="pendingBatch">
-          <h2 style="color: var(--text); font-weight: 600; font-size: 16px; margin-bottom: 12px;">
-            Lote en progreso
-          </h2>
+          <div class="scr-head-row" style="margin-bottom: 12px;">
+            <h2 style="color: var(--text); font-weight: 600; font-size: 16px;">
+              Lote en progreso
+            </h2>
+            <button type="button" class="scr-btn scr-btn-secondary scr-btn-sm" (click)="reimprimirTicket()">
+              Reimprimir tiquete
+            </button>
+          </div>
 
           <div class="hidden md:block" style="overflow-x:auto;">
             <table class="scr-table">
