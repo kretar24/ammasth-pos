@@ -59,10 +59,10 @@ export class InventarioDisponibleComponent implements OnInit {
     this.itemList = await this.supabase.getItemsByCompany(this.companyId);
   }
   applyFilters() {
-    const term = (this.searchTerm ?? '').trim().toLowerCase();
+    const term = (this.searchTerm ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
 
     this.filteredInventario = this.inventario.filter((item) => {
-      const itemName = (item?.itemname ?? '').toString().toLowerCase();
+      const itemName = (item?.itemname ?? '').toString().toLowerCase().replace(/\s+/g, ' ');
       const itemId = (item?.itemid ?? '').toString().toLowerCase();
       const shelfName = (item?.shelfname ?? '').toString().toLowerCase();
 
