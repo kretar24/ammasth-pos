@@ -149,16 +149,6 @@ export class ApartadosPendientesComponent implements OnInit {
       this.paymentNumber = formattedId;
       await this.supabase.createTransactionByCompany(String(this.selectedApartado.invoiceid), this.paymentAmount, 0, result, this.selectedApartado.customerid, this.companyId, 'Recibo');
 
-      if (this.selectedApartado.pendingamount - this.paymentAmount === 0) {
-        let lines = this.selectedApartado.itemdetails;
-        if (typeof lines === 'string') {
-          lines = JSON.parse(lines);
-        }
-        for (const line of lines || []) {
-          await this.supabase.createItemMovementWithoutDestiny(line.itemid, environment.ALMACEN, environment.UBICACION, environment.APARTADO, line.quantity, this.companyId, 'Salida de Apartado');
-        }
-      }
-
       if (this.cashPaymentAmount > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId, '');
       }
@@ -173,6 +163,21 @@ export class ApartadosPendientesComponent implements OnInit {
 
       if (this.transferPaymentAmount > 0) {
         await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.transferPaymentAmount, this.companyId, '');
+      }
+
+      // La salida de inventario va al final: así, si falla, el recibo y los métodos de pago
+      // ya quedaron completos y el cierre de caja no se descuadra.
+      if (this.supabase.isSettled(this.selectedApartado.pendingamount, this.paymentAmount)) {
+        let lines = this.selectedApartado.itemdetails;
+        if (typeof lines === 'string') {
+          lines = JSON.parse(lines);
+        }
+        try {
+          await this.supabase.releaseApartadoStock(lines, environment.ALMACEN, environment.UBICACION, environment.APARTADO, this.companyId);
+        } catch (stockError) {
+          console.error('Error en la salida de inventario del apartado:', stockError);
+          alert('El pago se registró (' + formattedId + ') pero NO se pudo dar salida al inventario del apartado. Avise al administrador para ajustarlo manualmente.');
+        }
       }
 
       alert('Pago creado correctamente');

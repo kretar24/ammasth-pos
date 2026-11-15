@@ -374,16 +374,16 @@ export class ListaClientesComponent implements OnInit{
 
       const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedClient.customerid, this.companyId)
       
+      const apartadosToRelease: any[] = [];
+
       for (const payment of paymentsToApply) {
         const resultLine = await this.supabase.createTransactionByCompany(String(payment.transactionId), payment.amount, 0, result, this.selectedClient.customerid, this.companyId, 'Recibo');
         if (payment.interestapplied > 0) {
           const pagoInteres = await this.supabase.createTransactionByCompany(String(payment.transactionId), payment.interestapplied, 0, result, this.selectedClient.customerid, this.companyId, 'Intereses');
         }
         
-        if (payment.doctype === 'Apartado' && payment.pendingamount - payment.amount === 0) {
-          for (const line of payment.lines) {
-            const result = await this.supabase.createItemMovementWithoutDestiny(line.itemid, environment.ALMACEN, environment.UBICACION, environment.APARTADO, line.quantity, this.companyId, 'Salida de Apartado');
-          }
+        if (payment.doctype === 'Apartado' && this.supabase.isSettled(payment.pendingamount, payment.amount)) {
+          apartadosToRelease.push(payment);
         }
       }
 
@@ -403,9 +403,28 @@ export class ListaClientesComponent implements OnInit{
         const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.transferPaymentAmount, this.companyId, '');
       }
 
+      // La salida de inventario va al final: así, si falla, el recibo y los métodos de pago
+      // ya quedaron completos y el cierre de caja no se descuadra.
+      const stockErrors: string[] = [];
+      for (const apartado of apartadosToRelease) {
+        try {
+          let lines = apartado.lines;
+          if (typeof lines === 'string') {
+            lines = JSON.parse(lines);
+          }
+          await this.supabase.releaseApartadoStock(lines, environment.ALMACEN, environment.UBICACION, environment.APARTADO, this.companyId);
+        } catch (stockError) {
+          console.error('Error en la salida de inventario del apartado:', stockError);
+          stockErrors.push(String(apartado.documentid));
+        }
+      }
+
       this.generatePaymentReport();
       // this.closePaymentModal();
 
+      if (stockErrors.length > 0) {
+        alert('El pago se registró (' + formattedId + ') pero NO se pudo dar salida al inventario de los apartados: ' + stockErrors.join(', ') + '. Avise al administrador para ajustarlo manualmente.');
+      }
       alert('Pago aplicado con éxito');
     } catch (error) {
       // Manejo de errores

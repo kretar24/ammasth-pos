@@ -489,6 +489,29 @@ export class SupabaseService {
     return data;
   }
 
+  /**
+   * Da salida del inventario APARTADO a las líneas de un apartado ya saldado.
+   * El RPC no lanza error cuando la dimensión no existe (devuelve un texto), por eso
+   * se valida el resultado de cada línea y se lanza un error si alguna no se movió.
+   */
+  async releaseApartadoStock (lines: any[], warehousename: string, locationname: string, shelfname: string, companyId: number) {
+    const failed: string[] = [];
+    for (const line of lines || []) {
+      const result = await this.createItemMovementWithoutDestiny(line.itemid, warehousename, locationname, shelfname, line.quantity, companyId, 'Salida de Apartado');
+      if (result !== 'Se crea el movimiento') {
+        failed.push(`${line.itemid}: ${result ?? 'sin respuesta'}`);
+      }
+    }
+    if (failed.length > 0) {
+      throw new Error('No se pudo dar salida a las líneas del apartado -> ' + failed.join(' | '));
+    }
+  }
+
+  /** true si el monto pendiente queda en cero (tolerancia por decimales de punto flotante). */
+  isSettled (pendingAmount: number, paidAmount: number): boolean {
+    return Math.abs((pendingAmount || 0) - (paidAmount || 0)) < 0.005;
+  }
+
   async createItemMovementWithOrigin (itemId: string, warehousenameorigin: string, locationnameorigin: string, shelfnameorigin: string, warehousename: string, locationname: string, shelfname: string, quantity: number, companyId: number, notes: string = '') {
     const { data, error } = await this.supabase.rpc('move_item_with_origin_and_destiny', {
                                                         itemid: itemId,
