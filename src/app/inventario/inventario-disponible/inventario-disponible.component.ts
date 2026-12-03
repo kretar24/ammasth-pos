@@ -168,20 +168,23 @@ export class InventarioDisponibleComponent implements OnInit {
       notas: formData.notas
     };
 
+    const notas = (movimientoData.notas || '').trim();
+
     if (movimientoData.tipoMovimiento === 'salida') {
-      const result = await this.supabase.createItemMovementWithoutDestiny(movimientoData.itemId, this.selectedItem.warehousename, this.selectedItem.locationname, this.selectedItem.shelfname, movimientoData.cantidad, this.companyId);
+      const result = await this.supabase.createItemMovementWithoutDestiny(movimientoData.itemId, this.selectedItem.warehousename, this.selectedItem.locationname, this.selectedItem.shelfname, movimientoData.cantidad, this.companyId, notas);
       alert('Se ha hecho la salida del articulo: ' + this.selectedItem.itemname);
     } else if (movimientoData.tipoMovimiento === 'entrada') {
       if (movimientoData.esNotaCredito) {
         const result = await this.supabase.createReturnOrdenByCompany(movimientoData.itemId, movimientoData.numeroFactura, movimientoData.cantidad, this.companyId);
         if (result === 'Se ha hecho la devolución del artículo') {
-          const resultMov = await this.supabase.createItemMovement(movimientoData.itemId, this.selectedItem.warehousename, this.selectedItem.locationname, this.selectedItem.shelfname, movimientoData.cantidad, this.companyId);
+          const notasDevolucion = notas ? `Devolución factura ${movimientoData.numeroFactura}: ${notas}` : `Devolución factura ${movimientoData.numeroFactura}`;
+          const resultMov = await this.supabase.createItemMovement(movimientoData.itemId, this.selectedItem.warehousename, this.selectedItem.locationname, this.selectedItem.shelfname, movimientoData.cantidad, this.companyId, notasDevolucion);
           alert(result);
         } else {
           alert(result);
         }
       } else {
-        const result = await this.supabase.createItemMovement(movimientoData.itemId, this.selectedItem.warehousename, this.selectedItem.locationname, this.selectedItem.shelfname, movimientoData.cantidad, this.companyId);
+        const result = await this.supabase.createItemMovement(movimientoData.itemId, this.selectedItem.warehousename, this.selectedItem.locationname, this.selectedItem.shelfname, movimientoData.cantidad, this.companyId, notas);
         alert('Se ha ingresado el materia de manera correcta')
       }
     }
@@ -274,7 +277,7 @@ export class InventarioDisponibleComponent implements OnInit {
         this.ubicacionIngreso, 
         ingresoData.quantity, 
         this.companyId,
-        this.detalleIngreso
+        ingresoData.notes
       );
       
       alert('Inventario ingresado correctamente');
