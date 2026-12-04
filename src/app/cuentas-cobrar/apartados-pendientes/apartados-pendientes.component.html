@@ -200,7 +200,12 @@
 
             <div>
               <label class="scr-label">Total a pagar</label>
-              <div class="scr-kpi-value" style="font-size: 17px; color: var(--positive);">₡{{ paymentAmount | number:'1.2-2' }}</div>
+              <div class="scr-kpi-value" style="font-size: 17px; color: var(--positive);">₡{{ paymentAmount - getChangeAmount() | number:'1.2-2' }}</div>
+            </div>
+
+            <div *ngIf="getChangeAmount() > 0">
+              <label class="scr-label">Vuelto a dar al cliente</label>
+              <div class="scr-kpi-value" style="font-size: 17px; color: var(--positive);">₡{{ getChangeAmount() | number:'1.2-2' }}</div>
             </div>
           </div>
         </div>

@@ -128,15 +128,39 @@ export class ApartadosPendientesComponent implements OnInit {
     this.paymentAmount = (this.cashPaymentAmount || 0) + (this.cardPaymentAmount || 0) + (this.sinpePaymentAmount || 0) + (this.transferPaymentAmount || 0);
   }
 
+  // El vuelto solo aplica cuando el pago es ÚNICAMENTE en efectivo
+  isCashOnlyPayment(): boolean {
+    return (this.cashPaymentAmount || 0) > 0
+      && !(this.cardPaymentAmount > 0)
+      && !(this.sinpePaymentAmount > 0)
+      && !(this.transferPaymentAmount > 0);
+  }
+
+  // Vuelto a dar al cliente: efectivo recibido menos el saldo pendiente del apartado
+  getChangeAmount(): number {
+    if (!this.selectedApartado || !this.isCashOnlyPayment()) return 0;
+    const change = Math.round(((this.cashPaymentAmount || 0) - this.selectedApartado.pendingamount) * 100) / 100;
+    return change > 0 ? change : 0;
+  }
+
   // Método para validar el pago
   isPaymentValid(): boolean {
     if (!this.selectedApartado || !this.paymentAmount) return false;
-    return this.paymentAmount > 0 && this.paymentAmount <= this.selectedApartado.pendingamount;
+    return this.paymentAmount > 0 && (this.paymentAmount <= this.selectedApartado.pendingamount || this.getChangeAmount() > 0);
   }
 
   // Método para procesar el pago
   async processPayment(){
     if (!this.isPaymentValid()) return;
+
+    // Vuelto (solo efectivo): se confirma y se aplica únicamente el saldo del apartado
+    const change = this.getChangeAmount();
+    if (change > 0) {
+      const confirmed = confirm('Vuelto a dar al cliente: ₡' + change.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\n\n¿Desea continuar?');
+      if (!confirmed) return;
+    }
+    const netPaymentAmount = this.paymentAmount - change;
+    const netCashAmount = this.cashPaymentAmount - change;
 
     try {
       this.paymentNumber = '';
@@ -145,12 +169,13 @@ export class ApartadosPendientesComponent implements OnInit {
       // recibo, para reducir la ventana de carrera con otras sesiones/terminales.
       await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
       const formattedId = 'RE-' + String(consecutive).padStart(9, '0');
-      const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedApartado.customerid, this.companyId)
+      const result = await this.supabase.createPaymentByCompany(netPaymentAmount, formattedId, this.selectedApartado.customerid, this.companyId)
       this.paymentNumber = formattedId;
-      await this.supabase.createTransactionByCompany(String(this.selectedApartado.invoiceid), this.paymentAmount, 0, result, this.selectedApartado.customerid, this.companyId, 'Recibo');
+      await this.supabase.createTransactionByCompany(String(this.selectedApartado.invoiceid), netPaymentAmount, 0, result, this.selectedApartado.customerid, this.companyId, 'Recibo');
 
-      if (this.cashPaymentAmount > 0) {
-        await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId, '');
+      // En caja solo queda el efectivo neto (lo recibido menos el vuelto)
+      if (netCashAmount > 0) {
+        await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', netCashAmount, this.companyId, '');
       }
 
       if (this.cardPaymentAmount > 0) {
@@ -167,7 +192,7 @@ export class ApartadosPendientesComponent implements OnInit {
 
       // La salida de inventario va al final: así, si falla, el recibo y los métodos de pago
       // ya quedaron completos y el cierre de caja no se descuadra.
-      if (this.supabase.isSettled(this.selectedApartado.pendingamount, this.paymentAmount)) {
+      if (this.supabase.isSettled(this.selectedApartado.pendingamount, netPaymentAmount)) {
         let lines = this.selectedApartado.itemdetails;
         if (typeof lines === 'string') {
           lines = JSON.parse(lines);
@@ -180,7 +205,9 @@ export class ApartadosPendientesComponent implements OnInit {
         }
       }
 
-      alert('Pago creado correctamente');
+      alert(change > 0
+        ? 'Pago creado correctamente. Vuelto a dar al cliente: ₡' + change.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : 'Pago creado correctamente');
       this.showPaymentReportModal = true;
       await this.loadApartados();
       this.closePaymentModal();

@@ -258,10 +258,10 @@
           </div>
 
           <div class="scr-field" style="grid-column: 1 / -1;">
-            <label class="scr-label">Pendiente de aplicar</label>
+            <label class="scr-label">{{ getChangeAmount() > 0 ? 'Vuelto a dar al cliente' : 'Pendiente de aplicar' }}</label>
             <div class="scr-money-field" style="max-width: 260px;">
               <span class="scr-money-prefix">₡</span>
-              <input type="number" [value]="remainingAmount" readonly class="scr-input">
+              <input type="number" [value]="getChangeAmount() > 0 ? getChangeAmount() : remainingAmount" readonly class="scr-input">
             </div>
           </div>
         </div>
@@ -366,9 +366,15 @@
             </div>
             <div>
               <label class="scr-label">Total a aplicar</label>
-              <div class="scr-kpi-value" style="font-size: 17px;">₡{{ paymentAmount | number:'1.2-2' }}</div>
+              <div class="scr-kpi-value" style="font-size: 17px;">₡{{ paymentAmount - getChangeAmount() | number:'1.2-2' }}</div>
             </div>
-            <div>
+            <div *ngIf="getChangeAmount() > 0">
+              <label class="scr-label">Vuelto a dar al cliente</label>
+              <div class="scr-kpi-value" style="font-size: 17px; color: var(--positive);">
+                ₡{{ getChangeAmount() | number:'1.2-2' }}
+              </div>
+            </div>
+            <div *ngIf="getChangeAmount() <= 0">
               <label class="scr-label">Pendiente por aplicar</label>
               <div class="scr-kpi-value" style="font-size: 17px;" [style.color]="remainingAmount > 0 ? 'var(--negative)' : 'var(--positive)'">
                 ₡{{ remainingAmount | number:'1.2-2' }}
@@ -382,7 +388,7 @@
         <button type="button" (click)="closePaymentModal()" class="scr-btn scr-btn-secondary">Cancelar</button>
         <button
           (click)="applyPayment()"
-          [disabled]="processingPayment || paymentAmount <= 0 || remainingAmount > 0"
+          [disabled]="!canProcessPayment()"
           class="scr-btn scr-btn-primary">
           <svg *ngIf="processingPayment" class="animate-spin" style="width:14px;height:14px;margin-right:6px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -480,6 +486,14 @@
             <div *ngIf="transferPaymentAmount > 0" class="flex" style="justify-content: flex-start;">
               <span style="width: 50%; font-weight: 600;">Transferencia:</span>
               <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ transferPaymentAmount | number:'1.0-0' }}</span>
+            </div>
+            <div *ngIf="changeGiven > 0" class="flex border-t" style="justify-content: flex-start;">
+              <span style="width: 50%; font-weight: 600;">Efectivo recibido:</span>
+              <span style="width: 50%; text-align: right; font-weight: 600;">₡{{ cashReceived | number:'1.0-0' }}</span>
+            </div>
+            <div *ngIf="changeGiven > 0" class="flex" style="justify-content: flex-start;">
+              <span style="width: 50%; font-weight: 700;">Vuelto:</span>
+              <span style="width: 50%; text-align: right; font-weight: 700;">₡{{ changeGiven | number:'1.0-0' }}</span>
             </div>
           </div>
 

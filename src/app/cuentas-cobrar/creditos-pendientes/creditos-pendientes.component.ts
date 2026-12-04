@@ -124,15 +124,39 @@ export class CreditosPendientesComponent implements OnInit {
     this.paymentAmount = (this.cashPaymentAmount || 0) + (this.cardPaymentAmount || 0) + (this.sinpePaymentAmount || 0) + (this.transferPaymentAmount || 0);
   }
 
+  // El vuelto solo aplica cuando el pago es ÚNICAMENTE en efectivo
+  isCashOnlyPayment(): boolean {
+    return (this.cashPaymentAmount || 0) > 0
+      && !(this.cardPaymentAmount > 0)
+      && !(this.sinpePaymentAmount > 0)
+      && !(this.transferPaymentAmount > 0);
+  }
+
+  // Vuelto a dar al cliente: efectivo recibido menos el saldo pendiente de la factura
+  getChangeAmount(): number {
+    if (!this.selectedCredit || !this.isCashOnlyPayment()) return 0;
+    const change = Math.round(((this.cashPaymentAmount || 0) - this.selectedCredit.pendingamount) * 100) / 100;
+    return change > 0 ? change : 0;
+  }
+
   // Método para validar el pago
   isPaymentValid(): boolean {
     if (!this.selectedCredit || !this.paymentAmount) return false;
-    return this.paymentAmount > 0 && this.paymentAmount <= this.selectedCredit.pendingamount;
+    return this.paymentAmount > 0 && (this.paymentAmount <= this.selectedCredit.pendingamount || this.getChangeAmount() > 0);
   }
 
   // Método para procesar el pago
   async processPayment(){
     if (!this.isPaymentValid()) return;
+
+    // Vuelto (solo efectivo): se confirma y se aplica únicamente el saldo de la factura
+    const change = this.getChangeAmount();
+    if (change > 0) {
+      const confirmed = confirm('Vuelto a dar al cliente: ₡' + change.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\n\n¿Desea continuar?');
+      if (!confirmed) return;
+    }
+    const netPaymentAmount = this.paymentAmount - change;
+    const netCashAmount = this.cashPaymentAmount - change;
 
     try {
       const consecutive = await this.supabase.getSequenceByCompany('Recibo', this.companyId);
@@ -141,12 +165,13 @@ export class CreditosPendientesComponent implements OnInit {
       await this.supabase.updateSequenceByCompany('Recibo', this.companyId);
       const formattedId = 'RE-' + String(consecutive).padStart(9, '0');
 
-      const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedCredit.customerid, this.companyId)
+      const result = await this.supabase.createPaymentByCompany(netPaymentAmount, formattedId, this.selectedCredit.customerid, this.companyId)
 
-      await this.supabase.createTransactionByCompany(String(this.selectedCredit.invoiceid), this.paymentAmount, 0, result, this.selectedCredit.customerid, this.companyId, 'Recibo');
+      await this.supabase.createTransactionByCompany(String(this.selectedCredit.invoiceid), netPaymentAmount, 0, result, this.selectedCredit.customerid, this.companyId, 'Recibo');
 
-      if (this.cashPaymentAmount > 0) {
-        await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId, '');
+      // En caja solo queda el efectivo neto (lo recibido menos el vuelto)
+      if (netCashAmount > 0) {
+        await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', netCashAmount, this.companyId, '');
       }
 
       if (this.cardPaymentAmount > 0) {
@@ -161,7 +186,9 @@ export class CreditosPendientesComponent implements OnInit {
         await this.supabase.createPaymentSplitByCompany(result, 'Transferencia', this.transferPaymentAmount, this.companyId, '');
       }
 
-      alert('Pago creado correctamente');
+      alert(change > 0
+        ? 'Pago creado correctamente. Vuelto a dar al cliente: ₡' + change.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : 'Pago creado correctamente');
       this.showPaymentReportModal = true;
       await this.loadCreditos();
       this.closePaymentModal();

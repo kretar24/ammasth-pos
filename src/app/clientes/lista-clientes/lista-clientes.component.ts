@@ -35,6 +35,9 @@ export class ListaClientesComponent implements OnInit{
   sinpePaymentAmount: number = 0;
   transferPaymentAmount: number = 0;
   selectedDocuments: any[] = [];
+  // Efectivo entregado por el cliente y vuelto devuelto (solo cuando se paga únicamente en efectivo)
+  cashReceived: number = 0;
+  changeGiven: number = 0;
   currentDate = new Date();
   tiposClientes: any[] = []
 
@@ -223,7 +226,35 @@ export class ListaClientesComponent implements OnInit{
     this.montoInteres = 0;
     this.diasVencidos = 0;
     this.paymentNumber = '';
+    this.cashReceived = 0;
+    this.changeGiven = 0;
     this.clientTransactions = [];
+  }
+
+  // El vuelto solo aplica cuando el pago es ÚNICAMENTE en efectivo
+  isCashOnlyPayment(): boolean {
+    return (this.cashPaymentAmount || 0) > 0
+      && !(this.cardPaymentAmount > 0)
+      && !(this.sinpePaymentAmount > 0)
+      && !(this.transferPaymentAmount > 0);
+  }
+
+  // Vuelto a dar al cliente: efectivo recibido menos lo que cubren los documentos seleccionados.
+  // Solo hay vuelto si todos los documentos seleccionados quedan cubiertos por completo.
+  getChangeAmount(): number {
+    if (!this.isCashOnlyPayment()) return 0;
+    const selected = (this.clientTransactions || []).filter(t => t.selected);
+    if (selected.length === 0) return 0;
+    if (!selected.every(t => (t.applyAmount || 0) >= t.pendingamount)) return 0;
+    const totalApplied = selected.reduce((sum, t) => sum + (t.applyAmount || 0) + (t.interesAPagar || 0), 0);
+    const change = Math.round(((this.cashPaymentAmount || 0) - totalApplied) * 100) / 100;
+    return change > 0 ? change : 0;
+  }
+
+  // Habilita "Procesar pago": todo el monto debe estar aplicado, salvo el sobrante que se devuelve como vuelto
+  canProcessPayment(): boolean {
+    if (this.processingPayment || this.paymentAmount <= 0) return false;
+    return this.remainingAmount <= 0 || this.getChangeAmount() >= this.remainingAmount;
   }
 
   // Método para cargar las transacciones del cliente
@@ -344,6 +375,16 @@ export class ListaClientesComponent implements OnInit{
   async applyPayment() {
     if (this.processingPayment) return;
 
+    // Vuelto (solo efectivo): se confirma antes de registrar y se aplican únicamente los documentos seleccionados
+    const change = this.getChangeAmount();
+    if (change > 0) {
+      const confirmed = confirm('Vuelto a dar al cliente: ₡' + change.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\n\n¿Desea continuar?');
+      if (!confirmed) return;
+    }
+    const cashReceived = this.cashPaymentAmount;
+    const netPaymentAmount = this.paymentAmount - change;
+    const netCashAmount = this.cashPaymentAmount - change;
+
     this.processingPayment = true;
 
     try {
@@ -372,8 +413,8 @@ export class ListaClientesComponent implements OnInit{
       const formattedId = 'RE-' + String(consecutive).padStart(9, '0');
       this.paymentNumber = formattedId;
 
-      const result = await this.supabase.createPaymentByCompany(this.paymentAmount, formattedId, this.selectedClient.customerid, this.companyId)
-      
+      const result = await this.supabase.createPaymentByCompany(netPaymentAmount, formattedId, this.selectedClient.customerid, this.companyId)
+
       const apartadosToRelease: any[] = [];
 
       for (const payment of paymentsToApply) {
@@ -387,8 +428,9 @@ export class ListaClientesComponent implements OnInit{
         }
       }
 
-      if (this.cashPaymentAmount > 0) {
-        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', this.cashPaymentAmount, this.companyId, '');
+      // En caja solo queda el efectivo neto (lo recibido menos el vuelto)
+      if (netCashAmount > 0) {
+        const resultPayment = await this.supabase.createPaymentSplitByCompany(result, 'Efectivo', netCashAmount, this.companyId, '');
       }
 
       if (this.cardPaymentAmount > 0) {
@@ -418,6 +460,12 @@ export class ListaClientesComponent implements OnInit{
           stockErrors.push(String(apartado.documentid));
         }
       }
+
+      // El recibo muestra lo realmente aplicado, más el efectivo recibido y el vuelto
+      this.cashReceived = cashReceived;
+      this.changeGiven = change;
+      this.paymentAmount = netPaymentAmount;
+      this.cashPaymentAmount = netCashAmount;
 
       this.generatePaymentReport();
       // this.closePaymentModal();
