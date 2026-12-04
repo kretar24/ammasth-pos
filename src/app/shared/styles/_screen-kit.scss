@@ -723,6 +723,12 @@
   padding: 16px;
 }
 
+/* Modal que se abre desde otro modal: queda por encima del modal padre.
+   Entre modales anidados del mismo nivel, el orden en el DOM decide cuál queda arriba. */
+.scr-modal-overlay.scr-modal-nested {
+  z-index: 9999;
+}
+
 .scr-modal-panel {
   width: 100%;
   max-width: 480px;

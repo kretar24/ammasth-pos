@@ -517,7 +517,19 @@ export class ListaClientesComponent implements OnInit{
     
     // Mostrar el modal del reporte
     this.showPaymentReportModal = true;
-  
+
+    // Guardar el HTML del recibo apenas se crea el pago (no depende de que el usuario
+    // presione "Imprimir"). Se espera a que Angular pinte el modal para tomar su contenido.
+    setTimeout(() => this.savePaymentReceiptHTML(), 0);
+  }
+
+  private async savePaymentReceiptHTML() {
+    const html = this.buildPaymentReceiptHTML();
+    if (!html) {
+      console.error('No se pudo armar el HTML del recibo para guardarlo:', this.paymentNumber);
+      return;
+    }
+    await this.saveHTMLToDatabase(html);
   }
   
   // Método para cerrar el modal de reporte
@@ -526,21 +538,14 @@ export class ListaClientesComponent implements OnInit{
     this.closePaymentModal();
   }
   
-  async printPaymentReport() {
+  // Arma el HTML completo del recibo tal como se imprime (estilos + contenido del modal).
+  // Es el mismo HTML que se guarda en la base de datos para las reimpresiones.
+  private buildPaymentReceiptHTML(): string | null {
     const printElement = document.getElementById('paymentReportForPrinting');
     if (!printElement) {
       console.error('Payment report element not found');
-      return;
+      return null;
     }
-    
-    // Crear iframe en lugar de ventana emergente para mejor control
-    const iframe = this.printFrame?.nativeElement;
-    if (!iframe) {
-      console.error('Print frame not found');
-      return;
-    }
-    
-    const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
 
     const printStyles = `
       <style>
@@ -635,9 +640,7 @@ export class ListaClientesComponent implements OnInit{
       </style>
     `;
     
-    // Set up the iframe document
-    iframeDocument.open();
-    const completeHTML = `
+    return `
       <html>
         <head>
           <title>Recibo de Pago ${this.paymentNumber}</title>
@@ -645,15 +648,33 @@ export class ListaClientesComponent implements OnInit{
         </head>
         <body>
           <div class="receipt">
-            ${printElement?.innerHTML || ''}
+            ${printElement.innerHTML || ''}
           </div>
         </body>
       </html>
     `;
+  }
+
+  async printPaymentReport() {
+    // Crear iframe en lugar de ventana emergente para mejor control
+    const iframe = this.printFrame?.nativeElement;
+    if (!iframe) {
+      console.error('Print frame not found');
+      return;
+    }
+
+    const completeHTML = this.buildPaymentReceiptHTML();
+    if (!completeHTML) {
+      return;
+    }
+
+    const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+
+    // Set up the iframe document
+    iframeDocument.open();
     iframeDocument.write(completeHTML);
-    await this.saveHTMLToDatabase(completeHTML);
     iframeDocument.close();
-    
+
     // Wait for content to load before printing
     setTimeout(() => {
       iframe.contentWindow.focus();
@@ -754,7 +775,10 @@ export class ListaClientesComponent implements OnInit{
 
   // Método para imprimir una copia de factura
   printInvoiceCopy(transaction: any) {
-    debugger;
+    if (!transaction.htmltoprint || !String(transaction.htmltoprint).trim()) {
+      alert('Este recibo no tiene una copia guardada para reimprimir.');
+      return;
+    }
     this.executePrintFromCompleteHTML(transaction.htmltoprint);
   }
 
@@ -1034,9 +1058,10 @@ export class ListaClientesComponent implements OnInit{
 
   async saveHTMLToDatabase(htmlContent: string) {
     try {
-      const result = await this.supabase.saveHTMLReportForPaymentByCompany(htmlContent, this.paymentNumber, this.companyId)
+      await this.supabase.saveHTMLReportForPaymentByCompany(htmlContent, this.paymentNumber, this.companyId);
     } catch (error) {
       console.error('Error in saveHTMLToDatabase:', error);
+      alert('El recibo ' + this.paymentNumber + ' se registró, pero no se pudo guardar su copia para reimpresión.');
     }
   }
 

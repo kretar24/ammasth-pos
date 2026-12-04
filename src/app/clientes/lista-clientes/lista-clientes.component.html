@@ -401,7 +401,7 @@
   </div>
 
   <!-- Modal de vista previa del recibo de pago (plantilla de impresión: no se restiliza el contenido) -->
-  <div *ngIf="showPaymentReportModal" class="scr-modal-overlay" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+  <div *ngIf="showPaymentReportModal" class="scr-modal-overlay scr-modal-nested"aria-labelledby="modal-title" role="dialog" aria-modal="true">
     <div class="scr-modal-panel" style="max-width: 480px; background: #ffffff;">
       <div class="scr-modal-head" style="border-color: #e5e7eb;">
         <h3 class="scr-modal-title" style="color: #111827;" id="modal-title">Vista previa de recibo de pago</h3>
@@ -632,7 +632,7 @@
   </div>
 
   <!-- Modal de detalles de transacción -->
-  <div *ngIf="showTransactionDetailsModal" class="scr-modal-overlay" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="z-index: 9960;">
+  <div *ngIf="showTransactionDetailsModal" class="scr-modal-overlay scr-modal-nested" aria-labelledby="modal-title" role="dialog" aria-modal="true">
     <div class="scr-modal-panel" style="max-width: 820px;">
       <div class="scr-modal-head">
         <h3 class="scr-modal-title" id="modal-title">Detalles de documento #{{ selectedTransaction?.documentid }}</h3>
@@ -721,7 +721,7 @@
   </div>
 
   <!-- Modal de Anulación -->
-  <div *ngIf="showCancellationModalFlag" class="scr-modal-overlay" aria-labelledby="cancellation-modal-title" role="dialog" aria-modal="true" style="z-index: 9970;">
+  <div *ngIf="showCancellationModalFlag" class="scr-modal-overlay scr-modal-nested" aria-labelledby="cancellation-modal-title" role="dialog" aria-modal="true">
     <div class="scr-modal-panel">
       <div class="scr-modal-head">
         <h3 class="scr-modal-title" style="color: var(--negative);" id="cancellation-modal-title">Anular factura</h3>
@@ -763,7 +763,7 @@
   </div>
 
   <!-- Modal de Vista Previa de Impresión de Transacción (plantilla de impresión: no se restiliza el contenido) -->
-  <div *ngIf="showTransactionReportModal" class="scr-modal-overlay" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="z-index: 9970;">
+  <div *ngIf="showTransactionReportModal" class="scr-modal-overlay scr-modal-nested" aria-labelledby="modal-title" role="dialog" aria-modal="true">
     <div class="scr-modal-panel" style="max-width: 480px; background: #ffffff;">
       <div class="scr-modal-head" style="border-color: #e5e7eb;">
         <h3 class="scr-modal-title" style="color: #111827;" id="modal-title">Vista previa de documento</h3>
